@@ -1,0 +1,352 @@
+"""瀏覽器版（tools/build_site.py、holotcg/web_worker.py、parallel.py）：和本機版同一份邏輯，提示分開算答案也一樣。"""
+
+import gzip
+import http.client
+import threading
+import asyncio
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+import helpers  # noqa: F401
+
+from holotcg import advice, app, card_art, card_images, parallel, web_worker
+from holotcg.agents import make_ai
+from holotcg.cards import training_decks
+from holotcg.engine import apply, new_game
+from holotcg.play import deck
+from holotcg.state import Action
+from holotcg.view import observe
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+import build_site  # noqa: E402
+
+
+async def here(data: bytes) -> bytes:
+    """代替別的 Worker：一樣只收送 bytes。"""
+    await asyncio.sleep(0)
+    return parallel.work(data)
+
+
+def _frame(rec, i, decisions, curve, players, quick):
+    return {"i": i, "value": {"rate": 0.5, "lo": 0.4, "hi": 0.6}}
+
+
+class QuickReviewTest(unittest.TestCase):
+    @unittest.skipUnless(advice.has_model(), "沒有模型")
+    def test_only_the_other_options_lose_their_question_mark(self):
+        """瀏覽器版省略的只有「每個選項打到分出勝負」；推薦、複查、差在哪、曲線都和本機版相同。"""
+        from holotcg.analysis import analyze_frame, recheck_steps, state_at, worth_analyzing
+        from holotcg.human import HumanGame
+        with tempfile.TemporaryDirectory() as d:
+            a, b = list(training_decks())[:2]
+            g = HumanGame(0, (a, 0), (b, 0), "policy", 3, d)
+            while not g.st.over and g.st.turn < 6:
+                g.act(next(i for i, o in enumerate(g.st.pending.options) if o.kind != advice.HIDDEN_KIND))
+            rec = g.record()
+        at = [i for i, (p, _) in enumerate(rec["actions"]) if p == 0 and worth_analyzing(state_at(rec, i)) and state_at(rec, i).pending.kind == "main"]
+        checked = 0
+        for n, i in enumerate(reversed(at)):  # 至少 6 步，而且要碰到需要複查的（哪一步會有，看模型）
+            if n >= 6 and checked:
+                break
+            x, y = analyze_frame(rec, i, 1, 2, (0,)), analyze_frame(rec, i, 1, 2, (0,), quick=True)
+            if "todo" in y:
+                checked += 1
+                y["check"] = asyncio.run(parallel.finish(recheck_steps(*y.pop("todo")), here, 1))
+            strip = lambda r: {**r, "options": [(o["action"], o["text"]) for o in r["options"]]}  # noqa: E731
+            self.assertEqual(strip(x), strip(y))
+            self.assertEqual([o["rate"] for o in y["options"]], y["advice"]["rates"])
+        self.assertGreater(checked, 0)
+
+
+@unittest.skipUnless(advice.has_model(), "沒有模型")
+class ParallelTest(unittest.TestCase):
+    def test_merge_keeps_the_order(self):
+        """第 j 個模擬是第 j % 選項數 個選項；分給 j % 份數 的那一份。"""
+        for options, per, n in ((3, 5, 1), (3, 5, 4), (4, 6, 2), (2, 4, 7)):
+            parts = []
+            for k in range(n):
+                mine = [j for j in range(options * per) if j % n == k]
+                parts.append(([[j for j in mine if j % options == i] for i in range(options)], mine))
+            out, paths = parallel.merge(parts, options, per)
+            self.assertEqual(out, [list(range(i, options * per, options)) for i in range(options)])
+            self.assertEqual(paths, list(range(options * per)))
+
+    def test_split_hints_give_the_same_answer(self):
+        """每批模擬分開算再合起來，和一次算完相同；也走過「快贏了，另外找致勝走法」那一段。
+        分好幾份時會有小數最後幾位的誤差，兩位一樣的成員同分時可能換成另一位，模擬的結果就不同。
+        這裡先把分數四捨五入，讓同分的一律選同一個，才看得出分開算本身對不對。"""
+        from holotcg import coach
+        real = coach.pick
+        patch = mock.patch.object(coach, "pick", lambda scores, n: real(scores.astype("float64").round(4), n))
+        patch.start()
+        self.addCleanup(patch.stop)
+        a, b = list(training_decks())[:2]
+        state, ai, seen, near = new_game(deck(a), deck(b), 5), make_ai("policy", 1), 0, 0
+        from holotcg.coach import near_end
+        while not state.over:
+            p = state.pending.player
+            end = near_end(state, p)
+            if state.pending.kind == "main" and len(state.pending.options) > 2 and (near < 2 if end else seen < 3):
+                seen, near = seen + 1, near + end
+                want = advice.advise(state, p, seen, 48)
+                for n in (1, 3, 7):
+                    got = asyncio.run(parallel.finish(advice.advise_steps(state, p, seen, 48), here, n))
+                    if n == 1:
+                        self.assertEqual(got, want)
+                    self.assertLess(want["rates"][want["best"]] - want["rates"][got["best"]], 1e-4)
+                    for x, y in zip(got["rates"], want["rates"], strict=True):
+                        self.assertAlmostEqual(x, y, delta=1e-4)
+            apply(state, Action.from_json(ai.choose(observe(state, p))))
+        self.assertGreater(near, 0)
+
+
+@unittest.skipUnless(shutil.which("node"), "沒有安裝 node")
+class HelperTeamTest(unittest.TestCase):
+    """game.mjs 的 team()：幫忙算的 Worker 壞掉時，工作交給其他的，之後也不再分給它。"""
+
+    def run_team(self, code):
+        src = (Path(app.__file__).parent / "web" / "site" / "game.mjs").read_text(encoding="utf-8")
+        js = """const all = [];
+          class Worker { constructor() { this.got = []; all.push(this); } postMessage(m) { this.got.push(m); if (this.auto) this.reply(m); } terminate() { this.dead = true; }
+            reply(m) { this.onmessage({ data: { id: m.id, out: m.data * 2 } }); } }
+          """ + src[src.index("let jobs = 0;"):src.index("const CORES =")].replace("import.meta.url", '""') + """
+          (async () => { const out = await (async () => {""" + code + """})(); console.log(JSON.stringify(out)); })();"""
+        r = subprocess.run([shutil.which("node"), "-e", js], capture_output=True, encoding="utf-8", timeout=30)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return json.loads(r.stdout)
+
+    def test_a_helper_that_fails_to_load_is_replaced_by_the_others(self):
+        for how in ('all[0].onmessage({ data: { broken: "載入失敗" } })', 'all[0].onerror({ message: "記憶體不夠" })'):
+            got = self.run_team("""const t = team(3); const first = [1, 2, 3].map(t.run); all[1].auto = all[2].auto = true;
+              for (const w of all.slice(1)) w.got.slice().forEach((m) => w.reply(m));
+              %s; %s;
+              const a = await Promise.all(first), n = all[0].got.length, b = await Promise.all([4, 5, 6].map(t.run));
+              return [a, b, all[0].got.length - n, !!all[0].dead, !!all[1].dead];""" % (how, how))
+            self.assertEqual(got, [[2, 4, 6], [8, 10, 12], 0, True, False])
+
+    def test_several_helpers_that_fail_to_load(self):
+        got = self.run_team("""const t = team(4), first = [1, 2].map(t.run); all[3].auto = true;
+          for (const w of all.slice(0, 3)) w.onmessage({ data: { broken: "載入失敗" } });
+          return await Promise.all(first);""")
+        self.assertEqual(got, [2, 4])
+
+    def test_a_job_that_breaks_helpers_stops(self):
+        """工作本身會弄壞 Worker 時（例如記憶體不夠）：換一次還是壞就算失敗，不會一路弄壞全部。"""
+        got = self.run_team("""const t = team(4), x = t.run(1).catch((e) => e.message);
+          for (let k = 0; k < 4; k += 1) { const w = all.find((h) => !h.dead && h.got.length); if (w) w.onerror({ message: "記憶體不夠" }); }
+          return [await x, all.filter((h) => h.dead).length];""")
+        self.assertEqual(got, ["記憶體不夠", 2])
+
+    def test_no_helper_left(self):
+        got = self.run_team("""const t = team(1), x = t.run(1).catch((e) => e.message); all[0].onmessage({ data: { broken: "載入失敗" } });
+          return [await x, await t.run(2).catch((e) => e.message)];""")
+        self.assertEqual(got, ["載入失敗", "沒有可以計算的 Worker"])
+
+
+@unittest.skipUnless(advice.has_model(), "沒有模型")
+class WorkerTest(unittest.TestCase):
+    """網頁問 Worker 的每件事。"""
+
+    def setUp(self):
+        d = tempfile.TemporaryDirectory()
+        self.addCleanup(d.cleanup)
+        self.dir = Path(d.name)
+        for m in (mock.patch.object(app, "REPLAYS"), mock.patch.object(app, "BROWSER"), mock.patch.object(app, "SERVER", app.Server()), mock.patch.object(card_art, "ONLINE"),
+                  *(mock.patch.object(card_images, n) for n in ("art_uri", "data_uri", "table_css"))):
+            m.start()
+            self.addCleanup(m.stop)
+        card_art._data.cache_clear()
+        self.addCleanup(card_art._data.cache_clear)
+        self.review, self.stopped = here, []
+        self.boot()
+
+    def boot(self):
+        web_worker.boot("http://x/", here, 3, str(self.dir), ["hBP01-104"], review=lambda: (self.review, lambda: self.stopped.append(1), 2))
+
+    def ask(self, path, **body):
+        return json.loads(asyncio.run(web_worker.request(path, json.dumps(body))))
+
+    def start(self):
+        a, b = list(training_decks())[:2]
+        return self.ask("/api/new", deck=a, ai_deck=b, ai="policy", seed=3, seat=0)["game"]
+
+    def test_play_to_the_end_then_watch_the_replay(self):
+        self.assertTrue(self.ask("/api/state")["setup"]["analyze"])
+        g = self.start()
+        while not g["result"]:
+            g = self.ask("/api/act", i=g["decision"]["options"][0]["i"])["game"]
+        (self.dir / g["replay"]).unlink()  # 只有紀錄會留著
+        row = self.ask("/api/history")["games"][0]
+        self.assertEqual((row["record"], row["replay"]), (g["record"], g["replay"]))
+        self.assertIn("<html", self.ask("/replays/" + row["replay"])["html"])
+
+    def finished(self):
+        """一場打完的對局：只留最後幾步是自己的選擇要分析，測試才快。"""
+        g = self.start()
+        while not g["result"]:
+            g = self.ask("/api/act", i=g["decision"]["options"][-1]["i"])["game"]
+        return g["record"]
+
+    def analyze(self, name):
+        async def go():
+            first = json.loads(await web_worker.request("/api/analyze", json.dumps({"record": name})))
+            again = json.loads(await web_worker.request("/api/analyze", json.dumps({"record": name})))  # 按兩次：不會重來
+            mid = json.loads(await web_worker.request("/api/state"))  # 分析時照樣有回應
+            await asyncio.gather(*web_worker.TASKS)
+            return first, again, mid
+        with mock.patch.object(web_worker, "analyze_frame", _frame):
+            return asyncio.run(go())
+
+    def test_review_in_the_background_and_after_reload(self):
+        name = self.finished()
+        for x in self.analyze(name):
+            self.assertEqual((x["analysis"]["status"], x["analysis"]["record"]), ("running", name))
+        an = self.ask("/api/state")["analysis"]
+        self.assertEqual((an["status"], len(self.stopped)), ("done", 1))
+        got = json.loads((self.dir / name).with_suffix(".analysis.json").read_text(encoding="utf-8"))
+        n = len(json.loads((self.dir / name).read_text(encoding="utf-8"))["actions"]) + 1
+        self.assertEqual([c[0] for c in got["curve"]], list(range(n)))  # 算的順序不同，結果照原本的順序
+        (self.dir / an["file"]).unlink()  # 重新整理後只剩 .json
+        self.boot()
+        self.assertEqual(self.ask("/api/history")["games"][0]["review"], an["file"])
+        self.assertIn("覆盤", self.ask("/replays/" + an["file"])["html"])
+
+    def test_failed_review_can_be_tried_again(self):
+        name = self.finished()
+
+        async def broken(data):
+            raise RuntimeError("壞了")
+        self.review = broken
+        with mock.patch.object(web_worker.traceback, "print_exc"):
+            self.analyze(name)
+        self.assertEqual((self.ask("/api/state")["analysis"]["status"], len(self.stopped)), ("error", 1))
+        self.review = here
+        self.analyze(name)
+        self.assertEqual(self.ask("/api/state")["analysis"]["status"], "done")
+
+    def test_review_workers_that_cannot_start(self):
+        """分析用的 Worker 開不起來（記憶體不夠、被擋）：要算失敗，不能一直停在分析中、之後都不能再分析。"""
+        name = self.finished()
+
+        def refuse():
+            raise RuntimeError("開不了 Worker")
+        with mock.patch.object(web_worker, "REVIEW", refuse), mock.patch.object(web_worker.traceback, "print_exc"):
+            self.analyze(name)
+        self.assertEqual(self.ask("/api/state")["analysis"]["status"], "error")
+        self.analyze(name)
+        self.assertEqual(self.ask("/api/state")["analysis"]["status"], "done")
+
+    def test_unfinished_game_goes_on_after_reload(self):
+        g = self.start()
+        g = self.ask("/api/act", i=g["decision"]["options"][0]["i"])["game"]
+        app.SERVER.game = None
+        self.boot()
+        self.assertEqual(self.ask("/api/state")["game"]["log"], g["log"])
+
+    def test_abandoned_game_does_not_come_back(self):
+        """放棄沒打完的那場：重新整理後不會再出現，也不會換成更早以前蓋掉的那場；打完的對局不能動。"""
+        self.start()
+        first = app.SERVER.game.path
+        done = first.with_name("human_20250101_000000_seed1.json")
+        done.write_text(json.dumps({**json.loads(first.read_text(encoding="utf-8")), "result": ["win", 0]}), encoding="utf-8")
+        old = first.with_name("human_20250102_000000_seed2.json")
+        old.write_text(first.read_text(encoding="utf-8"), encoding="utf-8")
+        self.assertNotIn("game", self.ask("/api/abandon"))
+        self.assertEqual([path.name for path in self.dir.glob("human_*.json")], [done.name])
+        self.boot()
+        self.assertNotIn("game", self.ask("/api/state"))
+
+    def test_only_an_unfinished_game_can_be_abandoned(self):
+        self.assertIn("error", self.ask("/api/abandon"))
+        self.start()
+        self.ask("/api/resign")
+        self.assertIn("error", self.ask("/api/abandon"))
+        self.assertTrue(app.SERVER.game.path.is_file())
+
+    def test_broken_record_does_not_stop_the_page(self):
+        (self.dir / "human_20990101_000000_seed1.json").write_text("{", encoding="utf-8")
+        self.boot()
+        self.assertNotIn("game", self.ask("/api/state"))
+
+    def test_playing_while_the_hint_is_still_running(self):
+        """算到一半先出牌：那個提示作廢，不能記成下一步的答案。"""
+        g = self.start()
+
+        async def both():
+            hint = asyncio.create_task(web_worker.request("/api/hint", json.dumps({"n": len(g["log"])})))
+            await asyncio.sleep(0)
+            await web_worker.request("/api/act", json.dumps({"i": g["decision"]["options"][0]["i"]}))
+            return json.loads(await hint)
+        self.assertEqual(asyncio.run(both()), {"hint": None})
+        self.assertIsNone(app.SERVER.game.answer)
+
+    def test_errors_come_back_as_text(self):
+        self.assertIn("還沒開始", self.ask("/api/act", i=0)["error"])
+        for bad in ("/api/nothing", "/replays/x.html", "/replays/..%2Fsecret.json"):
+            self.assertIn("error", self.ask(bad))
+
+
+class BuildTest(unittest.TestCase):
+    def test_no_images_means_no_card_art_anywhere(self):
+        """不放卡圖的版本：網頁、資料和壓縮檔都不能有卡圖或官方卡背（權利屬於 Cover）。"""
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(build_site, "pyodide", lambda: build_site.WEB / "sounds"):
+            site = build_site.build(Path(d), images=False)
+            self.assertFalse((site / "art").exists())
+            html = (site / "index.html").read_text(encoding="utf-8")
+            self.assertNotIn("data:image/webp", html)
+            self.assertNotIn("art/h", html)
+            self.assertEqual(json.loads((site / "site.json").read_text(encoding="utf-8")), {"art": [], "css": ""})
+            self.assertEqual(html.count('<script src="site.js"></script>'), 1)
+            js = (site / "game.mjs").read_text(encoding="utf-8") + (site / "site.js").read_text(encoding="utf-8")
+            for left in ("__APP__", "__BASE__", "__HELPERS__", "__REVIEWERS__"):
+                self.assertNotIn(left, js)
+            self.assertNotRegex(js, "下載並啟動|載入卡片和模型|19 MB")  # 載入時只放轉圈，不寫在做什麼
+            self.assertIn("hocg-fan-sim-assets Contributors", (site / "licenses.txt").read_text(encoding="utf-8"))  # MIT 要附授權全文
+
+    def test_phone_test_never_serves_card_art(self):
+        """--phone 讓同一個網路的裝置都開得到：不放卡圖，也不動自己電腦用的那份。平常只有這台電腦連得到。"""
+        with mock.patch.object(build_site, "server") as srv, mock.patch.object(build_site, "build", return_value=Path("nowhere")) as made, mock.patch("builtins.print"):
+            for args, images, site, host in ((["--phone"], False, "site_phone", "0.0.0.0"), (["--serve"], True, "site", "127.0.0.1")):
+                with mock.patch("sys.argv", ["build_site.py", *args]):
+                    build_site.main()
+                self.assertEqual((made.call_args.kwargs["images"], made.call_args.args[0].name, srv.call_args.args[2]), (images, site, host))
+
+    def test_server_compresses_and_still_answers_not_modified(self):
+        with tempfile.TemporaryDirectory() as d:
+            body = b"const a = 1;" * 500
+            (Path(d) / "a.js").write_bytes(body)
+            (Path(d) / "b.zip").write_bytes(body)
+            srv = build_site.server(Path(d), 0)
+            threading.Thread(target=srv.serve_forever, daemon=True).start()
+            try:
+                def get(name, **headers):
+                    c = http.client.HTTPConnection("127.0.0.1", srv.server_port, timeout=10)
+                    c.request("GET", name, headers={k.replace("_", "-"): v for k, v in headers.items()})
+                    r = c.getresponse()
+                    out = r.status, r.headers, r.read()
+                    c.close()
+                    return out
+                _, h, got = get("/a.js", Accept_Encoding="gzip")
+                self.assertEqual((h["Content-Encoding"], h["Content-Type"], gzip.decompress(got)), ("gzip", "text/javascript", body))
+                self.assertEqual(get("/a.js", Accept_Encoding="gzip", If_Modified_Since=h["Last-Modified"])[0], 304)
+                self.assertEqual(get("/a.js")[2], body)
+                self.assertEqual(get("/b.zip", Accept_Encoding="gzip")[2], body)
+                self.assertEqual(get("/none.js", Accept_Encoding="gzip")[0], 404)
+            finally:
+                srv.shutdown()
+                srv.server_close()
+
+    def test_package_has_what_the_browser_needs_and_nothing_private(self):
+        names = {f.relative_to(build_site.ROOT).as_posix() for f in build_site.app_files()}
+        self.assertLessEqual({"holotcg/web_worker.py", "holotcg/play_template.html", "holotcg/web/board.js", "data/all_cards.json", "models/policy.npz", "decks/training/lists.json"}, names)
+        self.assertFalse([n for n in names if n.startswith(("replays/", ".cache/", "tests/", "docs/")) or n.endswith((".png", ".webp", ".pyc"))])
+
+
+if __name__ == "__main__":
+    unittest.main()

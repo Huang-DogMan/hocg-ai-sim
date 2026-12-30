@@ -1,0 +1,43 @@
+這個網站用到的別人的作品
+
+卡片資料、Q&A：hocg-fan-sim-assets
+https://github.com/Qrimpuff/hocg-fan-sim-assets
+（以下授權只針對這份資料的整理，卡片內容的權利屬於 COVER Corporation。）
+
+MIT License
+
+Copyright (c) 2025 hocg-fan-sim-assets Contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+----
+
+在瀏覽器裡執行 Python：Pyodide（Mozilla Public License 2.0），沒有修改
+https://github.com/pyodide/pyodide
+
+Python（Python Software Foundation License）
+https://docs.python.org/3/license.html
+
+NumPy（BSD 3-Clause License），授權全文在 numpy 的 .whl 檔裡
+https://github.com/numpy/numpy
+
+入賞牌組：hOCG Logs https://hocg-logs.holotune.jp/ 、DeckLog https://decklog.bushiroad.com/
+
+音效（CC0，公眾領域）：Kenney、100 CC0 SFX
+https://opengameart.org/

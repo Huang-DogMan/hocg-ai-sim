@@ -1,0 +1,152 @@
+// 瀏覽器版的 Worker：載入 Python（Pyodide），代替伺服器。名字是 helper 的只幫忙算提示。
+import { loadPyodide } from "./py/pyodide.mjs";
+
+const ROOT = new URL("./", import.meta.url).href, HELPER = self.name === "helper", DIR = "/replays";
+
+async function python() {
+  const app = fetch(`${ROOT}app.580bf9caff62.zip`).then((response) => { if (!response.ok) throw new Error(`下載失敗（${response.status}）`); return response.arrayBuffer(); });  // 三樣同時下載，不用一個等一個
+  app.catch(() => {});  // Python 先失敗時，這邊的錯誤不用另外報
+  const py = await loadPyodide({ indexURL: `${ROOT}py/`, packages: ["numpy"] });
+  const box = await app;
+  py.unpackArchive(box, "zip", { extractDir: "/" });
+  py.runPython("import sys; sys.path.insert(0, '/app')");
+  return py;
+}
+
+// ---- 幫忙算的 Worker：一組 n 個，工作給最閒的那個
+let jobs = 0;
+function team(n) {
+  const pool = [], waiting = new Map();
+  const drop = (h, why) => { for (const [id, job] of waiting) if (job.h === h) { waiting.delete(id); job.reject(new Error(why)); } };
+  const give = (id, job) => {  // 給最閒的那個
+    job.h = pool.reduce((a, b) => (b.load < a.load ? b : a));
+    job.h.load += 1;
+    waiting.set(id, job);
+    job.h.w.postMessage({ id, data: job.data });
+  };
+  const lose = (h, why, broken = false) => {  // 載入失敗（broken）或算到一半壞了：之後不再給它，手上的工作交給別的。算到壞的每件只換一次，免得同一件把全部都弄壞
+    if (!pool.includes(h)) return;
+    pool.splice(pool.indexOf(h), 1);
+    h.w.terminate();
+    for (const [id, job] of [...waiting]) if (job.h === h && pool.length && (broken || !job.moved)) { job.moved ||= !broken; give(id, job); }
+    drop(h, why);
+  };
+  for (let i = 0; i < n; i += 1) {
+    const h = { w: new Worker(import.meta.url, { type: "module", name: "helper" }), load: 0 };
+    h.w.onmessage = ({ data }) => {
+      if (data.broken) { lose(h, data.broken, true); return; }
+      const job = waiting.get(data.id);
+      if (!job) return;
+      waiting.delete(data.id);
+      h.load -= 1;
+      if (data.error) job.reject(new Error(data.error)); else job.resolve(data.out);
+    };
+    h.w.onerror = (e) => lose(h, e.message || "計算中斷");
+    pool.push(h);
+  }
+  return {
+    n,
+    run: (data) => new Promise((resolve, reject) => {
+      if (!pool.length) { reject(new Error("沒有可以計算的 Worker")); return; }
+      give(++jobs, { resolve, reject, data });
+    }),
+    stop: () => { for (const h of pool) { h.w.terminate(); drop(h, "已經停止"); } pool.length = 0; },
+  };
+}
+const CORES = navigator.hardwareConcurrency || 2, PHONE = /iPhone|iPad|Android|Mobile/i.test(navigator.userAgent);  // 手機記憶體少，iPhone 又不說有多少：幫忙的都只開 1 個
+const review = () => team(PHONE ? 1 : Math.max(1, Math.min(10, CORES - 2, 2 * (navigator.deviceMemory || 8))));  // 每個約用 100～200 MB
+
+// ---- 對局紀錄存在瀏覽器（IndexedDB）：只寫有變的檔案，同時開兩個分頁才不會互相蓋掉
+let db = null;
+const saved = new Map();
+const openDb = () => new Promise((ok, no) => {
+  const q = indexedDB.open("holotcg", 1);
+  q.onupgradeneeded = () => q.result.createObjectStore("replays");
+  q.onsuccess = () => ok(q.result);
+  q.onerror = () => no(q.error);
+});
+async function loadSaved(py) {
+  py.FS.mkdirTree(DIR);
+  try {
+    db = await openDb();
+    await new Promise((ok, no) => {
+      const q = db.transaction("replays").objectStore("replays").openCursor();
+      q.onsuccess = () => {
+        const c = q.result;
+        if (!c) { ok(); return; }
+        py.FS.writeFile(`${DIR}/${c.key}`, c.value);
+        saved.set(c.key, c.value);
+        c.continue();
+      };
+      q.onerror = () => no(q.error);
+    });
+  } catch (error) { db = null; console.warn("這個瀏覽器不能存對局紀錄", error); }  // 例如無痕視窗：照樣能打
+}
+function save(py) {
+  if (!db) return;
+  const files = py.FS.readdir(DIR);
+  for (const file of [...saved.keys()].filter((name) => !files.includes(name))) {  // 刪掉的對局
+    const text = saved.get(file), t = db.transaction("replays", "readwrite");
+    saved.delete(file);
+    t.objectStore("replays").delete(file);
+    t.onabort = () => { saved.set(file, text); console.warn("對局紀錄沒有刪成功", t.error); };
+  }
+  for (const file of files) {
+    if (!file.endsWith(".json")) continue;
+    const text = py.FS.readFile(`${DIR}/${file}`, { encoding: "utf8" });
+    if (saved.get(file) === text) continue;
+    saved.set(file, text);
+    const t = db.transaction("replays", "readwrite");
+    t.objectStore("replays").put(text, file);
+    t.onabort = () => { saved.delete(file); console.warn("對局紀錄沒有存成功", t.error); };
+  }
+}
+
+const ready = (async () => {
+  const py = await python();
+  if (HELPER) {
+    py.runPython("from holotcg.advice import coach; coach()");
+    const mod = py.pyimport("holotcg.parallel");
+    return (data) => {
+      const bytes = py.toPy(data), got = mod.work(bytes), out = got.toJs();
+      got.destroy();
+      bytes.destroy();
+      return out;
+    };
+  }
+  await loadSaved(py);
+  const hints = team(PHONE ? 1 : Math.max(1, Math.min(6, CORES - 1)));
+  py.registerJsModule("site_js", { run: hints.run, review, info: await (await fetch(`${ROOT}site.json`)).text() });
+  py.runPython(`
+import json, site_js
+from pyodide.ffi import to_js
+from holotcg import web_worker
+def _sender(run):
+    async def send(data):
+        return (await run(to_js(data))).to_bytes()
+    return send
+def _review():
+    t = site_js.review()
+    return _sender(t.run), t.stop, t.n
+_info = json.loads(site_js.info)
+web_worker.boot(${JSON.stringify(ROOT)}, _sender(site_js.run), ${hints.n}, ${JSON.stringify(DIR)}, _info["art"], _info["css"], _review)
+`);
+  const mod = py.pyimport("holotcg.web_worker");
+  postMessage({ ready: true });
+  return { py, mod };
+})();
+ready.catch((error) => postMessage({ [HELPER ? "broken" : "failed"]: String(error.message || error) }));
+
+self.onmessage = async ({ data }) => {
+  try {
+    const it = await ready;
+    if (HELPER) {
+      const out = it(data.data);
+      postMessage({ id: data.id, out }, [out.buffer]);
+      return;
+    }
+    const text = await it.mod.request(data.path, data.body || "{}");
+    save(it.py);
+    postMessage({ id: data.id, text });
+  } catch (error) { postMessage({ id: data.id, error: String(error.message || error) }); }
+};

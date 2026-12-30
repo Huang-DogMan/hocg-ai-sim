@@ -1,0 +1,420 @@
+{
+ "justice": {
+  "name": "推し Justice",
+  "expansion": "hSD13",
+  "oshi_choices": [
+   "hSD13-001",
+   "hSD13-002"
+  ],
+  "main": {
+   "hSD13-003": 6,
+   "hSD13-004": 2,
+   "hSD13-005": 2,
+   "hSD13-006": 2,
+   "hSD13-007": 3,
+   "hSD13-008": 4,
+   "hSD13-009": 2,
+   "hSD13-010": 2,
+   "hSD13-011": 2,
+   "hSD13-012": 2,
+   "hSD13-013": 3,
+   "hSD13-014": 2,
+   "hSD13-015": 2,
+   "hSD13-016": 2,
+   "hSD13-017": 2,
+   "hSD13-018": 2,
+   "hSD01-016": 4,
+   "hSD01-019": 1,
+   "hBP01-104": 2,
+   "hBP05-074": 2,
+   "hBP03-088": 1
+  },
+  "cheer": {
+   "hY03-001": 10,
+   "hY06-001": 10
+  }
+ },
+ "advent": {
+  "name": "推し Advent",
+  "expansion": "hSD12",
+  "oshi_choices": [
+   "hSD12-001",
+   "hSD12-002"
+  ],
+  "main": {
+   "hSD12-003": 2,
+   "hSD12-004": 2,
+   "hSD12-005": 2,
+   "hSD12-006": 2,
+   "hSD12-007": 3,
+   "hSD12-008": 2,
+   "hSD12-009": 3,
+   "hSD12-010": 3,
+   "hSD12-011": 3,
+   "hSD12-012": 2,
+   "hSD12-013": 2,
+   "hSD12-014": 2,
+   "hSD12-015": 2,
+   "hSD12-016": 2,
+   "hBP04-050": 3,
+   "hBP04-063": 3,
+   "hSD01-016": 4,
+   "hBP01-108": 1,
+   "hBP04-096": 2,
+   "hBP01-104": 2,
+   "hBP02-077": 1,
+   "hBP05-074": 2
+  },
+  "cheer": {
+   "hY04-001": 10,
+   "hY05-001": 10
+  }
+ },
+ "moona": {
+  "name": "推し ムーナ・ホシノヴァ",
+  "decklog": "https://decklog.bushiroad.com/view/1XWLKJ",
+  "title": "11/23WGPトリオムーナ",
+  "event": {
+   "name": "ワールドグランプリ26-27 東京（2026-11-23）",
+   "report": "https://hololive-official-cardgame.com/news_detail/report_wgp26-27_tokyo/"
+  },
+  "oshi_choices": [
+   "hBP06-006"
+  ],
+  "main": {
+   "hBP01-088": 4,
+   "hBP01-090": 4,
+   "hBP06-049": 3,
+   "hBP06-053": 1,
+   "hBP08-054": 4,
+   "hBP09-059": 4,
+   "hBP09-060": 4,
+   "hBP09-061": 3,
+   "hBP09-062": 3,
+   "hBP01-108": 1,
+   "hBP05-080": 2,
+   "hBP06-090": 2,
+   "hBP06-095": 4,
+   "hBP07-094": 1,
+   "hSD14-010": 2,
+   "hBP01-104": 4,
+   "hBP05-074": 2,
+   "hSD01-018": 2
+  },
+  "cheer": {
+   "hY04-011": 20
+  }
+ },
+ "watame": {
+  "name": "推し 角巻わため",
+  "decklog": "https://decklog.bushiroad.com/view/MJ9YQ",
+  "title": "わため",
+  "event": {
+   "name": "ワールドグランプリ26-27 東京（2026-11-23）",
+   "report": "https://hololive-official-cardgame.com/news_detail/report_wgp26-27_tokyo/"
+  },
+  "oshi_choices": [
+   "hBP07-001"
+  ],
+  "main": {
+   "hBP07-008": 3,
+   "hBP07-009": 4,
+   "hBP07-010": 3,
+   "hBP07-011": 3,
+   "hBP07-012": 2,
+   "hBP07-014": 4,
+   "hBP09-022": 3,
+   "hBP03-067": 2,
+   "hBP03-070": 1,
+   "hBP06-083": 3,
+   "hSD08-007": 4,
+   "hBP01-108": 2,
+   "hBP03-088": 1,
+   "hBP05-080": 1,
+   "hBP07-094": 1,
+   "hBP09-098": 2,
+   "hSD14-010": 3,
+   "hBP01-104": 4,
+   "hBP05-074": 1,
+   "hBP07-102": 3
+  },
+  "cheer": {
+   "hY01-001": 20
+  }
+ },
+ "azki": {
+  "name": "推し AZKi",
+  "decklog": "https://decklog.bushiroad.com/view/13QKA8",
+  "title": "あずいろ　WGP",
+  "event": {
+   "name": "ワールドグランプリ26-27 東京（2026-11-23）",
+   "report": "https://hololive-official-cardgame.com/news_detail/report_wgp26-27_tokyo/"
+  },
+  "oshi_choices": [
+   "hBP07-006"
+  ],
+  "main": {
+   "hBP01-044": 2,
+   "hBP01-048": 1,
+   "hBP09-036": 1,
+   "hBP07-063": 4,
+   "hBP07-064": 4,
+   "hBP07-065": 2,
+   "hBP07-066": 4,
+   "hBP07-067": 4,
+   "hBP07-068": 2,
+   "hBP07-069": 4,
+   "hBP01-108": 1,
+   "hBP06-090": 1,
+   "hBP07-094": 2,
+   "hBP09-091": 1,
+   "hBP09-098": 3,
+   "hSD01-016": 4,
+   "hBP01-104": 4,
+   "hBP01-124": 1,
+   "hBP05-074": 1,
+   "hBP07-100": 4
+  },
+  "cheer": {
+   "hY02-006": 1,
+   "hY05-008": 19
+  }
+ },
+ "kronii": {
+  "name": "推し オーロ・クロニー",
+  "decklog": "https://decklog.bushiroad.com/view/1D27GU",
+  "title": "クロニーver.22",
+  "event": {
+   "name": "ワールドグランプリ26-27 東京（2026-11-23）",
+   "report": "https://hololive-official-cardgame.com/news_detail/report_wgp26-27_tokyo/"
+  },
+  "oshi_choices": [
+   "hBP07-005"
+  ],
+  "main": {
+   "hBP01-030": 1,
+   "hBP08-009": 1,
+   "hBP01-092": 3,
+   "hBP01-094": 4,
+   "hBP01-095": 1,
+   "hBP07-050": 4,
+   "hBP07-051": 4,
+   "hBP07-053": 4,
+   "hBP07-055": 3,
+   "hBP07-056": 4,
+   "hBP09-063": 1,
+   "hBP01-108": 1,
+   "hBP03-088": 1,
+   "hBP06-090": 1,
+   "hBP07-094": 3,
+   "hBP07-097": 4,
+   "hSD01-017": 1,
+   "hBP01-104": 4,
+   "hBP05-074": 1,
+   "hBP07-107": 1,
+   "hSD01-018": 3
+  },
+  "cheer": {
+   "hY04-004": 10,
+   "hY04-006": 10
+  }
+ },
+ "kaela": {
+  "name": "推し カエラ・コヴァルスキア",
+  "decklog": "https://decklog.bushiroad.com/view/2524TW",
+  "title": "かえら　広島",
+  "event": {
+   "name": "ワールドグランプリ26-27 東京（2026-11-23）冠軍",
+   "report": "https://hololive-official-cardgame.com/news_detail/report_wgp26-27_tokyo/"
+  },
+  "note": "吶喊 hY03-017 是 hY03-001 的異圖",
+  "oshi_choices": [
+   "hBP09-004"
+  ],
+  "main": {
+   "hBP04-039": 4,
+   "hBP04-041": 3,
+   "hBP09-038": 3,
+   "hBP09-039": 4,
+   "hBP09-041": 4,
+   "hBP09-042": 4,
+   "hBP09-043": 1,
+   "hBP09-044": 4,
+   "hBP01-104": 3,
+   "hBP02-077": 1,
+   "hBP03-088": 1,
+   "hBP04-098": 3,
+   "hBP05-074": 1,
+   "hBP05-080": 4,
+   "hBP09-098": 3,
+   "hBP09-106": 3,
+   "hBP09-107": 4
+  },
+  "cheer": {
+   "hY03-001": 20
+  }
+ },
+ "mio": {
+  "name": "推し 大神ミオ",
+  "decklog": "https://decklog.bushiroad.com/view/1BKA2Y",
+  "title": "大神ミオ",
+  "event": {
+   "name": "ブルームカップ「白銀ノエル」 福岡（2026-12-13，51 人）冠軍"
+  },
+  "note": "吶喊原本是好幾種綠エール（hY02-001、002、004、006、013），內容相同，統一用 hY02-006",
+  "oshi_choices": [
+   "hBP07-003"
+  ],
+  "main": {
+   "hBP09-034": 1,
+   "hBP02-024": 3,
+   "hBP02-026": 4,
+   "hBP07-023": 2,
+   "hBP07-024": 3,
+   "hBP07-027": 3,
+   "hBP07-028": 3,
+   "hBP09-032": 3,
+   "hBP09-033": 3,
+   "hBP09-035": 4,
+   "hBP05-080": 2,
+   "hBP06-090": 2,
+   "hBP07-094": 1,
+   "hBP07-098": 4,
+   "hSD14-010": 2,
+   "hBP01-104": 4,
+   "hBP05-074": 2,
+   "hBP07-106": 4
+  },
+  "cheer": {
+   "hY02-006": 20
+  }
+ },
+ "kobo": {
+  "name": "推し こぼ・かなえる",
+  "decklog": "https://decklog.bushiroad.com/view/Q2W6C",
+  "title": "真・推しこぼムーナ",
+  "event": {
+   "name": "ブルームカップ「白銀ノエル」IN GIRAFULLなんば店（2026-11-14，55 人）冠軍",
+   "report": "https://tetsunekko.github.io/holotcgtw/#tournament"
+  },
+  "note": "成員和ムーナ牌組相同，推し換成こぼ",
+  "oshi_choices": [
+   "hBP01-008"
+  ],
+  "main": {
+   "hBP01-091": 1,
+   "hBP01-088": 4,
+   "hBP01-090": 4,
+   "hBP06-049": 3,
+   "hBP06-053": 2,
+   "hBP08-054": 4,
+   "hBP09-059": 4,
+   "hBP09-060": 4,
+   "hBP09-061": 2,
+   "hBP09-062": 1,
+   "hBP01-108": 3,
+   "hBP06-095": 4,
+   "hBP07-099": 2,
+   "hSD01-016": 2,
+   "hSD14-010": 4,
+   "hBP01-104": 4,
+   "hBP05-074": 2
+  },
+  "cheer": {
+   "hY04-001": 20
+  }
+ },
+ "subaru": {
+  "name": "推し 大空スバル",
+  "decklog": "https://decklog.bushiroad.com/view/D2EGY",
+  "title": "白スバ",
+  "event": {
+   "name": "ブルームカップ「白銀ノエル」CREATIVE STYLE（2026-11-03，32 人）冠軍",
+   "report": "https://tetsunekko.github.io/holotcgtw/#tournament"
+  },
+  "note": "吶喊原本是 hY01-007，內容和 hY01-001 相同，統一用 hY01-001",
+  "oshi_choices": [
+   "hBP09-001"
+  ],
+  "main": {
+   "hBP09-008": 3,
+   "hBP09-009": 4,
+   "hBP09-011": 2,
+   "hBP09-012": 2,
+   "hBP09-014": 4,
+   "hBP01-072": 1,
+   "hBP09-047": 2,
+   "hBP09-048": 4,
+   "hBP09-050": 2,
+   "hBP04-067": 2,
+   "hBP06-080": 1,
+   "hSD19-007": 2,
+   "hBP01-108": 1,
+   "hBP07-094": 1,
+   "hBP09-098": 4,
+   "hSD14-010": 3,
+   "hBP01-104": 4,
+   "hBP02-079": 1,
+   "hBP05-074": 1,
+   "hBP06-104": 2,
+   "hBP07-091": 1,
+   "hBP09-093": 3
+  },
+  "cheer": {
+   "hY01-001": 20
+  }
+ },
+ "mela": {
+  "name": "熱千めら（2026-12-20 優勝）",
+  "decklog": "https://decklog.bushiroad.com/view/1NWN8G",
+  "oshi_choices": [
+   "hSD21-001"
+  ],
+  "main": {
+   "hBP10-069": 4,
+   "hBP10-070": 4,
+   "hBP10-071": 3,
+   "hSD21-002": 14,
+   "hSD21-004": 3,
+   "hSD21-005": 1,
+   "hSD21-006": 4,
+   "hSD21-007": 4,
+   "hBP05-080": 4,
+   "hBP06-090": 1,
+   "hSD14-010": 3,
+   "hSD20-013": 3,
+   "hSD21-008": 2
+  },
+  "cheer": {
+   "hY05-001": 20
+  }
+ },
+ "raden": {
+  "name": "儒烏風亭らでん（2026-12-22 優勝）",
+  "decklog": "https://decklog.bushiroad.com/view/1V89H2",
+  "oshi_choices": [
+   "hBP10-004"
+  ],
+  "main": {
+   "hBP04-020": 3,
+   "hBP10-046": 4,
+   "hBP10-047": 4,
+   "hBP10-048": 4,
+   "hBP10-049": 2,
+   "hBP10-050": 4,
+   "hBP10-051": 3,
+   "hBP10-052": 3,
+   "hBP01-108": 2,
+   "hBP08-101": 4,
+   "hBP10-093": 4,
+   "hBP01-104": 3,
+   "hBP06-087": 4,
+   "hBP09-090": 1,
+   "hBP10-094": 4,
+   "hSD17-010": 1
+  },
+  "cheer": {
+   "hY04-001": 20
+  }
+ }
+}

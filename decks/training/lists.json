@@ -1,0 +1,7549 @@
+{
+ "1BMXWY": {
+  "name": "カエラ単（1BMXWY）",
+  "group": "kaela",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/1BMXWY",
+  "oshi_choices": [
+   "hBP09-004"
+  ],
+  "main": {
+   "hBP09-042": 3,
+   "hBP04-039": 4,
+   "hBP04-041": 3,
+   "hBP09-038": 4,
+   "hBP09-039": 4,
+   "hBP09-040": 1,
+   "hBP09-041": 4,
+   "hBP09-043": 1,
+   "hBP09-044": 4,
+   "hBP01-108": 1,
+   "hBP06-090": 3,
+   "hBP09-098": 4,
+   "hBP01-104": 4,
+   "hBP04-098": 3,
+   "hBP09-106": 4,
+   "hBP09-107": 3
+  },
+  "cheer": {
+   "hY03-001": 20
+  }
+ },
+ "XX5WL": {
+  "name": "岡駅ラボ（XX5WL）",
+  "group": "kaela",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/XX5WL",
+  "oshi_choices": [
+   "hBP09-004"
+  ],
+  "main": {
+   "hBP04-042": 1,
+   "hBP09-042": 2,
+   "hBP04-039": 3,
+   "hBP04-041": 4,
+   "hBP09-038": 4,
+   "hBP09-039": 4,
+   "hBP09-040": 1,
+   "hBP09-041": 3,
+   "hBP09-043": 2,
+   "hBP09-044": 4,
+   "hBP06-090": 1,
+   "hBP07-094": 2,
+   "hBP09-098": 3,
+   "hSD14-010": 3,
+   "hBP01-104": 3,
+   "hBP04-098": 3,
+   "hBP05-074": 1,
+   "hBP09-106": 3,
+   "hBP09-107": 3
+  },
+  "cheer": {
+   "hY03-001": 20
+  }
+ },
+ "1NWKKA": {
+  "name": "混沌カエラ（1NWKKA）",
+  "group": "kaela",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/1NWKKA",
+  "oshi_choices": [
+   "hBP09-004"
+  ],
+  "main": {
+   "hBP04-042": 2,
+   "hBP09-042": 1,
+   "hBP04-039": 4,
+   "hBP04-041": 4,
+   "hBP09-038": 3,
+   "hBP09-039": 4,
+   "hBP09-041": 4,
+   "hBP09-043": 2,
+   "hBP09-044": 4,
+   "hBP01-108": 1,
+   "hBP03-088": 1,
+   "hBP07-092": 1,
+   "hBP07-094": 1,
+   "hSD01-016": 2,
+   "hSD14-010": 3,
+   "hBP01-104": 3,
+   "hBP04-098": 3,
+   "hBP05-074": 1,
+   "hBP09-106": 2,
+   "hBP09-107": 4
+  },
+  "cheer": {
+   "hY03-001": 20
+  }
+ },
+ "T69XE": {
+  "name": "カエラ.2026.11（T69XE）",
+  "group": "kaela",
+  "exam": true,
+  "decklog": "https://decklog.bushiroad.com/view/T69XE",
+  "oshi_choices": [
+   "hBP09-004"
+  ],
+  "main": {
+   "hBP09-042": 4,
+   "hBP04-039": 3,
+   "hBP04-041": 2,
+   "hBP09-038": 4,
+   "hBP09-039": 4,
+   "hBP09-040": 1,
+   "hBP09-041": 4,
+   "hBP09-043": 1,
+   "hBP09-044": 4,
+   "hBP02-077": 1,
+   "hBP03-088": 1,
+   "hBP07-094": 1,
+   "hBP09-098": 3,
+   "hSD01-016": 3,
+   "hBP01-104": 4,
+   "hBP04-098": 3,
+   "hBP09-106": 3,
+   "hBP09-107": 4
+  },
+  "cheer": {
+   "hY03-001": 20
+  }
+ },
+ "16PEK6": {
+  "name": "福山ブルーム11/29（16PEK6）",
+  "group": "kaela",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/16PEK6",
+  "oshi_choices": [
+   "hBP09-004"
+  ],
+  "main": {
+   "hBP09-042": 3,
+   "hBP04-039": 3,
+   "hBP04-041": 3,
+   "hBP09-038": 4,
+   "hBP09-039": 4,
+   "hBP09-040": 2,
+   "hBP09-041": 3,
+   "hBP09-043": 2,
+   "hBP09-044": 4,
+   "hBP06-090": 1,
+   "hBP07-094": 2,
+   "hBP09-098": 3,
+   "hSD14-010": 3,
+   "hBP01-104": 3,
+   "hBP04-098": 3,
+   "hBP05-074": 1,
+   "hBP09-106": 3,
+   "hBP09-107": 3
+  },
+  "cheer": {
+   "hY03-001": 20
+  }
+ },
+ "108QX2": {
+  "name": "新弾カエラ（108QX2）",
+  "group": "kaela",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/108QX2",
+  "oshi_choices": [
+   "hBP09-004"
+  ],
+  "main": {
+   "hBP09-042": 4,
+   "hBP04-039": 3,
+   "hBP04-041": 2,
+   "hBP09-038": 4,
+   "hBP09-039": 4,
+   "hBP09-041": 4,
+   "hBP09-043": 2,
+   "hBP09-044": 4,
+   "hBP10-041": 1,
+   "hBP01-108": 1,
+   "hBP03-088": 1,
+   "hBP06-090": 2,
+   "hBP07-094": 1,
+   "hBP09-098": 4,
+   "hBP01-104": 3,
+   "hBP04-098": 3,
+   "hBP09-106": 3,
+   "hBP09-107": 4
+  },
+  "cheer": {
+   "hY03-001": 20
+  }
+ },
+ "185QFN": {
+  "name": "ギリ悪カエラ（185QFN）",
+  "group": "kaela",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/185QFN",
+  "oshi_choices": [
+   "hBP09-004"
+  ],
+  "main": {
+   "hBP09-042": 2,
+   "hBP04-039": 3,
+   "hBP04-041": 2,
+   "hBP09-038": 4,
+   "hBP09-039": 4,
+   "hBP09-040": 3,
+   "hBP09-041": 4,
+   "hBP09-043": 1,
+   "hBP09-044": 4,
+   "hBP01-108": 1,
+   "hBP03-088": 1,
+   "hBP06-090": 2,
+   "hBP07-094": 1,
+   "hBP09-098": 4,
+   "hBP01-104": 4,
+   "hBP04-098": 3,
+   "hBP09-106": 3,
+   "hBP09-107": 4
+  },
+  "cheer": {
+   "hY03-001": 20
+  }
+ },
+ "1DK01J": {
+  "name": "カエラv10（1DK01J）",
+  "group": "kaela",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/1DK01J",
+  "oshi_choices": [
+   "hBP09-004"
+  ],
+  "main": {
+   "hBP09-042": 4,
+   "hBP04-039": 4,
+   "hBP04-041": 3,
+   "hBP09-038": 3,
+   "hBP09-039": 4,
+   "hBP09-041": 4,
+   "hBP09-043": 1,
+   "hBP09-044": 4,
+   "hBP05-080": 4,
+   "hBP07-092": 1,
+   "hSD14-010": 4,
+   "hBP01-104": 3,
+   "hBP04-098": 3,
+   "hBP05-074": 1,
+   "hBP09-106": 3,
+   "hBP09-107": 4
+  },
+  "cheer": {
+   "hY03-001": 20
+  }
+ },
+ "1QRQTW": {
+  "name": "カエラ9.16（1QRQTW）",
+  "group": "kaela",
+  "exam": true,
+  "decklog": "https://decklog.bushiroad.com/view/1QRQTW",
+  "oshi_choices": [
+   "hBP09-004"
+  ],
+  "main": {
+   "hBP04-042": 2,
+   "hBP09-042": 1,
+   "hBP04-039": 3,
+   "hBP04-041": 3,
+   "hBP09-038": 4,
+   "hBP09-039": 4,
+   "hBP09-040": 1,
+   "hBP09-041": 4,
+   "hBP09-043": 2,
+   "hBP09-044": 4,
+   "hBP01-108": 1,
+   "hBP06-090": 2,
+   "hBP07-092": 1,
+   "hBP07-094": 1,
+   "hBP09-098": 3,
+   "hBP01-104": 3,
+   "hBP04-098": 2,
+   "hBP05-074": 1,
+   "hBP09-106": 4,
+   "hBP09-107": 4
+  },
+  "cheer": {
+   "hY03-001": 20
+  }
+ },
+ "2524TW": {
+  "name": "かえら　広島（2524TW）",
+  "group": "kaela",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/2524TW",
+  "oshi_choices": [
+   "hBP09-004"
+  ],
+  "main": {
+   "hBP09-042": 4,
+   "hBP04-039": 4,
+   "hBP04-041": 3,
+   "hBP09-038": 3,
+   "hBP09-039": 4,
+   "hBP09-041": 4,
+   "hBP09-043": 1,
+   "hBP09-044": 4,
+   "hBP02-077": 1,
+   "hBP03-088": 1,
+   "hBP05-080": 4,
+   "hBP09-098": 3,
+   "hBP01-104": 3,
+   "hBP04-098": 3,
+   "hBP05-074": 1,
+   "hBP09-106": 3,
+   "hBP09-107": 4
+  },
+  "cheer": {
+   "hY03-001": 20
+  }
+ },
+ "1ZLF5S": {
+  "name": "カエラver2.1（1ZLF5S）",
+  "group": "kaela",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/1ZLF5S",
+  "oshi_choices": [
+   "hBP09-004"
+  ],
+  "main": {
+   "hBP04-042": 2,
+   "hBP09-042": 1,
+   "hBP04-039": 4,
+   "hBP04-041": 4,
+   "hBP09-038": 3,
+   "hBP09-039": 4,
+   "hBP09-041": 4,
+   "hBP09-043": 2,
+   "hBP09-044": 4,
+   "hBP01-108": 1,
+   "hBP03-088": 1,
+   "hBP06-090": 1,
+   "hBP07-092": 1,
+   "hBP07-094": 1,
+   "hSD01-016": 1,
+   "hSD14-010": 3,
+   "hBP01-104": 3,
+   "hBP04-098": 3,
+   "hBP05-074": 1,
+   "hBP09-106": 2,
+   "hBP09-107": 4
+  },
+  "cheer": {
+   "hY03-001": 20
+  }
+ },
+ "15ZMBW": {
+  "name": "カエラ ブルーム（15ZMBW）",
+  "group": "kaela",
+  "exam": true,
+  "decklog": "https://decklog.bushiroad.com/view/15ZMBW",
+  "oshi_choices": [
+   "hBP09-004"
+  ],
+  "main": {
+   "hBP04-042": 1,
+   "hBP09-042": 2,
+   "hBP04-039": 3,
+   "hBP04-041": 3,
+   "hBP09-038": 4,
+   "hBP09-039": 4,
+   "hBP09-040": 1,
+   "hBP09-041": 4,
+   "hBP09-043": 2,
+   "hBP09-044": 4,
+   "hBP01-108": 1,
+   "hBP02-077": 1,
+   "hBP03-088": 1,
+   "hBP06-090": 1,
+   "hBP07-094": 1,
+   "hSD14-010": 4,
+   "hBP01-104": 3,
+   "hBP04-098": 2,
+   "hBP05-074": 1,
+   "hBP09-106": 3,
+   "hBP09-107": 4
+  },
+  "cheer": {
+   "hY03-001": 20
+  }
+ },
+ "1MKKGC": {
+  "name": "カエラver.2（1MKKGC）",
+  "group": "kaela",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/1MKKGC",
+  "oshi_choices": [
+   "hBP09-004"
+  ],
+  "main": {
+   "hBP04-042": 2,
+   "hBP09-042": 1,
+   "hBP04-039": 4,
+   "hBP04-041": 4,
+   "hBP09-038": 3,
+   "hBP09-039": 4,
+   "hBP09-041": 4,
+   "hBP09-043": 2,
+   "hBP09-044": 4,
+   "hBP01-108": 1,
+   "hBP03-088": 1,
+   "hBP06-090": 1,
+   "hBP07-094": 1,
+   "hSD01-016": 2,
+   "hSD14-010": 3,
+   "hBP01-104": 3,
+   "hBP04-098": 3,
+   "hBP05-074": 1,
+   "hBP09-106": 2,
+   "hBP09-107": 4
+  },
+  "cheer": {
+   "hY03-001": 20
+  }
+ },
+ "9E3HE": {
+  "name": "セレクションカエラ（9E3HE）",
+  "group": "kaela",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/9E3HE",
+  "oshi_choices": [
+   "hBP09-004"
+  ],
+  "main": {
+   "hBP09-042": 3,
+   "hBP04-039": 3,
+   "hBP09-038": 4,
+   "hBP09-039": 4,
+   "hBP09-040": 4,
+   "hBP09-041": 4,
+   "hBP09-043": 2,
+   "hBP09-044": 4,
+   "hBP08-094": 1,
+   "hBP09-098": 4,
+   "hSD14-010": 4,
+   "hBP01-104": 4,
+   "hBP05-074": 1,
+   "hBP09-106": 4,
+   "hBP09-107": 4
+  },
+  "cheer": {
+   "hY03-001": 20
+  }
+ },
+ "1FDS8Y": {
+  "name": "カエラ　最終版（1FDS8Y）",
+  "group": "kaela",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/1FDS8Y",
+  "oshi_choices": [
+   "hBP09-004"
+  ],
+  "main": {
+   "hBP04-042": 2,
+   "hBP04-039": 5,
+   "hBP04-041": 3,
+   "hBP09-038": 2,
+   "hBP09-039": 4,
+   "hBP09-040": 3,
+   "hBP09-041": 3,
+   "hBP09-043": 2,
+   "hBP09-044": 4,
+   "hBP01-108": 1,
+   "hBP03-088": 1,
+   "hBP07-092": 1,
+   "hBP07-094": 1,
+   "hSD01-016": 1,
+   "hSD14-010": 4,
+   "hBP01-104": 2,
+   "hBP04-098": 2,
+   "hBP05-074": 2,
+   "hBP09-106": 3,
+   "hBP09-107": 4
+  },
+  "cheer": {
+   "hY03-001": 20
+  }
+ },
+ "DKVNG": {
+  "name": "カエラたん（DKVNG）",
+  "group": "kaela",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/DKVNG",
+  "oshi_choices": [
+   "hBP09-004"
+  ],
+  "main": {
+   "hBP04-039": 3,
+   "hBP04-041": 3,
+   "hBP09-038": 4,
+   "hBP09-039": 4,
+   "hBP09-041": 4,
+   "hBP09-043": 2,
+   "hBP09-044": 4,
+   "hBP10-041": 4,
+   "hBP03-088": 1,
+   "hBP07-092": 1,
+   "hBP07-094": 1,
+   "hBP09-098": 1,
+   "hSD14-010": 4,
+   "hBP01-104": 4,
+   "hBP04-098": 2,
+   "hBP05-074": 1,
+   "hBP09-106": 3,
+   "hBP09-107": 4
+  },
+  "cheer": {
+   "hY03-001": 20
+  }
+ },
+ "1L6MYU": {
+  "name": "かえらん？スマート！！（1L6MYU）",
+  "group": "kaela",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/1L6MYU",
+  "oshi_choices": [
+   "hBP09-004"
+  ],
+  "main": {
+   "hBP09-042": 2,
+   "hBP04-039": 4,
+   "hBP04-041": 3,
+   "hBP09-038": 2,
+   "hBP09-039": 4,
+   "hBP09-040": 1,
+   "hBP09-041": 4,
+   "hBP09-043": 1,
+   "hBP09-044": 4,
+   "hBP10-041": 1,
+   "hBP01-108": 1,
+   "hBP03-088": 1,
+   "hBP06-086": 1,
+   "hBP06-090": 1,
+   "hBP07-094": 1,
+   "hBP09-098": 1,
+   "hSD14-010": 2,
+   "hBP01-104": 2,
+   "hBP04-098": 2,
+   "hBP05-074": 2,
+   "hBP09-106": 4,
+   "hBP09-107": 4,
+   "hSD01-018": 2
+  },
+  "cheer": {
+   "hY03-001": 20
+  }
+ },
+ "Y858L": {
+  "name": "AZKi（Y858L）",
+  "group": "azki",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/Y858L",
+  "oshi_choices": [
+   "hBP07-006"
+  ],
+  "main": {
+   "hBP01-044": 2,
+   "hSD01-009": 1,
+   "hBP07-063": 4,
+   "hBP07-064": 4,
+   "hBP07-065": 3,
+   "hBP07-066": 4,
+   "hBP07-067": 4,
+   "hBP07-068": 1,
+   "hBP07-069": 4,
+   "hSD09-007": 1,
+   "hBP01-108": 1,
+   "hBP03-088": 1,
+   "hBP06-090": 1,
+   "hBP07-094": 1,
+   "hBP09-098": 4,
+   "hSD01-016": 4,
+   "hBP01-104": 4,
+   "hBP01-124": 1,
+   "hBP05-074": 1,
+   "hBP07-100": 4
+  },
+  "cheer": {
+   "hY05-008": 1,
+   "hY05-001": 19
+  }
+ },
+ "GCCSY": {
+  "name": "AZki（GCCSY）",
+  "group": "azki",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/GCCSY",
+  "oshi_choices": [
+   "hBP07-006"
+  ],
+  "main": {
+   "hBP01-044": 3,
+   "hBP01-046": 1,
+   "hSD01-009": 1,
+   "hBP07-063": 4,
+   "hBP07-064": 4,
+   "hBP07-065": 3,
+   "hBP07-066": 3,
+   "hBP07-067": 4,
+   "hBP07-068": 1,
+   "hBP07-069": 4,
+   "hBP01-108": 1,
+   "hBP03-088": 1,
+   "hBP05-080": 2,
+   "hBP06-090": 1,
+   "hBP07-094": 1,
+   "hBP09-097": 1,
+   "hBP09-098": 3,
+   "hSD01-016": 2,
+   "hBP01-104": 4,
+   "hBP01-124": 1,
+   "hBP05-074": 1,
+   "hBP07-100": 4
+  },
+  "cheer": {
+   "hY05-001": 20
+  }
+ },
+ "1J8XBJ": {
+  "name": "AZKiカリオペ（12/13）（1J8XBJ）",
+  "group": "azki",
+  "exam": true,
+  "decklog": "https://decklog.bushiroad.com/view/1J8XBJ",
+  "oshi_choices": [
+   "hBP07-006"
+  ],
+  "main": {
+   "hBP01-044": 2,
+   "hBP01-046": 1,
+   "hBP06-058": 3,
+   "hBP02-054": 2,
+   "hBP07-063": 4,
+   "hBP07-064": 4,
+   "hBP07-066": 4,
+   "hBP07-067": 4,
+   "hBP07-069": 4,
+   "hBP01-108": 2,
+   "hBP05-080": 3,
+   "hBP06-090": 1,
+   "hBP07-094": 1,
+   "hSD01-016": 3,
+   "hSD14-010": 2,
+   "hBP01-104": 2,
+   "hBP01-124": 1,
+   "hBP05-074": 3,
+   "hBP07-100": 4
+  },
+  "cheer": {
+   "hY05-001": 20
+  }
+ },
+ "1ZGTRJ": {
+  "name": "AZK（1ZGTRJ）",
+  "group": "azki",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/1ZGTRJ",
+  "oshi_choices": [
+   "hBP07-006"
+  ],
+  "main": {
+   "hBP01-044": 2,
+   "hBP01-046": 1,
+   "hBP06-058": 3,
+   "hBP02-054": 2,
+   "hBP07-063": 4,
+   "hBP07-064": 4,
+   "hBP07-065": 2,
+   "hBP07-066": 3,
+   "hBP07-067": 4,
+   "hBP07-069": 4,
+   "hBP01-108": 1,
+   "hBP03-088": 1,
+   "hBP05-080": 2,
+   "hBP06-090": 1,
+   "hBP07-094": 1,
+   "hBP08-094": 2,
+   "hBP09-098": 3,
+   "hBP01-104": 2,
+   "hBP01-124": 1,
+   "hBP05-074": 3,
+   "hBP07-100": 4
+  },
+  "cheer": {
+   "hY05-001": 20
+  }
+ },
+ "JFDGU": {
+  "name": "AZKi 1219（JFDGU）",
+  "group": "azki",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/JFDGU",
+  "oshi_choices": [
+   "hBP07-006"
+  ],
+  "main": {
+   "hBP01-044": 3,
+   "hSD01-009": 1,
+   "hBP07-063": 4,
+   "hBP07-064": 4,
+   "hBP07-065": 3,
+   "hBP07-066": 4,
+   "hBP07-067": 4,
+   "hBP07-068": 1,
+   "hBP07-069": 4,
+   "hBP01-108": 2,
+   "hBP06-090": 2,
+   "hBP07-094": 1,
+   "hBP09-097": 1,
+   "hBP09-098": 4,
+   "hSD14-010": 2,
+   "hBP01-104": 4,
+   "hBP01-124": 1,
+   "hBP05-074": 1,
+   "hBP07-100": 4
+  },
+  "cheer": {
+   "hY05-001": 16,
+   "hY05-008": 4
+  }
+ },
+ "17UPAQ": {
+  "name": "AZKi（17UPAQ）",
+  "group": "azki",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/17UPAQ",
+  "oshi_choices": [
+   "hBP07-006"
+  ],
+  "main": {
+   "hBP01-044": 2,
+   "hBP01-045": 1,
+   "hBP01-046": 1,
+   "hSD01-009": 1,
+   "hBP07-063": 4,
+   "hBP07-064": 4,
+   "hBP07-065": 3,
+   "hBP07-066": 4,
+   "hBP07-067": 4,
+   "hBP07-069": 4,
+   "hBP01-108": 1,
+   "hBP05-080": 3,
+   "hBP06-090": 1,
+   "hBP07-094": 1,
+   "hBP09-097": 1,
+   "hSD01-016": 1,
+   "hSD14-010": 3,
+   "hBP01-104": 4,
+   "hBP01-124": 1,
+   "hBP02-079": 1,
+   "hBP05-074": 1,
+   "hBP07-100": 4
+  },
+  "cheer": {
+   "hY05-001": 19,
+   "hY05-008": 1
+  }
+ },
+ "8KKBA": {
+  "name": "AZKi（8KKBA）",
+  "group": "azki",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/8KKBA",
+  "oshi_choices": [
+   "hBP07-006"
+  ],
+  "main": {
+   "hBP01-044": 2,
+   "hSD01-009": 1,
+   "hBP02-035": 1,
+   "hBP02-038": 2,
+   "hBP07-063": 4,
+   "hBP07-064": 4,
+   "hBP07-065": 3,
+   "hBP07-066": 4,
+   "hBP07-067": 4,
+   "hBP07-068": 1,
+   "hBP07-069": 4,
+   "hBP01-108": 1,
+   "hBP03-088": 1,
+   "hBP06-090": 1,
+   "hBP07-094": 2,
+   "hBP09-098": 2,
+   "hSD14-010": 3,
+   "hBP01-104": 4,
+   "hBP01-124": 1,
+   "hBP05-074": 1,
+   "hBP07-100": 4
+  },
+  "cheer": {
+   "hY05-001": 20
+  }
+ },
+ "150EL4": {
+  "name": "AZKiと井月さんとそういとスイカを食べた冬（150EL4）",
+  "group": "azki",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/150EL4",
+  "oshi_choices": [
+   "hBP07-006"
+  ],
+  "main": {
+   "hBP01-044": 3,
+   "hSD01-009": 1,
+   "hBP07-063": 4,
+   "hBP07-064": 4,
+   "hBP07-065": 3,
+   "hBP07-066": 4,
+   "hBP07-067": 4,
+   "hBP07-068": 1,
+   "hBP07-069": 4,
+   "hBP01-108": 1,
+   "hBP05-080": 1,
+   "hBP06-090": 2,
+   "hBP07-094": 2,
+   "hBP09-097": 1,
+   "hBP09-098": 3,
+   "hSD14-010": 2,
+   "hBP01-104": 4,
+   "hBP01-124": 1,
+   "hBP05-074": 1,
+   "hBP07-100": 4
+  },
+  "cheer": {
+   "hY05-001": 20
+  }
+ },
+ "1VL9G4": {
+  "name": "紫AZKi（1VL9G4）",
+  "group": "azki",
+  "exam": true,
+  "decklog": "https://decklog.bushiroad.com/view/1VL9G4",
+  "oshi_choices": [
+   "hBP07-006"
+  ],
+  "main": {
+   "hBP01-044": 3,
+   "hSD01-009": 1,
+   "hBP07-063": 4,
+   "hBP07-064": 4,
+   "hBP07-065": 4,
+   "hBP07-066": 3,
+   "hBP07-067": 4,
+   "hBP07-068": 1,
+   "hBP07-069": 4,
+   "hBP01-108": 1,
+   "hBP03-088": 1,
+   "hBP06-090": 2,
+   "hBP07-094": 1,
+   "hBP08-094": 1,
+   "hBP09-097": 1,
+   "hBP09-098": 4,
+   "hSD01-016": 2,
+   "hBP01-104": 3,
+   "hBP01-124": 1,
+   "hBP05-074": 1,
+   "hBP07-100": 4
+  },
+  "cheer": {
+   "hY05-001": 20
+  }
+ },
+ "MBV3N": {
+  "name": "AZKi WGP（MBV3N）",
+  "group": "azki",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/MBV3N",
+  "oshi_choices": [
+   "hBP07-006"
+  ],
+  "main": {
+   "hBP01-044": 2,
+   "hSD01-009": 1,
+   "hBP07-063": 4,
+   "hBP07-064": 4,
+   "hBP07-065": 3,
+   "hBP07-066": 4,
+   "hBP07-067": 4,
+   "hBP07-068": 1,
+   "hBP07-069": 4,
+   "hBP01-108": 2,
+   "hBP03-088": 1,
+   "hBP05-080": 1,
+   "hBP06-090": 2,
+   "hBP07-094": 1,
+   "hBP09-097": 1,
+   "hBP09-098": 2,
+   "hSD14-010": 2,
+   "hBP01-104": 3,
+   "hBP01-124": 1,
+   "hBP02-079": 1,
+   "hBP05-074": 1,
+   "hBP07-100": 4,
+   "hSD01-020": 1
+  },
+  "cheer": {
+   "hY05-001": 20
+  }
+ },
+ "VRK5N": {
+  "name": "202611070256（VRK5N）",
+  "group": "azki",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/VRK5N",
+  "oshi_choices": [
+   "hBP07-006"
+  ],
+  "main": {
+   "hBP01-044": 2,
+   "hSD01-009": 1,
+   "hBP07-063": 3,
+   "hBP07-064": 4,
+   "hBP07-065": 4,
+   "hBP07-066": 4,
+   "hBP07-067": 4,
+   "hBP07-069": 4,
+   "hBP01-108": 1,
+   "hBP05-080": 1,
+   "hBP07-094": 2,
+   "hBP09-098": 3,
+   "hSD14-010": 4,
+   "hBP01-104": 4,
+   "hBP01-114": 1,
+   "hBP01-124": 1,
+   "hBP05-074": 1,
+   "hBP07-100": 4,
+   "hSD01-018": 2
+  },
+  "cheer": {
+   "hY05-001": 20
+  }
+ },
+ "HLK32": {
+  "name": "20261123（HLK32）",
+  "group": "azki",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/HLK32",
+  "oshi_choices": [
+   "hBP07-006"
+  ],
+  "main": {
+   "hBP01-044": 3,
+   "hBP01-046": 1,
+   "hSD01-009": 1,
+   "hBP07-063": 4,
+   "hBP07-064": 4,
+   "hBP07-065": 3,
+   "hBP07-066": 4,
+   "hBP07-067": 4,
+   "hBP07-069": 4,
+   "hBP01-108": 2,
+   "hBP05-080": 3,
+   "hBP06-090": 2,
+   "hBP07-094": 1,
+   "hBP09-097": 1,
+   "hBP09-098": 3,
+   "hBP01-104": 4,
+   "hBP01-124": 1,
+   "hBP05-074": 1,
+   "hBP07-100": 4
+  },
+  "cheer": {
+   "hY05-001": 20
+  }
+ },
+ "2G12G8": {
+  "name": "AZKi（2G12G8）",
+  "group": "azki",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/2G12G8",
+  "oshi_choices": [
+   "hBP07-006"
+  ],
+  "main": {
+   "hBP01-044": 4,
+   "hSD01-009": 1,
+   "hBP07-063": 3,
+   "hBP07-064": 4,
+   "hBP07-065": 3,
+   "hBP07-066": 4,
+   "hBP07-067": 4,
+   "hBP07-069": 4,
+   "hBP01-108": 1,
+   "hBP05-080": 2,
+   "hBP06-090": 2,
+   "hBP07-094": 1,
+   "hBP09-098": 2,
+   "hBP10-095": 1,
+   "hSD01-016": 2,
+   "hBP01-104": 4,
+   "hBP01-124": 2,
+   "hBP05-074": 2,
+   "hBP07-100": 4
+  },
+  "cheer": {
+   "hY05-008": 20
+  }
+ },
+ "1XQUJL": {
+  "name": "AZKi（1XQUJL）",
+  "group": "azki",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/1XQUJL",
+  "oshi_choices": [
+   "hBP07-006"
+  ],
+  "main": {
+   "hBP01-044": 3,
+   "hSD01-009": 1,
+   "hBP07-063": 4,
+   "hBP07-064": 4,
+   "hBP07-065": 3,
+   "hBP07-066": 4,
+   "hBP07-067": 4,
+   "hBP07-068": 1,
+   "hBP07-069": 4,
+   "hBP01-108": 1,
+   "hBP03-088": 1,
+   "hBP05-079": 1,
+   "hBP05-080": 1,
+   "hBP06-090": 1,
+   "hBP09-097": 2,
+   "hBP09-098": 4,
+   "hBP10-095": 1,
+   "hBP01-104": 4,
+   "hBP01-124": 1,
+   "hBP05-074": 1,
+   "hBP07-100": 4
+  },
+  "cheer": {
+   "hY05-001": 20
+  }
+ },
+ "1FK6HW": {
+  "name": "AZKiのスイカバー（1FK6HW）",
+  "group": "azki",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/1FK6HW",
+  "oshi_choices": [
+   "hBP07-006"
+  ],
+  "main": {
+   "hBP01-044": 3,
+   "hSD01-009": 1,
+   "hBP07-063": 4,
+   "hBP07-064": 4,
+   "hBP07-065": 3,
+   "hBP07-066": 4,
+   "hBP07-067": 4,
+   "hBP07-068": 1,
+   "hBP07-069": 4,
+   "hBP01-108": 1,
+   "hBP03-088": 1,
+   "hBP05-080": 1,
+   "hBP06-090": 1,
+   "hBP07-094": 2,
+   "hBP09-097": 1,
+   "hBP09-098": 2,
+   "hSD01-016": 3,
+   "hBP01-104": 4,
+   "hBP01-124": 1,
+   "hBP05-074": 1,
+   "hBP07-100": 4
+  },
+  "cheer": {
+   "hY05-001": 20
+  }
+ },
+ "P7BN0": {
+  "name": "Azkiver3.5（P7BN0）",
+  "group": "azki",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/P7BN0",
+  "oshi_choices": [
+   "hBP07-006"
+  ],
+  "main": {
+   "hBP01-044": 3,
+   "hBP01-046": 1,
+   "hSD01-009": 1,
+   "hBP07-063": 4,
+   "hBP07-064": 4,
+   "hBP07-065": 3,
+   "hBP07-066": 4,
+   "hBP07-067": 4,
+   "hBP07-069": 4,
+   "hBP01-108": 1,
+   "hBP03-088": 1,
+   "hBP05-080": 1,
+   "hBP06-090": 1,
+   "hBP07-094": 2,
+   "hBP09-098": 2,
+   "hSD01-016": 4,
+   "hSD14-010": 2,
+   "hBP01-104": 3,
+   "hBP01-124": 1,
+   "hBP07-100": 4
+  },
+  "cheer": {
+   "hY05-001": 20
+  }
+ },
+ "15QAA4": {
+  "name": "チキンAZKi（15QAA4）",
+  "group": "azki",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/15QAA4",
+  "oshi_choices": [
+   "hBP07-006"
+  ],
+  "main": {
+   "hBP01-044": 3,
+   "hSD01-009": 1,
+   "hBP07-063": 4,
+   "hBP07-064": 4,
+   "hBP07-065": 3,
+   "hBP07-066": 4,
+   "hBP07-067": 4,
+   "hBP07-068": 1,
+   "hBP07-069": 4,
+   "hBP01-108": 1,
+   "hBP05-080": 1,
+   "hBP06-090": 1,
+   "hBP07-094": 2,
+   "hBP09-097": 1,
+   "hBP09-098": 2,
+   "hBP10-095": 1,
+   "hSD01-016": 3,
+   "hBP01-104": 4,
+   "hBP01-124": 1,
+   "hBP05-074": 1,
+   "hBP07-100": 4
+  },
+  "cheer": {
+   "hY05-001": 20
+  }
+ },
+ "19LRZA": {
+  "name": "チキンあずき（19LRZA）",
+  "group": "azki",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/19LRZA",
+  "oshi_choices": [
+   "hBP07-006"
+  ],
+  "main": {
+   "hBP01-044": 3,
+   "hSD01-009": 1,
+   "hBP07-063": 2,
+   "hBP07-064": 4,
+   "hBP07-065": 3,
+   "hBP07-066": 4,
+   "hBP07-067": 4,
+   "hBP07-069": 4,
+   "hSD09-007": 1,
+   "hBP01-108": 1,
+   "hBP02-084": 1,
+   "hBP03-088": 1,
+   "hBP05-080": 1,
+   "hBP06-090": 1,
+   "hBP07-094": 1,
+   "hBP09-098": 3,
+   "hBP10-095": 1,
+   "hSD14-010": 3,
+   "hBP01-104": 4,
+   "hBP01-124": 1,
+   "hBP05-074": 2,
+   "hBP07-100": 4
+  },
+  "cheer": {
+   "hY05-001": 20
+  }
+ },
+ "2T3W20": {
+  "name": "AZKi単ブルーム（2T3W20）",
+  "group": "azki",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/2T3W20",
+  "oshi_choices": [
+   "hBP07-006"
+  ],
+  "main": {
+   "hBP01-044": 3,
+   "hSD01-009": 1,
+   "hBP07-063": 4,
+   "hBP07-064": 4,
+   "hBP07-065": 3,
+   "hBP07-066": 4,
+   "hBP07-067": 4,
+   "hBP07-068": 1,
+   "hBP07-069": 4,
+   "hBP01-108": 1,
+   "hBP03-088": 1,
+   "hBP05-080": 1,
+   "hBP06-090": 1,
+   "hBP07-094": 1,
+   "hBP09-097": 1,
+   "hBP09-098": 2,
+   "hSD01-016": 4,
+   "hBP01-104": 4,
+   "hBP01-124": 1,
+   "hBP05-074": 1,
+   "hBP07-100": 4
+  },
+  "cheer": {
+   "hY05-001": 20
+  }
+ },
+ "18QC3J": {
+  "name": "エンカウンター！（18QC3J）",
+  "group": "azki",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/18QC3J",
+  "oshi_choices": [
+   "hBP07-006"
+  ],
+  "main": {
+   "hBP01-044": 3,
+   "hSD01-009": 2,
+   "hBP07-063": 4,
+   "hBP07-064": 4,
+   "hBP07-065": 3,
+   "hBP07-066": 4,
+   "hBP07-067": 4,
+   "hBP07-069": 4,
+   "hBP05-080": 2,
+   "hBP06-090": 1,
+   "hBP07-094": 1,
+   "hBP09-097": 3,
+   "hBP09-098": 4,
+   "hBP10-095": 1,
+   "hBP01-104": 4,
+   "hBP01-124": 1,
+   "hBP05-074": 1,
+   "hBP07-100": 4
+  },
+  "cheer": {
+   "hY04-001": 1,
+   "hY05-001": 19
+  }
+ },
+ "1ADLU8": {
+  "name": "AZKi、チキン温める（1ADLU8）",
+  "group": "azki",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/1ADLU8",
+  "oshi_choices": [
+   "hBP07-006"
+  ],
+  "main": {
+   "hBP01-044": 2,
+   "hBP01-046": 1,
+   "hSD01-009": 1,
+   "hBP06-058": 2,
+   "hBP02-054": 2,
+   "hBP07-063": 4,
+   "hBP07-064": 4,
+   "hBP07-065": 3,
+   "hBP07-066": 2,
+   "hBP07-067": 4,
+   "hBP07-069": 4,
+   "hBP01-108": 2,
+   "hBP05-080": 4,
+   "hBP06-090": 2,
+   "hBP07-094": 1,
+   "hBP10-095": 1,
+   "hSD01-016": 1,
+   "hBP01-104": 4,
+   "hBP01-124": 1,
+   "hBP05-074": 1,
+   "hBP07-100": 4
+  },
+  "cheer": {
+   "hY05-001": 19,
+   "hY05-008": 1
+  }
+ },
+ "2C49KN": {
+  "name": "紫AZKI（2C49KN）",
+  "group": "azki",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/2C49KN",
+  "oshi_choices": [
+   "hBP07-006"
+  ],
+  "main": {
+   "hBP01-044": 3,
+   "hBP01-046": 1,
+   "hSD01-009": 1,
+   "hBP07-063": 4,
+   "hBP07-064": 4,
+   "hBP07-065": 2,
+   "hBP07-066": 4,
+   "hBP07-067": 4,
+   "hBP07-068": 1,
+   "hBP07-069": 4,
+   "hBP09-071": 1,
+   "hBP01-108": 1,
+   "hBP05-080": 2,
+   "hBP06-090": 1,
+   "hBP07-094": 1,
+   "hBP09-097": 1,
+   "hBP09-098": 2,
+   "hSD14-010": 3,
+   "hBP01-104": 4,
+   "hBP01-124": 1,
+   "hBP05-074": 1,
+   "hBP07-100": 4
+  },
+  "cheer": {
+   "hY05-001": 20
+  }
+ },
+ "1L7BA0": {
+  "name": "あずかり（1L7BA0）",
+  "group": "azki",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/1L7BA0",
+  "oshi_choices": [
+   "hBP07-006"
+  ],
+  "main": {
+   "hBP01-044": 1,
+   "hBP01-046": 2,
+   "hSD01-009": 1,
+   "hBP06-058": 4,
+   "hBP02-054": 2,
+   "hBP07-063": 4,
+   "hBP07-064": 4,
+   "hBP07-065": 4,
+   "hBP07-066": 4,
+   "hBP07-069": 4,
+   "hBP09-071": 1,
+   "hBP01-108": 1,
+   "hBP07-094": 1,
+   "hBP09-098": 4,
+   "hSD01-016": 4,
+   "hBP01-104": 4,
+   "hBP05-074": 1,
+   "hBP07-100": 4
+  },
+  "cheer": {
+   "hY05-001": 20
+  }
+ },
+ "18WZQC": {
+  "name": "あずいろ　ブルームカップ（18WZQC）",
+  "group": "azki",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/18WZQC",
+  "oshi_choices": [
+   "hBP07-006"
+  ],
+  "main": {
+   "hBP01-044": 3,
+   "hBP01-048": 1,
+   "hBP09-036": 1,
+   "hSD01-009": 1,
+   "hBP07-063": 4,
+   "hBP07-064": 4,
+   "hBP07-065": 2,
+   "hBP07-066": 4,
+   "hBP07-067": 4,
+   "hBP07-068": 1,
+   "hBP07-069": 4,
+   "hBP01-108": 1,
+   "hBP06-090": 1,
+   "hBP07-094": 1,
+   "hBP09-091": 1,
+   "hBP09-098": 3,
+   "hBP10-095": 1,
+   "hSD01-016": 4,
+   "hBP01-104": 3,
+   "hBP01-124": 1,
+   "hBP05-074": 1,
+   "hBP07-100": 4
+  },
+  "cheer": {
+   "hY02-006": 1,
+   "hY05-008": 19
+  }
+ },
+ "1T9K8L": {
+  "name": "AZKiとともに（1T9K8L）",
+  "group": "azki",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/1T9K8L",
+  "oshi_choices": [
+   "hBP07-006"
+  ],
+  "main": {
+   "hBP01-044": 2,
+   "hBP01-046": 1,
+   "hSD01-009": 1,
+   "hBP07-063": 4,
+   "hBP07-064": 4,
+   "hBP07-065": 2,
+   "hBP07-066": 4,
+   "hBP07-067": 4,
+   "hBP07-068": 1,
+   "hBP07-069": 4,
+   "hBP09-078": 1,
+   "hBP01-108": 1,
+   "hBP03-088": 1,
+   "hBP06-090": 2,
+   "hBP07-094": 1,
+   "hBP09-098": 2,
+   "hBP10-095": 1,
+   "hSD01-016": 2,
+   "hSD14-010": 3,
+   "hBP01-104": 4,
+   "hBP01-124": 1,
+   "hBP07-100": 4
+  },
+  "cheer": {
+   "hY05-001": 20
+  }
+ },
+ "1AR0WU": {
+  "name": "一旦（1AR0WU）",
+  "group": "azki",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/1AR0WU",
+  "oshi_choices": [
+   "hBP07-006"
+  ],
+  "main": {
+   "hBP01-044": 2,
+   "hSD01-009": 1,
+   "hBP07-063": 4,
+   "hBP07-064": 4,
+   "hBP07-065": 3,
+   "hBP07-066": 3,
+   "hBP07-067": 4,
+   "hBP07-068": 1,
+   "hBP07-069": 4,
+   "hBP01-108": 1,
+   "hBP03-088": 1,
+   "hBP05-080": 2,
+   "hBP06-090": 1,
+   "hBP07-094": 2,
+   "hBP09-097": 1,
+   "hBP09-098": 2,
+   "hBP10-095": 1,
+   "hSD01-016": 2,
+   "hSD14-010": 1,
+   "hBP01-104": 4,
+   "hBP01-124": 1,
+   "hBP05-074": 1,
+   "hBP07-100": 4
+  },
+  "cheer": {
+   "hY05-001": 14,
+   "hY05-008": 6
+  }
+ },
+ "JHMQC": {
+  "name": "あずきち（JHMQC）",
+  "group": "azki",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/JHMQC",
+  "oshi_choices": [
+   "hBP07-006"
+  ],
+  "main": {
+   "hBP01-044": 3,
+   "hBP01-046": 1,
+   "hSD01-009": 1,
+   "hBP07-063": 4,
+   "hBP07-064": 4,
+   "hBP07-065": 3,
+   "hBP07-066": 4,
+   "hBP07-067": 4,
+   "hBP07-068": 1,
+   "hBP07-069": 4,
+   "hBP01-108": 1,
+   "hBP05-080": 2,
+   "hBP06-090": 1,
+   "hBP07-094": 1,
+   "hBP08-094": 1,
+   "hSD14-010": 3,
+   "hBP01-104": 4,
+   "hBP01-114": 1,
+   "hBP01-124": 1,
+   "hBP05-074": 1,
+   "hBP07-100": 4,
+   "hSD03-013": 1
+  },
+  "cheer": {
+   "hY05-001": 20
+  }
+ },
+ "135J2L": {
+  "name": "大空警察（135J2L）",
+  "group": "subaru",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/135J2L",
+  "oshi_choices": [
+   "hBP09-001"
+  ],
+  "main": {
+   "hBP09-008": 4,
+   "hBP09-009": 4,
+   "hBP09-011": 1,
+   "hBP09-012": 2,
+   "hBP09-014": 4,
+   "hBP09-047": 3,
+   "hBP09-048": 4,
+   "hBP09-050": 3,
+   "hBP06-078": 1,
+   "hBP06-080": 1,
+   "hSD19-007": 3,
+   "hBP01-108": 1,
+   "hBP09-098": 4,
+   "hSD14-010": 3,
+   "hBP01-104": 4,
+   "hBP01-114": 1,
+   "hBP02-079": 1,
+   "hBP06-104": 2,
+   "hBP07-091": 1,
+   "hBP09-093": 3
+  },
+  "cheer": {
+   "hY01-001": 20
+  }
+ },
+ "8GE80": {
+  "name": "僕だけの大空だといいな3（8GE80）",
+  "group": "subaru",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/8GE80",
+  "oshi_choices": [
+   "hBP09-001"
+  ],
+  "main": {
+   "hBP09-008": 3,
+   "hBP09-009": 4,
+   "hBP09-011": 2,
+   "hBP09-012": 2,
+   "hBP09-014": 4,
+   "hBP01-072": 1,
+   "hBP09-047": 2,
+   "hBP09-048": 4,
+   "hBP09-050": 2,
+   "hBP04-067": 2,
+   "hBP06-080": 1,
+   "hSD19-007": 2,
+   "hBP01-108": 1,
+   "hBP07-094": 1,
+   "hBP09-098": 4,
+   "hSD01-016": 4,
+   "hBP01-104": 4,
+   "hBP02-086": 1,
+   "hBP05-074": 1,
+   "hBP06-104": 1,
+   "hBP07-091": 1,
+   "hBP09-093": 3
+  },
+  "cheer": {
+   "hY01-001": 20
+  }
+ },
+ "HJKF6": {
+  "name": "大空警察ver.3.0（HJKF6）",
+  "group": "subaru",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/HJKF6",
+  "oshi_choices": [
+   "hBP09-001"
+  ],
+  "main": {
+   "hBP09-008": 4,
+   "hBP09-009": 4,
+   "hBP09-011": 1,
+   "hBP09-012": 2,
+   "hBP09-014": 4,
+   "hBP09-047": 4,
+   "hBP09-048": 4,
+   "hBP09-050": 3,
+   "hBP04-067": 1,
+   "hBP06-080": 1,
+   "hSD19-007": 3,
+   "hBP01-108": 1,
+   "hBP09-098": 4,
+   "hSD01-016": 1,
+   "hSD14-010": 2,
+   "hBP01-104": 4,
+   "hBP01-114": 1,
+   "hBP02-079": 1,
+   "hBP06-104": 1,
+   "hBP09-093": 4
+  },
+  "cheer": {
+   "hY01-001": 20
+  }
+ },
+ "TWJHA": {
+  "name": "大空警察 WGP後（TWJHA）",
+  "group": "subaru",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/TWJHA",
+  "oshi_choices": [
+   "hBP09-001"
+  ],
+  "main": {
+   "hBP09-008": 4,
+   "hBP09-009": 3,
+   "hBP09-010": 1,
+   "hBP09-011": 1,
+   "hBP09-012": 2,
+   "hBP09-014": 4,
+   "hBP01-072": 1,
+   "hBP09-047": 1,
+   "hBP09-048": 4,
+   "hBP09-050": 2,
+   "hBP04-067": 2,
+   "hBP06-080": 1,
+   "hSD19-007": 2,
+   "hBP01-108": 1,
+   "hBP07-094": 1,
+   "hBP09-097": 1,
+   "hBP09-098": 1,
+   "hSD01-016": 4,
+   "hBP01-104": 4,
+   "hBP01-114": 1,
+   "hBP02-079": 1,
+   "hBP05-074": 1,
+   "hBP06-104": 2,
+   "hBP07-091": 1,
+   "hBP08-091": 1,
+   "hBP08-099": 1,
+   "hBP09-093": 2
+  },
+  "cheer": {
+   "hY01-001": 20
+  }
+ },
+ "1GA9KE": {
+  "name": "調整中スバル（1GA9KE）",
+  "group": "subaru",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/1GA9KE",
+  "oshi_choices": [
+   "hBP09-001"
+  ],
+  "main": {
+   "hBP09-008": 4,
+   "hBP09-009": 3,
+   "hBP09-011": 3,
+   "hBP09-012": 2,
+   "hBP09-014": 4,
+   "hBP01-072": 1,
+   "hBP09-047": 2,
+   "hBP09-048": 4,
+   "hBP09-050": 2,
+   "hBP04-067": 2,
+   "hBP06-080": 1,
+   "hSD19-007": 2,
+   "hBP05-080": 4,
+   "hBP07-099": 2,
+   "hBP09-098": 4,
+   "hBP01-104": 4,
+   "hBP05-074": 1,
+   "hBP06-104": 1,
+   "hBP07-091": 2,
+   "hBP09-093": 2
+  },
+  "cheer": {
+   "hY01-001": 20
+  }
+ },
+ "EKES4": {
+  "name": "スバルハコス（EKES4）",
+  "group": "subaru",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/EKES4",
+  "oshi_choices": [
+   "hBP09-001"
+  ],
+  "main": {
+   "hBP09-008": 4,
+   "hBP09-009": 4,
+   "hBP09-011": 1,
+   "hBP09-012": 1,
+   "hBP09-014": 4,
+   "hBP09-047": 3,
+   "hBP09-048": 4,
+   "hBP09-050": 2,
+   "hBP04-067": 2,
+   "hBP06-080": 1,
+   "hBP06-083": 2,
+   "hSD19-007": 2,
+   "hBP01-108": 1,
+   "hBP05-080": 2,
+   "hBP06-096": 2,
+   "hBP07-094": 1,
+   "hBP09-094": 1,
+   "hBP09-098": 4,
+   "hSD01-016": 1,
+   "hBP01-104": 4,
+   "hBP06-104": 1,
+   "hBP07-091": 1,
+   "hBP09-093": 2
+  },
+  "cheer": {
+   "hY01-001": 20
+  }
+ },
+ "ZUA9A": {
+  "name": "大空警察（ZUA9A）",
+  "group": "subaru",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/ZUA9A",
+  "oshi_choices": [
+   "hBP09-001"
+  ],
+  "main": {
+   "hBP09-008": 4,
+   "hBP09-009": 4,
+   "hBP09-011": 1,
+   "hBP09-012": 2,
+   "hBP09-014": 4,
+   "hBP09-047": 4,
+   "hBP09-048": 4,
+   "hBP09-050": 3,
+   "hBP04-067": 1,
+   "hBP06-080": 1,
+   "hSD19-007": 3,
+   "hBP01-108": 1,
+   "hBP09-098": 4,
+   "hSD01-016": 3,
+   "hBP01-104": 4,
+   "hBP01-114": 1,
+   "hBP02-079": 1,
+   "hBP06-104": 1,
+   "hBP09-093": 4
+  },
+  "cheer": {
+   "hY01-001": 20
+  }
+ },
+ "US6FE": {
+  "name": "スバケ（US6FE）",
+  "group": "subaru",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/US6FE",
+  "oshi_choices": [
+   "hBP09-001"
+  ],
+  "main": {
+   "hBP09-008": 4,
+   "hBP09-009": 4,
+   "hBP09-010": 1,
+   "hBP09-011": 2,
+   "hBP09-012": 2,
+   "hBP09-014": 4,
+   "hBP09-047": 2,
+   "hBP09-048": 4,
+   "hBP09-050": 2,
+   "hBP04-067": 2,
+   "hBP04-070": 1,
+   "hBP06-080": 1,
+   "hSD19-007": 1,
+   "hBP01-108": 1,
+   "hBP02-077": 1,
+   "hBP07-094": 1,
+   "hBP09-098": 4,
+   "hSD14-010": 2,
+   "hBP01-104": 4,
+   "hBP01-114": 1,
+   "hBP02-079": 1,
+   "hBP06-104": 2,
+   "hBP07-091": 1,
+   "hBP08-099": 2
+  },
+  "cheer": {
+   "hY01-001": 20
+  }
+ },
+ "9X59S": {
+  "name": "大空警察（9X59S）",
+  "group": "subaru",
+  "exam": true,
+  "decklog": "https://decklog.bushiroad.com/view/9X59S",
+  "oshi_choices": [
+   "hBP09-001"
+  ],
+  "main": {
+   "hBP09-008": 4,
+   "hBP09-009": 4,
+   "hBP09-010": 1,
+   "hBP09-011": 2,
+   "hBP09-012": 1,
+   "hBP09-014": 4,
+   "hBP09-047": 3,
+   "hBP09-048": 4,
+   "hBP09-050": 2,
+   "hBP06-080": 1,
+   "hBP06-083": 1,
+   "hSD19-004": 2,
+   "hSD19-007": 2,
+   "hBP07-094": 1,
+   "hBP09-098": 4,
+   "hSD01-016": 4,
+   "hBP01-104": 4,
+   "hBP01-114": 1,
+   "hBP02-079": 1,
+   "hBP06-104": 1,
+   "hBP07-091": 1,
+   "hBP09-093": 2
+  },
+  "cheer": {
+   "hY01-001": 20
+  }
+ },
+ "2P5112": {
+  "name": "適応の天才型大空警察（2P5112）",
+  "group": "subaru",
+  "exam": true,
+  "decklog": "https://decklog.bushiroad.com/view/2P5112",
+  "oshi_choices": [
+   "hBP09-001"
+  ],
+  "main": {
+   "hBP09-008": 2,
+   "hBP09-009": 4,
+   "hBP09-011": 2,
+   "hBP09-012": 1,
+   "hBP09-014": 4,
+   "hBP01-072": 1,
+   "hBP09-047": 3,
+   "hBP09-048": 4,
+   "hBP09-050": 3,
+   "hBP04-067": 2,
+   "hBP06-080": 1,
+   "hSD19-007": 3,
+   "hBP01-108": 1,
+   "hBP07-094": 1,
+   "hBP09-098": 4,
+   "hSD01-016": 2,
+   "hSD14-010": 2,
+   "hBP01-104": 4,
+   "hBP05-074": 1,
+   "hBP06-104": 1,
+   "hBP07-091": 1,
+   "hBP09-093": 3
+  },
+  "cheer": {
+   "hY01-001": 20
+  }
+ },
+ "D2EGY": {
+  "name": "白スバ（D2EGY）",
+  "group": "subaru",
+  "exam": true,
+  "decklog": "https://decklog.bushiroad.com/view/D2EGY",
+  "oshi_choices": [
+   "hBP09-001"
+  ],
+  "main": {
+   "hBP09-008": 3,
+   "hBP09-009": 4,
+   "hBP09-011": 2,
+   "hBP09-012": 2,
+   "hBP09-014": 4,
+   "hBP01-072": 1,
+   "hBP09-047": 2,
+   "hBP09-048": 4,
+   "hBP09-050": 2,
+   "hBP04-067": 2,
+   "hBP06-080": 1,
+   "hSD19-007": 2,
+   "hBP01-108": 1,
+   "hBP07-094": 1,
+   "hBP09-098": 4,
+   "hSD14-010": 3,
+   "hBP01-104": 4,
+   "hBP02-079": 1,
+   "hBP05-074": 1,
+   "hBP06-104": 2,
+   "hBP07-091": 1,
+   "hBP09-093": 3
+  },
+  "cheer": {
+   "hY01-001": 20
+  }
+ },
+ "1NXR5E": {
+  "name": "バルシュ（1NXR5E）",
+  "group": "subaru",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/1NXR5E",
+  "oshi_choices": [
+   "hBP09-001"
+  ],
+  "main": {
+   "hBP09-008": 4,
+   "hBP09-009": 3,
+   "hBP09-010": 2,
+   "hBP09-011": 2,
+   "hBP09-012": 3,
+   "hBP09-013": 1,
+   "hBP09-014": 4,
+   "hBP01-072": 1,
+   "hBP09-047": 2,
+   "hBP09-048": 4,
+   "hBP09-049": 1,
+   "hBP09-050": 2,
+   "hBP04-067": 2,
+   "hBP03-088": 1,
+   "hBP05-080": 2,
+   "hBP09-094": 1,
+   "hBP09-098": 4,
+   "hSD14-010": 2,
+   "hBP01-104": 4,
+   "hBP02-079": 1,
+   "hBP05-074": 1,
+   "hBP08-099": 2,
+   "hBP09-099": 1
+  },
+  "cheer": {
+   "hY01-001": 20
+  }
+ },
+ "SNXT2": {
+  "name": "スバルセレクション3（SNXT2）",
+  "group": "subaru",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/SNXT2",
+  "oshi_choices": [
+   "hBP09-001"
+  ],
+  "main": {
+   "hBP09-008": 4,
+   "hBP09-009": 4,
+   "hBP09-010": 2,
+   "hBP09-011": 3,
+   "hBP09-012": 2,
+   "hBP09-013": 1,
+   "hBP09-014": 4,
+   "hBP01-072": 2,
+   "hBP09-047": 1,
+   "hBP09-048": 4,
+   "hBP09-049": 1,
+   "hBP09-050": 2,
+   "hBP04-067": 2,
+   "hBP08-094": 1,
+   "hBP09-094": 1,
+   "hBP09-098": 3,
+   "hSD14-010": 4,
+   "hBP01-104": 3,
+   "hBP05-074": 2,
+   "hBP08-099": 2,
+   "hBP09-099": 1,
+   "hSD01-018": 1
+  },
+  "cheer": {
+   "hY01-001": 20
+  }
+ },
+ "J1QC4": {
+  "name": "ハコス（推しスバル）（J1QC4）",
+  "group": "subaru",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/J1QC4",
+  "oshi_choices": [
+   "hBP09-001"
+  ],
+  "main": {
+   "hBP09-008": 4,
+   "hBP09-009": 3,
+   "hBP09-010": 1,
+   "hBP09-011": 2,
+   "hBP09-012": 1,
+   "hBP09-014": 4,
+   "hBP01-072": 1,
+   "hBP09-047": 3,
+   "hBP09-048": 4,
+   "hBP09-050": 3,
+   "hBP04-067": 1,
+   "hBP06-080": 1,
+   "hSD19-007": 2,
+   "hBP05-080": 2,
+   "hBP07-094": 1,
+   "hBP09-098": 3,
+   "hSD14-010": 1,
+   "hBP01-104": 4,
+   "hBP02-079": 1,
+   "hBP05-074": 1,
+   "hBP06-104": 2,
+   "hBP07-091": 1,
+   "hBP08-099": 1,
+   "hBP09-093": 3
+  },
+  "cheer": {
+   "hY01-001": 20
+  }
+ },
+ "18063J": {
+  "name": "NEW大空警察（18063J）",
+  "group": "subaru",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/18063J",
+  "oshi_choices": [
+   "hBP09-001"
+  ],
+  "main": {
+   "hBP09-008": 4,
+   "hBP09-009": 4,
+   "hBP09-010": 2,
+   "hBP09-011": 2,
+   "hBP09-012": 2,
+   "hBP09-014": 4,
+   "hBP01-072": 2,
+   "hBP09-047": 1,
+   "hBP09-048": 4,
+   "hBP09-050": 2,
+   "hBP04-067": 1,
+   "hBP06-080": 1,
+   "hBP05-080": 4,
+   "hBP07-094": 1,
+   "hBP09-094": 1,
+   "hBP09-098": 4,
+   "hBP01-104": 2,
+   "hBP05-074": 1,
+   "hBP06-104": 2,
+   "hBP07-091": 1,
+   "hBP08-099": 3,
+   "hBP09-099": 2
+  },
+  "cheer": {
+   "hY01-001": 20
+  }
+ },
+ "2T3NC8": {
+  "name": "ブルーム1222（2T3NC8）",
+  "group": "subaru",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/2T3NC8",
+  "oshi_choices": [
+   "hBP09-001"
+  ],
+  "main": {
+   "hBP09-008": 2,
+   "hBP09-009": 4,
+   "hBP09-011": 1,
+   "hBP09-012": 2,
+   "hBP09-014": 4,
+   "hBP01-072": 1,
+   "hBP09-047": 2,
+   "hBP09-048": 4,
+   "hBP09-050": 3,
+   "hBP04-067": 3,
+   "hBP06-080": 1,
+   "hSD19-007": 3,
+   "hBP01-108": 1,
+   "hBP07-094": 1,
+   "hBP07-099": 1,
+   "hBP09-098": 4,
+   "hSD14-010": 3,
+   "hBP01-104": 3,
+   "hBP01-114": 1,
+   "hBP05-074": 1,
+   "hBP06-104": 1,
+   "hBP07-091": 1,
+   "hBP09-093": 3
+  },
+  "cheer": {
+   "hY01-001": 20
+  }
+ },
+ "2B0JSU": {
+  "name": "チキン大空警察（2B0JSU）",
+  "group": "subaru",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/2B0JSU",
+  "oshi_choices": [
+   "hBP09-001"
+  ],
+  "main": {
+   "hBP09-008": 4,
+   "hBP09-009": 4,
+   "hBP09-011": 1,
+   "hBP09-012": 2,
+   "hBP09-014": 4,
+   "hBP09-047": 4,
+   "hBP09-048": 4,
+   "hBP09-050": 3,
+   "hBP04-067": 1,
+   "hBP06-080": 1,
+   "hSD19-007": 3,
+   "hBP01-108": 1,
+   "hBP09-098": 4,
+   "hBP10-095": 1,
+   "hSD01-016": 1,
+   "hSD14-010": 2,
+   "hBP01-104": 4,
+   "hBP01-114": 1,
+   "hBP02-079": 1,
+   "hBP06-104": 1,
+   "hBP09-093": 3
+  },
+  "cheer": {
+   "hY01-001": 20
+  }
+ },
+ "1REQCY": {
+  "name": "シュバシュバ（1REQCY）",
+  "group": "subaru",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/1REQCY",
+  "oshi_choices": [
+   "hBP09-001"
+  ],
+  "main": {
+   "hBP09-008": 3,
+   "hBP09-009": 4,
+   "hBP09-010": 1,
+   "hBP09-011": 1,
+   "hBP09-012": 1,
+   "hBP09-014": 4,
+   "hBP01-072": 1,
+   "hBP09-047": 2,
+   "hBP09-048": 4,
+   "hBP09-050": 2,
+   "hBP04-067": 2,
+   "hBP06-080": 1,
+   "hBP06-083": 1,
+   "hSD19-007": 2,
+   "hBP01-108": 1,
+   "hBP05-080": 2,
+   "hBP07-094": 1,
+   "hBP09-098": 3,
+   "hSD14-010": 2,
+   "hBP01-104": 4,
+   "hBP01-114": 1,
+   "hBP05-074": 1,
+   "hBP06-104": 2,
+   "hBP07-091": 1,
+   "hBP09-093": 3
+  },
+  "cheer": {
+   "hY01-001": 20
+  }
+ },
+ "CKVYC": {
+  "name": "すばる（CKVYC）",
+  "group": "subaru",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/CKVYC",
+  "oshi_choices": [
+   "hBP09-001"
+  ],
+  "main": {
+   "hBP09-008": 3,
+   "hBP09-009": 4,
+   "hBP09-010": 2,
+   "hBP09-011": 2,
+   "hBP09-012": 1,
+   "hBP09-014": 4,
+   "hBP10-014": 1,
+   "hBP01-072": 1,
+   "hBP09-047": 1,
+   "hBP09-048": 4,
+   "hBP09-050": 2,
+   "hBP04-067": 2,
+   "hBP06-079": 1,
+   "hBP06-080": 1,
+   "hBP05-080": 2,
+   "hBP06-090": 1,
+   "hBP07-092": 1,
+   "hBP07-094": 1,
+   "hBP08-094": 1,
+   "hBP09-094": 1,
+   "hBP09-098": 3,
+   "hSD14-010": 2,
+   "hBP01-104": 4,
+   "hBP05-074": 1,
+   "hBP06-104": 1,
+   "hBP08-099": 1,
+   "hBP09-093": 2
+  },
+  "cheer": {
+   "hY01-001": 20
+  }
+ },
+ "2N0HMA": {
+  "name": "めーらー（2N0HMA）",
+  "group": "mela",
+  "exam": true,
+  "decklog": "https://decklog.bushiroad.com/view/2N0HMA",
+  "oshi_choices": [
+   "hSD21-001"
+  ],
+  "main": {
+   "hBP10-069": 4,
+   "hBP10-070": 4,
+   "hBP10-071": 4,
+   "hSD21-002": 11,
+   "hSD21-003": 1,
+   "hSD21-004": 4,
+   "hSD21-006": 4,
+   "hSD21-007": 4,
+   "hBP02-084": 2,
+   "hBP05-080": 1,
+   "hSD01-017": 2,
+   "hSD14-010": 2,
+   "hSD20-013": 3,
+   "hBP01-104": 1,
+   "hBP05-074": 3
+  },
+  "cheer": {
+   "hY05-008": 20
+  }
+ },
+ "1NWN8G": {
+  "name": "メラメラタイム（1NWN8G）",
+  "group": "mela",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/1NWN8G",
+  "oshi_choices": [
+   "hSD21-001"
+  ],
+  "main": {
+   "hBP10-069": 4,
+   "hBP10-070": 4,
+   "hBP10-071": 3,
+   "hSD21-002": 14,
+   "hSD21-004": 3,
+   "hSD21-005": 1,
+   "hSD21-006": 4,
+   "hSD21-007": 4,
+   "hBP05-080": 4,
+   "hBP06-090": 1,
+   "hSD14-010": 3,
+   "hSD20-013": 3,
+   "hSD21-008": 2
+  },
+  "cheer": {
+   "hY05-001": 20
+  }
+ },
+ "T4VBS": {
+  "name": "あちち（T4VBS）",
+  "group": "mela",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/T4VBS",
+  "oshi_choices": [
+   "hSD21-001"
+  ],
+  "main": {
+   "hBP10-069": 4,
+   "hBP10-070": 4,
+   "hBP10-071": 4,
+   "hSD21-002": 10,
+   "hSD21-003": 2,
+   "hSD21-004": 4,
+   "hSD21-006": 4,
+   "hSD21-007": 4,
+   "hBP05-080": 3,
+   "hBP07-094": 1,
+   "hSD01-016": 3,
+   "hSD14-010": 4,
+   "hSD20-013": 2,
+   "hSD21-008": 1
+  },
+  "cheer": {
+   "hY05-001": 20
+  }
+ },
+ "VAGMW": {
+  "name": "メラ単スイカ入り（VAGMW）",
+  "group": "mela",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/VAGMW",
+  "oshi_choices": [
+   "hSD21-001"
+  ],
+  "main": {
+   "hBP10-069": 4,
+   "hBP10-070": 4,
+   "hBP10-071": 3,
+   "hSD21-002": 11,
+   "hSD21-003": 1,
+   "hSD21-004": 4,
+   "hSD21-006": 4,
+   "hSD21-007": 4,
+   "hBP05-080": 3,
+   "hBP06-090": 2,
+   "hBP07-094": 1,
+   "hBP09-098": 1,
+   "hSD01-016": 3,
+   "hSD20-013": 2,
+   "hBP05-074": 1,
+   "hSD21-008": 2
+  },
+  "cheer": {
+   "hY05-001": 20
+  }
+ },
+ "X5R3E": {
+  "name": "めら（X5R3E）",
+  "group": "mela",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/X5R3E",
+  "oshi_choices": [
+   "hSD21-001"
+  ],
+  "main": {
+   "hBP10-069": 4,
+   "hBP10-070": 4,
+   "hBP10-071": 3,
+   "hSD21-002": 12,
+   "hSD21-004": 4,
+   "hSD21-006": 4,
+   "hSD21-007": 4,
+   "hBP06-094": 1,
+   "hBP07-094": 1,
+   "hSD01-016": 4,
+   "hSD14-010": 3,
+   "hSD20-013": 2,
+   "hBP05-074": 2,
+   "hSD21-008": 2
+  },
+  "cheer": {
+   "hY05-001": 20
+  }
+ },
+ "1YEVFN": {
+  "name": "のじゃ（1YEVFN）",
+  "group": "mela",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/1YEVFN",
+  "oshi_choices": [
+   "hSD21-001"
+  ],
+  "main": {
+   "hBP10-069": 4,
+   "hBP10-070": 4,
+   "hBP10-071": 3,
+   "hSD21-002": 13,
+   "hSD21-004": 4,
+   "hSD21-006": 4,
+   "hSD21-007": 4,
+   "hBP05-080": 2,
+   "hBP07-094": 1,
+   "hSD01-016": 3,
+   "hSD14-010": 3,
+   "hSD20-013": 3,
+   "hSD21-008": 2
+  },
+  "cheer": {
+   "hY05-001": 20
+  }
+ },
+ "12RU3A": {
+  "name": "めらちブルームカップ（12RU3A）",
+  "group": "mela",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/12RU3A",
+  "oshi_choices": [
+   "hSD21-001"
+  ],
+  "main": {
+   "hBP10-069": 4,
+   "hBP10-070": 4,
+   "hBP10-071": 3,
+   "hSD21-002": 12,
+   "hSD21-004": 4,
+   "hSD21-006": 4,
+   "hSD21-007": 4,
+   "hBP05-080": 4,
+   "hBP07-094": 1,
+   "hSD14-010": 3,
+   "hSD20-013": 4,
+   "hBP05-074": 1,
+   "hSD21-008": 2
+  },
+  "cheer": {
+   "hY05-001": 20
+  }
+ },
+ "1BK5UU": {
+  "name": "あちちめらめら（1BK5UU）",
+  "group": "mela",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/1BK5UU",
+  "oshi_choices": [
+   "hSD21-001"
+  ],
+  "main": {
+   "hBP10-069": 4,
+   "hBP10-070": 4,
+   "hBP10-071": 3,
+   "hSD21-002": 13,
+   "hSD21-004": 4,
+   "hSD21-006": 4,
+   "hSD21-007": 4,
+   "hBP05-080": 2,
+   "hBP06-090": 1,
+   "hBP07-094": 1,
+   "hSD01-016": 1,
+   "hSD14-010": 4,
+   "hSD20-013": 3,
+   "hSD21-008": 2
+  },
+  "cheer": {
+   "hY05-008": 20
+  }
+ },
+ "1M2JJC": {
+  "name": "ドパマンダー（1M2JJC）",
+  "group": "mela",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/1M2JJC",
+  "oshi_choices": [
+   "hSD21-001"
+  ],
+  "main": {
+   "hBP10-069": 4,
+   "hBP10-070": 4,
+   "hBP10-071": 4,
+   "hSD21-002": 10,
+   "hSD21-003": 2,
+   "hSD21-004": 4,
+   "hSD21-006": 4,
+   "hSD21-007": 4,
+   "hBP05-080": 2,
+   "hBP06-094": 1,
+   "hBP07-094": 1,
+   "hSD01-016": 4,
+   "hSD14-010": 4,
+   "hSD20-013": 2
+  },
+  "cheer": {
+   "hY05-001": 20
+  }
+ },
+ "V7AWG": {
+  "name": "熱千めらv1（V7AWG）",
+  "group": "mela",
+  "exam": true,
+  "decklog": "https://decklog.bushiroad.com/view/V7AWG",
+  "oshi_choices": [
+   "hSD21-001"
+  ],
+  "main": {
+   "hBP10-069": 4,
+   "hBP10-070": 4,
+   "hBP10-071": 4,
+   "hSD21-002": 10,
+   "hSD21-003": 3,
+   "hSD21-004": 4,
+   "hSD21-006": 4,
+   "hSD21-007": 4,
+   "hBP05-080": 2,
+   "hBP07-092": 1,
+   "hBP09-098": 3,
+   "hSD20-013": 4,
+   "hSD01-018": 3
+  },
+  "cheer": {
+   "hY05-001": 20
+  }
+ },
+ "RYU08": {
+  "name": "めら2（RYU08）",
+  "group": "mela",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/RYU08",
+  "oshi_choices": [
+   "hSD21-001"
+  ],
+  "main": {
+   "hBP10-069": 4,
+   "hBP10-070": 4,
+   "hBP10-071": 3,
+   "hSD21-002": 14,
+   "hSD21-004": 3,
+   "hSD21-005": 1,
+   "hSD21-006": 4,
+   "hSD21-007": 4,
+   "hBP05-080": 4,
+   "hBP06-090": 2,
+   "hBP07-094": 1,
+   "hBP07-099": 3,
+   "hSD20-013": 1,
+   "hSD21-008": 2
+  },
+  "cheer": {
+   "hY05-001": 20
+  }
+ },
+ "1JKAXJ": {
+  "name": "ドパマンダー（1JKAXJ）",
+  "group": "mela",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/1JKAXJ",
+  "oshi_choices": [
+   "hSD21-001"
+  ],
+  "main": {
+   "hBP10-069": 4,
+   "hBP10-070": 4,
+   "hBP10-071": 3,
+   "hSD21-002": 13,
+   "hSD21-004": 4,
+   "hSD21-006": 4,
+   "hSD21-007": 4,
+   "hBP05-080": 2,
+   "hBP09-098": 4,
+   "hSD14-010": 2,
+   "hSD20-013": 4,
+   "hSD21-008": 2
+  },
+  "cheer": {
+   "hY05-001": 20
+  }
+ },
+ "1T9E24": {
+  "name": "めらめら（1T9E24）",
+  "group": "mela",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/1T9E24",
+  "oshi_choices": [
+   "hSD21-001"
+  ],
+  "main": {
+   "hBP10-069": 4,
+   "hBP10-070": 4,
+   "hBP10-071": 3,
+   "hSD21-002": 11,
+   "hSD21-004": 4,
+   "hSD21-006": 4,
+   "hSD21-007": 4,
+   "hBP05-080": 2,
+   "hSD01-016": 2,
+   "hSD14-010": 4,
+   "hSD20-013": 4,
+   "hBP05-074": 2,
+   "hSD21-008": 2
+  },
+  "cheer": {
+   "hY05-001": 20
+  }
+ },
+ "2T68HE": {
+  "name": "めら（2T68HE）",
+  "group": "mela",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/2T68HE",
+  "oshi_choices": [
+   "hSD21-001"
+  ],
+  "main": {
+   "hBP10-069": 4,
+   "hBP10-070": 4,
+   "hBP10-071": 3,
+   "hSD21-002": 13,
+   "hSD21-003": 1,
+   "hSD21-004": 4,
+   "hSD21-006": 4,
+   "hSD21-007": 4,
+   "hBP02-084": 4,
+   "hSD01-017": 4,
+   "hSD20-013": 3,
+   "hSD21-008": 2
+  },
+  "cheer": {
+   "hY05-001": 20
+  }
+ },
+ "1JCH9S": {
+  "name": "ブルーム_12/27（1JCH9S）",
+  "group": "mela",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/1JCH9S",
+  "oshi_choices": [
+   "hSD21-001"
+  ],
+  "main": {
+   "hBP10-069": 4,
+   "hBP10-070": 4,
+   "hBP10-071": 3,
+   "hSD21-002": 14,
+   "hSD21-004": 3,
+   "hSD21-005": 1,
+   "hSD21-006": 4,
+   "hSD21-007": 4,
+   "hBP05-080": 3,
+   "hBP06-090": 1,
+   "hBP07-094": 1,
+   "hSD14-010": 4,
+   "hSD20-013": 3,
+   "hSD21-008": 1
+  },
+  "cheer": {
+   "hY05-001": 20
+  }
+ },
+ "1Z90CQ": {
+  "name": "メラメラ（1Z90CQ）",
+  "group": "mela",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/1Z90CQ",
+  "oshi_choices": [
+   "hSD21-001"
+  ],
+  "main": {
+   "hBP10-069": 4,
+   "hBP10-070": 4,
+   "hBP10-071": 3,
+   "hSD21-002": 15,
+   "hSD21-004": 2,
+   "hSD21-005": 1,
+   "hSD21-006": 4,
+   "hSD21-007": 4,
+   "hBP05-080": 4,
+   "hBP07-094": 2,
+   "hSD01-017": 3,
+   "hSD20-013": 3,
+   "hSD21-008": 1
+  },
+  "cheer": {
+   "hY05-001": 20
+  }
+ },
+ "CP5NQ": {
+  "name": "…今のはメラゾーマでは無い…メラだ…（CP5NQ）",
+  "group": "mela",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/CP5NQ",
+  "oshi_choices": [
+   "hSD21-001"
+  ],
+  "main": {
+   "hBP10-069": 4,
+   "hBP10-070": 4,
+   "hBP10-071": 3,
+   "hSD21-002": 14,
+   "hSD21-004": 3,
+   "hSD21-005": 1,
+   "hSD21-006": 4,
+   "hSD21-007": 4,
+   "hBP02-084": 1,
+   "hBP03-088": 1,
+   "hBP05-080": 3,
+   "hBP07-094": 2,
+   "hSD01-017": 3,
+   "hSD20-013": 2,
+   "hSD21-008": 1
+  },
+  "cheer": {
+   "hY05-001": 20
+  }
+ },
+ "WJXHN": {
+  "name": "めらち単（WJXHN）",
+  "group": "mela",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/WJXHN",
+  "oshi_choices": [
+   "hSD21-001"
+  ],
+  "main": {
+   "hBP10-069": 4,
+   "hBP10-070": 4,
+   "hBP10-071": 3,
+   "hSD21-002": 13,
+   "hSD21-004": 4,
+   "hSD21-006": 4,
+   "hSD21-007": 4,
+   "hBP05-080": 4,
+   "hBP06-090": 1,
+   "hBP07-094": 2,
+   "hBP09-098": 3,
+   "hSD20-013": 2,
+   "hSD21-008": 2
+  },
+  "cheer": {
+   "hY05-001": 20
+  }
+ },
+ "12YAGQ": {
+  "name": "ひけしやのじゃ（12YAGQ）",
+  "group": "mela",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/12YAGQ",
+  "oshi_choices": [
+   "hSD21-001"
+  ],
+  "main": {
+   "hBP10-069": 4,
+   "hBP10-070": 4,
+   "hBP10-071": 3,
+   "hSD21-002": 13,
+   "hSD21-004": 4,
+   "hSD21-006": 4,
+   "hSD21-007": 4,
+   "hBP05-080": 3,
+   "hBP06-090": 1,
+   "hSD14-010": 3,
+   "hSD20-013": 4,
+   "hSD21-008": 3
+  },
+  "cheer": {
+   "hY05-001": 20
+  }
+ },
+ "9CJG0": {
+  "name": "めら単（9CJG0）",
+  "group": "mela",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/9CJG0",
+  "oshi_choices": [
+   "hSD21-001"
+  ],
+  "main": {
+   "hBP10-069": 4,
+   "hBP10-070": 4,
+   "hBP10-071": 3,
+   "hSD21-002": 10,
+   "hSD21-003": 4,
+   "hSD21-004": 3,
+   "hSD21-005": 1,
+   "hSD21-006": 3,
+   "hSD21-007": 4,
+   "hBP05-080": 4,
+   "hBP07-092": 1,
+   "hBP07-094": 2,
+   "hSD14-010": 2,
+   "hSD20-013": 3,
+   "hSD21-008": 2
+  },
+  "cheer": {
+   "hY05-001": 20
+  }
+ },
+ "8YJNC": {
+  "name": "めらしおり（8YJNC）",
+  "group": "mela",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/8YJNC",
+  "oshi_choices": [
+   "hSD21-001"
+  ],
+  "main": {
+   "hBP04-050": 2,
+   "hSD12-004": 2,
+   "hBP10-069": 4,
+   "hBP10-070": 4,
+   "hBP10-071": 3,
+   "hSD21-002": 10,
+   "hSD21-004": 4,
+   "hSD21-006": 4,
+   "hSD21-007": 4,
+   "hBP01-108": 2,
+   "hBP04-089": 2,
+   "hBP05-080": 3,
+   "hBP07-094": 1,
+   "hBP10-095": 1,
+   "hSD01-017": 2,
+   "hBP05-074": 2
+  },
+  "cheer": {
+   "hY05-001": 20
+  }
+ },
+ "1YLR44": {
+  "name": "めら単（1YLR44）",
+  "group": "mela",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/1YLR44",
+  "oshi_choices": [
+   "hSD21-001"
+  ],
+  "main": {
+   "hBP10-069": 4,
+   "hBP10-070": 4,
+   "hBP10-071": 3,
+   "hSD21-002": 12,
+   "hSD21-004": 4,
+   "hSD21-006": 4,
+   "hSD21-007": 4,
+   "hBP05-080": 3,
+   "hBP06-090": 2,
+   "hBP07-094": 1,
+   "hSD14-010": 3,
+   "hSD20-013": 3,
+   "hBP05-074": 1,
+   "hSD21-008": 2
+  },
+  "cheer": {
+   "hY05-001": 20
+  }
+ },
+ "DEE32": {
+  "name": "めら　プロトタイプ（DEE32）",
+  "group": "mela",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/DEE32",
+  "oshi_choices": [
+   "hSD21-001"
+  ],
+  "main": {
+   "hBP10-069": 4,
+   "hBP10-070": 4,
+   "hBP10-071": 3,
+   "hSD21-002": 10,
+   "hSD21-003": 4,
+   "hSD21-004": 4,
+   "hSD21-005": 2,
+   "hSD21-006": 2,
+   "hSD21-007": 4,
+   "hBP05-080": 4,
+   "hBP06-090": 3,
+   "hBP07-094": 2,
+   "hSD20-013": 2,
+   "hSD21-008": 2
+  },
+  "cheer": {
+   "hY05-001": 20
+  }
+ },
+ "YMG0L": {
+  "name": "ブルーム_11/20（YMG0L）",
+  "group": "mela",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/YMG0L",
+  "oshi_choices": [
+   "hSD21-001"
+  ],
+  "main": {
+   "hBP10-069": 3,
+   "hBP10-070": 4,
+   "hBP10-071": 3,
+   "hSD21-002": 14,
+   "hSD21-004": 4,
+   "hSD21-005": 1,
+   "hSD21-006": 4,
+   "hSD21-007": 4,
+   "hBP05-080": 3,
+   "hBP07-094": 2,
+   "hSD01-017": 4,
+   "hSD20-013": 3,
+   "hSD21-008": 1
+  },
+  "cheer": {
+   "hY05-001": 20
+  }
+ },
+ "1HNB68": {
+  "name": "めらめらサラマンダー（1HNB68）",
+  "group": "mela",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/1HNB68",
+  "oshi_choices": [
+   "hSD21-001"
+  ],
+  "main": {
+   "hBP10-069": 4,
+   "hBP10-070": 4,
+   "hBP10-071": 4,
+   "hSD21-002": 9,
+   "hSD21-004": 4,
+   "hSD21-006": 4,
+   "hSD21-007": 4,
+   "hBP05-080": 4,
+   "hBP07-094": 1,
+   "hSD14-010": 3,
+   "hSD20-013": 3,
+   "hBP05-074": 4,
+   "hSD21-008": 2
+  },
+  "cheer": {
+   "hY05-001": 20
+  }
+ },
+ "SLLUQ": {
+  "name": "めら（SLLUQ）",
+  "group": "mela",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/SLLUQ",
+  "oshi_choices": [
+   "hSD21-001"
+  ],
+  "main": {
+   "hBP10-069": 4,
+   "hBP10-070": 3,
+   "hBP10-071": 3,
+   "hSD21-002": 12,
+   "hSD21-003": 2,
+   "hSD21-004": 4,
+   "hSD21-005": 1,
+   "hSD21-006": 4,
+   "hSD21-007": 4,
+   "hBP05-080": 4,
+   "hBP06-090": 2,
+   "hBP07-094": 1,
+   "hBP07-099": 3,
+   "hSD20-013": 1,
+   "hSD21-008": 2
+  },
+  "cheer": {
+   "hY05-001": 20
+  }
+ },
+ "12A1AQ": {
+  "name": "めら（12A1AQ）",
+  "group": "mela",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/12A1AQ",
+  "oshi_choices": [
+   "hSD21-001"
+  ],
+  "main": {
+   "hBP10-069": 4,
+   "hBP10-070": 4,
+   "hBP10-071": 3,
+   "hSD21-002": 15,
+   "hSD21-004": 3,
+   "hSD21-005": 1,
+   "hSD21-006": 4,
+   "hSD21-007": 4,
+   "hBP05-080": 3,
+   "hBP07-094": 1,
+   "hSD20-012": 4,
+   "hSD20-013": 4
+  },
+  "cheer": {
+   "hY05-001": 20
+  }
+ },
+ "2F5BYL": {
+  "name": "めら（2F5BYL）",
+  "group": "mela",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/2F5BYL",
+  "oshi_choices": [
+   "hSD21-001"
+  ],
+  "main": {
+   "hBP10-069": 4,
+   "hBP10-070": 4,
+   "hBP10-071": 3,
+   "hSD21-002": 15,
+   "hSD21-004": 4,
+   "hSD21-006": 4,
+   "hSD21-007": 4,
+   "hBP05-080": 4,
+   "hSD20-012": 4,
+   "hSD20-013": 4
+  },
+  "cheer": {
+   "hY05-001": 20
+  }
+ },
+ "R3BLL": {
+  "name": "めら（R3BLL）",
+  "group": "mela",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/R3BLL",
+  "oshi_choices": [
+   "hSD21-001"
+  ],
+  "main": {
+   "hBP10-069": 4,
+   "hBP10-070": 4,
+   "hBP10-071": 4,
+   "hSD21-002": 10,
+   "hSD21-003": 2,
+   "hSD21-004": 4,
+   "hSD21-006": 4,
+   "hSD21-007": 2,
+   "hSD14-010": 3,
+   "hSD20-012": 3,
+   "hSD20-013": 4,
+   "hSD01-018": 4,
+   "hSD21-008": 2
+  },
+  "cheer": {
+   "hY05-001": 20
+  }
+ },
+ "12Y1RN": {
+  "name": "めらち（12Y1RN）",
+  "group": "mela",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/12Y1RN",
+  "oshi_choices": [
+   "hSD21-001"
+  ],
+  "main": {
+   "hBP10-069": 4,
+   "hBP10-070": 4,
+   "hBP10-071": 2,
+   "hSD21-002": 12,
+   "hSD21-003": 4,
+   "hSD21-004": 4,
+   "hSD21-005": 1,
+   "hSD21-006": 4,
+   "hSD21-007": 4,
+   "hBP05-080": 2,
+   "hSD20-012": 4,
+   "hSD20-013": 3,
+   "hSD21-008": 2
+  },
+  "cheer": {
+   "hY05-001": 20
+  }
+ },
+ "1V89H2": {
+  "name": "青らでん（1V89H2）",
+  "group": "raden",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/1V89H2",
+  "oshi_choices": [
+   "hBP10-004"
+  ],
+  "main": {
+   "hBP04-020": 3,
+   "hBP10-046": 4,
+   "hBP10-047": 4,
+   "hBP10-048": 4,
+   "hBP10-049": 2,
+   "hBP10-050": 4,
+   "hBP10-051": 3,
+   "hBP10-052": 3,
+   "hBP01-108": 2,
+   "hBP08-101": 4,
+   "hBP10-093": 4,
+   "hBP01-104": 3,
+   "hBP06-087": 4,
+   "hBP09-090": 1,
+   "hBP10-094": 4,
+   "hSD17-010": 1
+  },
+  "cheer": {
+   "hY04-001": 20
+  }
+ },
+ "USW9N": {
+  "name": "あ（USW9N）",
+  "group": "raden",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/USW9N",
+  "oshi_choices": [
+   "hBP10-004"
+  ],
+  "main": {
+   "hBP04-020": 3,
+   "hBP10-046": 4,
+   "hBP10-047": 4,
+   "hBP10-048": 4,
+   "hBP10-049": 1,
+   "hBP10-050": 4,
+   "hBP10-051": 3,
+   "hBP10-052": 4,
+   "hBP01-108": 3,
+   "hBP06-090": 1,
+   "hBP08-101": 3,
+   "hBP10-093": 4,
+   "hBP01-104": 4,
+   "hBP06-087": 4,
+   "hBP10-094": 4
+  },
+  "cheer": {
+   "hY02-006": 1,
+   "hY04-001": 19
+  }
+ },
+ "ZU80Q": {
+  "name": "BCらでん（ZU80Q）",
+  "group": "raden",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/ZU80Q",
+  "oshi_choices": [
+   "hBP10-004"
+  ],
+  "main": {
+   "hBP04-020": 2,
+   "hBP06-033": 2,
+   "hBP10-046": 4,
+   "hBP10-047": 4,
+   "hBP10-048": 4,
+   "hBP10-049": 2,
+   "hBP10-050": 3,
+   "hBP10-051": 2,
+   "hBP10-052": 3,
+   "hBP01-108": 1,
+   "hBP07-094": 1,
+   "hBP08-101": 4,
+   "hBP10-093": 4,
+   "hBP01-104": 4,
+   "hBP06-087": 4,
+   "hBP09-090": 2,
+   "hBP10-094": 4
+  },
+  "cheer": {
+   "hY04-001": 20
+  }
+ },
+ "91568": {
+  "name": "らでん（91568）",
+  "group": "raden",
+  "exam": true,
+  "decklog": "https://decklog.bushiroad.com/view/91568",
+  "oshi_choices": [
+   "hBP10-004"
+  ],
+  "main": {
+   "hBP04-020": 3,
+   "hBP10-046": 4,
+   "hBP10-047": 4,
+   "hBP10-048": 4,
+   "hBP10-049": 2,
+   "hBP10-050": 4,
+   "hBP10-051": 2,
+   "hBP10-052": 3,
+   "hBP01-108": 2,
+   "hBP08-101": 4,
+   "hBP10-093": 4,
+   "hBP01-104": 3,
+   "hBP05-074": 2,
+   "hBP06-087": 2,
+   "hBP09-093": 2,
+   "hBP10-094": 4,
+   "hSD17-010": 1
+  },
+  "cheer": {
+   "hY04-001": 20
+  }
+ },
+ "18UN6C": {
+  "name": "Elemental Culture HERO（18UN6C）",
+  "group": "raden",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/18UN6C",
+  "oshi_choices": [
+   "hBP10-004"
+  ],
+  "main": {
+   "hBP04-020": 3,
+   "hBP10-046": 4,
+   "hBP10-047": 4,
+   "hBP10-048": 4,
+   "hBP10-049": 2,
+   "hBP10-050": 4,
+   "hBP10-051": 3,
+   "hBP10-052": 4,
+   "hBP01-108": 3,
+   "hBP08-101": 3,
+   "hBP10-093": 4,
+   "hBP01-104": 4,
+   "hBP06-087": 4,
+   "hBP10-094": 4
+  },
+  "cheer": {
+   "hY04-001": 20
+  }
+ },
+ "1L65J0": {
+  "name": "らでん（1L65J0）",
+  "group": "raden",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/1L65J0",
+  "oshi_choices": [
+   "hBP10-004"
+  ],
+  "main": {
+   "hBP04-020": 3,
+   "hBP10-046": 4,
+   "hBP10-047": 4,
+   "hBP10-048": 4,
+   "hBP10-049": 2,
+   "hBP10-050": 4,
+   "hBP10-051": 3,
+   "hBP10-052": 3,
+   "hBP01-108": 1,
+   "hBP06-090": 1,
+   "hBP07-094": 1,
+   "hBP08-094": 1,
+   "hBP08-101": 4,
+   "hBP10-093": 4,
+   "hBP01-104": 3,
+   "hBP05-074": 1,
+   "hBP06-087": 3,
+   "hBP10-094": 4
+  },
+  "cheer": {
+   "hY04-001": 18,
+   "hY04-006": 1,
+   "hY04-011": 1
+  }
+ },
+ "1GD808": {
+  "name": "らでん（1GD808）",
+  "group": "raden",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/1GD808",
+  "oshi_choices": [
+   "hBP10-004"
+  ],
+  "main": {
+   "hBP04-020": 3,
+   "hBP10-046": 4,
+   "hBP10-047": 4,
+   "hBP10-048": 4,
+   "hBP10-049": 3,
+   "hBP10-050": 4,
+   "hBP10-051": 3,
+   "hBP10-052": 4,
+   "hBP01-108": 1,
+   "hBP07-094": 1,
+   "hBP08-101": 3,
+   "hBP10-093": 4,
+   "hBP01-104": 3,
+   "hBP05-074": 1,
+   "hBP06-087": 2,
+   "hBP09-090": 2,
+   "hBP10-094": 4
+  },
+  "cheer": {
+   "hY04-001": 20
+  }
+ },
+ "YXT3E": {
+  "name": "青らでん単（YXT3E）",
+  "group": "raden",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/YXT3E",
+  "oshi_choices": [
+   "hBP10-004"
+  ],
+  "main": {
+   "hBP04-020": 3,
+   "hBP10-046": 4,
+   "hBP10-047": 4,
+   "hBP10-048": 4,
+   "hBP10-049": 4,
+   "hBP10-050": 4,
+   "hBP10-051": 3,
+   "hBP10-052": 4,
+   "hBP06-090": 1,
+   "hBP07-094": 1,
+   "hBP08-101": 4,
+   "hBP10-093": 4,
+   "hSD01-017": 1,
+   "hBP01-104": 1,
+   "hBP05-074": 1,
+   "hBP06-087": 2,
+   "hBP09-090": 1,
+   "hBP10-094": 4
+  },
+  "cheer": {
+   "hY04-001": 20
+  }
+ },
+ "BEQMN": {
+  "name": "青らでん（BEQMN）",
+  "group": "raden",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/BEQMN",
+  "oshi_choices": [
+   "hBP10-004"
+  ],
+  "main": {
+   "hBP04-020": 3,
+   "hBP06-033": 1,
+   "hBP10-046": 4,
+   "hBP10-047": 4,
+   "hBP10-048": 4,
+   "hBP10-049": 1,
+   "hBP10-050": 4,
+   "hBP10-051": 3,
+   "hBP10-052": 4,
+   "hBP01-108": 3,
+   "hBP08-101": 3,
+   "hBP10-093": 4,
+   "hBP01-104": 4,
+   "hBP06-087": 3,
+   "hBP10-094": 4,
+   "hSD17-010": 1
+  },
+  "cheer": {
+   "hY04-001": 20
+  }
+ },
+ "1W5V4U": {
+  "name": "らでん（1W5V4U）",
+  "group": "raden",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/1W5V4U",
+  "oshi_choices": [
+   "hBP10-004"
+  ],
+  "main": {
+   "hBP04-020": 4,
+   "hBP10-046": 4,
+   "hBP10-047": 4,
+   "hBP10-048": 4,
+   "hBP10-049": 4,
+   "hBP10-050": 4,
+   "hBP10-051": 2,
+   "hBP10-052": 4,
+   "hBP08-101": 2,
+   "hBP10-093": 4,
+   "hSD01-017": 2,
+   "hBP01-104": 4,
+   "hBP05-074": 2,
+   "hBP09-090": 2,
+   "hBP10-094": 4
+  },
+  "cheer": {
+   "hY04-001": 20
+  }
+ },
+ "VQH7J": {
+  "name": "らでんでん（VQH7J）",
+  "group": "raden",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/VQH7J",
+  "oshi_choices": [
+   "hBP10-004"
+  ],
+  "main": {
+   "hBP04-020": 2,
+   "hBP10-046": 4,
+   "hBP10-047": 4,
+   "hBP10-048": 4,
+   "hBP10-049": 2,
+   "hBP10-050": 4,
+   "hBP10-051": 2,
+   "hBP10-052": 3,
+   "hBP01-108": 3,
+   "hBP06-090": 1,
+   "hBP08-101": 4,
+   "hBP10-093": 4,
+   "hBP01-104": 3,
+   "hBP06-087": 3,
+   "hBP09-090": 3,
+   "hBP10-094": 4
+  },
+  "cheer": {
+   "hY04-001": 20
+  }
+ },
+ "2H61MA": {
+  "name": "20261226らでん（2H61MA）",
+  "group": "raden",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/2H61MA",
+  "oshi_choices": [
+   "hBP10-004"
+  ],
+  "main": {
+   "hBP04-020": 4,
+   "hBP10-046": 4,
+   "hBP10-047": 4,
+   "hBP10-048": 4,
+   "hBP10-049": 2,
+   "hBP10-050": 4,
+   "hBP10-051": 3,
+   "hBP10-052": 4,
+   "hBP01-108": 2,
+   "hBP08-101": 4,
+   "hBP10-093": 4,
+   "hBP01-104": 4,
+   "hBP06-087": 3,
+   "hBP10-094": 4
+  },
+  "cheer": {
+   "hY04-001": 20
+  }
+ },
+ "192ESC": {
+  "name": "緑（192ESC）",
+  "group": "raden",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/192ESC",
+  "oshi_choices": [
+   "hBP10-004"
+  ],
+  "main": {
+   "hBP04-020": 4,
+   "hBP06-033": 2,
+   "hBP10-046": 4,
+   "hBP10-047": 4,
+   "hBP10-048": 4,
+   "hBP10-050": 4,
+   "hBP10-051": 3,
+   "hBP10-052": 4,
+   "hBP01-108": 2,
+   "hBP06-090": 1,
+   "hBP08-101": 3,
+   "hBP10-093": 4,
+   "hBP01-104": 3,
+   "hBP06-087": 4,
+   "hBP10-094": 3,
+   "hSD17-010": 1
+  },
+  "cheer": {
+   "hY04-001": 20
+  }
+ },
+ "1B0J9W": {
+  "name": "らでん（1B0J9W）",
+  "group": "raden",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/1B0J9W",
+  "oshi_choices": [
+   "hBP10-004"
+  ],
+  "main": {
+   "hBP04-020": 2,
+   "hBP10-046": 4,
+   "hBP10-047": 4,
+   "hBP10-048": 4,
+   "hBP10-049": 1,
+   "hBP10-050": 4,
+   "hBP10-051": 4,
+   "hBP10-052": 4,
+   "hBP01-108": 2,
+   "hBP06-090": 1,
+   "hBP08-101": 4,
+   "hBP10-093": 4,
+   "hBP01-104": 4,
+   "hBP06-087": 4,
+   "hBP10-094": 4
+  },
+  "cheer": {
+   "hY04-001": 20
+  }
+ },
+ "HGED6": {
+  "name": "らでん（12/25）（HGED6）",
+  "group": "raden",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/HGED6",
+  "oshi_choices": [
+   "hBP10-004"
+  ],
+  "main": {
+   "hBP04-020": 3,
+   "hBP10-046": 4,
+   "hBP10-047": 4,
+   "hBP10-048": 4,
+   "hBP10-049": 2,
+   "hBP10-050": 4,
+   "hBP10-051": 3,
+   "hBP10-052": 3,
+   "hBP01-108": 3,
+   "hBP08-101": 3,
+   "hBP10-093": 4,
+   "hBP01-104": 3,
+   "hBP06-087": 4,
+   "hBP09-090": 2,
+   "hBP10-094": 4
+  },
+  "cheer": {
+   "hY04-001": 20
+  }
+ },
+ "2F2NBS": {
+  "name": "最推しで優勝目指して（2F2NBS）",
+  "group": "raden",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/2F2NBS",
+  "oshi_choices": [
+   "hBP10-004"
+  ],
+  "main": {
+   "hBP04-020": 3,
+   "hBP10-046": 4,
+   "hBP10-047": 4,
+   "hBP10-048": 4,
+   "hBP10-049": 3,
+   "hBP10-050": 4,
+   "hBP10-051": 3,
+   "hBP10-052": 4,
+   "hBP01-108": 2,
+   "hBP08-101": 3,
+   "hBP10-093": 4,
+   "hBP01-104": 4,
+   "hBP06-087": 4,
+   "hBP10-094": 4
+  },
+  "cheer": {
+   "hY04-001": 20
+  }
+ },
+ "CVH5J": {
+  "name": "青単らでん✨（CVH5J）",
+  "group": "raden",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/CVH5J",
+  "oshi_choices": [
+   "hBP10-004"
+  ],
+  "main": {
+   "hBP04-020": 4,
+   "hBP10-046": 4,
+   "hBP10-047": 4,
+   "hBP10-048": 4,
+   "hBP10-049": 2,
+   "hBP10-050": 4,
+   "hBP10-051": 3,
+   "hBP10-052": 3,
+   "hBP01-108": 1,
+   "hBP08-101": 4,
+   "hBP10-093": 4,
+   "hBP01-104": 4,
+   "hBP06-087": 4,
+   "hBP10-094": 4,
+   "hSD17-010": 1
+  },
+  "cheer": {
+   "hY04-001": 20
+  }
+ },
+ "ZMSJY": {
+  "name": "青らでん　5（ZMSJY）",
+  "group": "raden",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/ZMSJY",
+  "oshi_choices": [
+   "hBP10-004"
+  ],
+  "main": {
+   "hBP04-020": 3,
+   "hBP06-033": 2,
+   "hBP10-046": 4,
+   "hBP10-047": 4,
+   "hBP10-048": 4,
+   "hBP10-049": 2,
+   "hBP10-050": 4,
+   "hBP10-051": 2,
+   "hBP10-052": 3,
+   "hBP01-108": 1,
+   "hBP07-094": 1,
+   "hBP08-101": 4,
+   "hBP10-093": 4,
+   "hBP01-104": 4,
+   "hBP06-087": 4,
+   "hBP10-094": 4
+  },
+  "cheer": {
+   "hY04-001": 20
+  }
+ },
+ "2T646C": {
+  "name": "らでんでんででん（2T646C）",
+  "group": "raden",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/2T646C",
+  "oshi_choices": [
+   "hBP10-004"
+  ],
+  "main": {
+   "hBP04-020": 5,
+   "hBP06-033": 1,
+   "hBP10-046": 4,
+   "hBP10-047": 4,
+   "hBP10-048": 4,
+   "hBP10-049": 3,
+   "hBP10-050": 4,
+   "hBP10-051": 2,
+   "hBP10-052": 3,
+   "hBP08-101": 4,
+   "hBP10-093": 4,
+   "hBP06-087": 4,
+   "hBP08-091": 4,
+   "hBP10-094": 4
+  },
+  "cheer": {
+   "hY04-001": 20
+  }
+ },
+ "1LE42C": {
+  "name": "らでんブルーム（1LE42C）",
+  "group": "raden",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/1LE42C",
+  "oshi_choices": [
+   "hBP10-004"
+  ],
+  "main": {
+   "hBP04-020": 4,
+   "hBP10-046": 4,
+   "hBP10-047": 4,
+   "hBP10-048": 4,
+   "hBP10-049": 3,
+   "hBP10-050": 4,
+   "hBP10-051": 3,
+   "hBP10-052": 4,
+   "hBP01-108": 1,
+   "hBP07-094": 1,
+   "hBP08-094": 1,
+   "hBP08-101": 4,
+   "hBP10-093": 4,
+   "hBP01-104": 4,
+   "hBP10-094": 4,
+   "hSD01-018": 1
+  },
+  "cheer": {
+   "hY04-001": 20
+  }
+ },
+ "1MMSV6": {
+  "name": "bc/gw2（1MMSV6）",
+  "group": "raden",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/1MMSV6",
+  "oshi_choices": [
+   "hBP10-004"
+  ],
+  "main": {
+   "hBP04-020": 4,
+   "hBP10-046": 4,
+   "hBP10-047": 4,
+   "hBP10-048": 4,
+   "hBP10-049": 3,
+   "hBP10-050": 4,
+   "hBP10-051": 3,
+   "hBP10-052": 4,
+   "hBP07-094": 2,
+   "hBP08-101": 4,
+   "hBP10-093": 4,
+   "hBP01-104": 4,
+   "hBP06-087": 2,
+   "hBP10-094": 4
+  },
+  "cheer": {
+   "hY04-001": 20
+  }
+ },
+ "1K1R84": {
+  "name": "フレンドリー採用（1K1R84）",
+  "group": "raden",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/1K1R84",
+  "oshi_choices": [
+   "hBP04-002"
+  ],
+  "main": {
+   "hBP06-052": 1,
+   "hBP01-088": 3,
+   "hBP01-090": 4,
+   "hBP06-049": 4,
+   "hBP06-053": 3,
+   "hBP08-054": 4,
+   "hBP09-059": 4,
+   "hBP09-060": 4,
+   "hBP09-061": 2,
+   "hBP01-108": 1,
+   "hBP06-095": 4,
+   "hBP07-094": 2,
+   "hSD01-016": 3,
+   "hBP01-104": 3,
+   "hBP02-079": 1,
+   "hBP05-074": 1,
+   "hBP06-087": 4,
+   "hSD01-018": 2
+  },
+  "cheer": {
+   "hY04-001": 20
+  }
+ },
+ "1RPDZA": {
+  "name": "おでん（1RPDZA）",
+  "group": "raden",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/1RPDZA",
+  "oshi_choices": [
+   "hBP10-004"
+  ],
+  "main": {
+   "hBP04-020": 3,
+   "hBP06-033": 1,
+   "hBP10-046": 4,
+   "hBP10-047": 4,
+   "hBP10-048": 4,
+   "hBP10-049": 2,
+   "hBP10-050": 3,
+   "hBP10-051": 2,
+   "hBP10-052": 4,
+   "hBP01-108": 2,
+   "hBP06-090": 1,
+   "hBP08-101": 2,
+   "hBP10-093": 4,
+   "hBP01-104": 4,
+   "hBP04-094": 1,
+   "hBP05-074": 1,
+   "hBP06-087": 4,
+   "hBP10-094": 4
+  },
+  "cheer": {
+   "hY04-001": 20
+  }
+ },
+ "1CHD2Y": {
+  "name": "20261227_青らでん（1CHD2Y）",
+  "group": "raden",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/1CHD2Y",
+  "oshi_choices": [
+   "hBP10-004"
+  ],
+  "main": {
+   "hBP04-020": 3,
+   "hBP06-033": 2,
+   "hBP10-046": 4,
+   "hBP10-047": 4,
+   "hBP10-048": 4,
+   "hBP10-050": 4,
+   "hBP10-051": 3,
+   "hBP10-052": 3,
+   "hBP01-108": 2,
+   "hBP06-090": 2,
+   "hBP08-101": 2,
+   "hBP10-093": 4,
+   "hBP01-104": 3,
+   "hBP04-094": 1,
+   "hBP05-074": 1,
+   "hBP06-087": 4,
+   "hBP10-094": 4
+  },
+  "cheer": {
+   "hY02-006": 2,
+   "hY04-001": 18
+  }
+ },
+ "Q8HCQ": {
+  "name": "らでんしめじ（Q8HCQ）",
+  "group": "raden",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/Q8HCQ",
+  "oshi_choices": [
+   "hBP10-004"
+  ],
+  "main": {
+   "hBP04-020": 3,
+   "hBP04-023": 1,
+   "hBP10-046": 4,
+   "hBP10-047": 4,
+   "hBP10-048": 4,
+   "hBP10-049": 2,
+   "hBP10-050": 4,
+   "hBP10-051": 3,
+   "hBP10-052": 4,
+   "hBP01-108": 2,
+   "hBP06-090": 1,
+   "hBP08-101": 3,
+   "hBP10-093": 4,
+   "hBP01-104": 3,
+   "hBP06-087": 3,
+   "hBP09-090": 1,
+   "hBP10-094": 4
+  },
+  "cheer": {
+   "hY04-001": 20
+  }
+ },
+ "BBT8L": {
+  "name": "青らでん2（BBT8L）",
+  "group": "raden",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/BBT8L",
+  "oshi_choices": [
+   "hBP10-004"
+  ],
+  "main": {
+   "hBP04-020": 3,
+   "hBP04-025": 3,
+   "hBP06-033": 3,
+   "hBP10-046": 4,
+   "hBP10-047": 4,
+   "hBP10-048": 4,
+   "hBP10-050": 4,
+   "hBP10-052": 3,
+   "hBP07-094": 2,
+   "hBP08-101": 4,
+   "hBP10-093": 4,
+   "hBP04-094": 3,
+   "hBP06-087": 3,
+   "hBP09-090": 2,
+   "hBP10-094": 4
+  },
+  "cheer": {
+   "hY02-006": 8,
+   "hY04-001": 12
+  }
+ },
+ "AXWHJ": {
+  "name": "2枚サーチ、か。安定するのは結構だが、それだけだ。（AXWHJ）",
+  "group": "raden",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/AXWHJ",
+  "oshi_choices": [
+   "hBP10-004"
+  ],
+  "main": {
+   "hBP04-020": 2,
+   "hBP06-033": 2,
+   "hSD15-004": 1,
+   "hBP10-046": 4,
+   "hBP10-047": 4,
+   "hBP10-048": 4,
+   "hBP10-049": 2,
+   "hBP10-050": 3,
+   "hBP10-051": 2,
+   "hBP10-052": 4,
+   "hBP01-108": 2,
+   "hBP08-101": 1,
+   "hBP10-093": 4,
+   "hBP01-104": 4,
+   "hBP06-087": 4,
+   "hBP10-094": 4,
+   "hSD01-018": 1,
+   "hSD17-010": 2
+  },
+  "cheer": {
+   "hY04-001": 20
+  }
+ },
+ "EDBQL": {
+  "name": "青らでん(2026/12/21（EDBQL）",
+  "group": "raden",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/EDBQL",
+  "oshi_choices": [
+   "hBP10-004"
+  ],
+  "main": {
+   "hBP04-020": 4,
+   "hBP04-025": 1,
+   "hBP06-033": 1,
+   "hBP10-046": 4,
+   "hBP10-047": 4,
+   "hBP10-048": 4,
+   "hBP10-049": 2,
+   "hBP10-050": 4,
+   "hBP10-051": 2,
+   "hBP10-052": 3,
+   "hBP01-108": 1,
+   "hBP08-101": 3,
+   "hBP10-093": 4,
+   "hSD01-017": 2,
+   "hBP04-094": 1,
+   "hBP06-087": 3,
+   "hBP09-090": 3,
+   "hBP10-094": 4
+  },
+  "cheer": {
+   "hY04-001": 20
+  }
+ },
+ "1Z4UU2": {
+  "name": "らでん（1Z4UU2）",
+  "group": "raden",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/1Z4UU2",
+  "oshi_choices": [
+   "hBP10-004"
+  ],
+  "main": {
+   "hBP04-020": 4,
+   "hBP06-033": 2,
+   "hBP10-046": 4,
+   "hBP10-047": 4,
+   "hBP10-048": 4,
+   "hBP10-050": 4,
+   "hBP10-051": 3,
+   "hBP10-052": 4,
+   "hBP01-108": 3,
+   "hBP06-090": 1,
+   "hBP08-101": 3,
+   "hBP10-093": 4,
+   "hBP01-104": 3,
+   "hBP06-087": 4,
+   "hBP10-094": 3
+  },
+  "cheer": {
+   "hY04-001": 20
+  }
+ },
+ "CZC2G": {
+  "name": "ブルーム1220（CZC2G）",
+  "group": "moona",
+  "exam": true,
+  "decklog": "https://decklog.bushiroad.com/view/CZC2G",
+  "oshi_choices": [
+   "hBP06-006"
+  ],
+  "main": {
+   "hBP01-088": 3,
+   "hBP01-090": 4,
+   "hBP06-049": 4,
+   "hBP06-051": 1,
+   "hBP06-053": 1,
+   "hBP08-054": 4,
+   "hBP09-059": 4,
+   "hBP09-060": 4,
+   "hBP09-061": 3,
+   "hBP09-062": 3,
+   "hBP01-108": 1,
+   "hBP06-090": 2,
+   "hBP06-095": 4,
+   "hBP09-098": 3,
+   "hBP01-104": 4,
+   "hBP05-074": 1,
+   "hSD01-018": 4
+  },
+  "cheer": {
+   "hY04-001": 20
+  }
+ },
+ "1ANGAL": {
+  "name": "ムーナ3（1ANGAL）",
+  "group": "moona",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/1ANGAL",
+  "oshi_choices": [
+   "hBP06-006"
+  ],
+  "main": {
+   "hBP01-088": 4,
+   "hBP01-090": 4,
+   "hBP06-049": 3,
+   "hBP06-053": 1,
+   "hBP08-054": 4,
+   "hBP09-059": 4,
+   "hBP09-060": 4,
+   "hBP09-061": 3,
+   "hBP09-062": 3,
+   "hBP01-108": 2,
+   "hBP06-090": 2,
+   "hBP06-095": 4,
+   "hBP07-094": 1,
+   "hSD01-016": 3,
+   "hBP01-104": 3,
+   "hBP05-074": 3,
+   "hSD01-018": 2
+  },
+  "cheer": {
+   "hY04-001": 20
+  }
+ },
+ "155TXN": {
+  "name": "じゃあスイカ抜きスイカ山内だね改（155TXN）",
+  "group": "moona",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/155TXN",
+  "oshi_choices": [
+   "hBP06-006"
+  ],
+  "main": {
+   "hBP01-088": 4,
+   "hBP01-090": 4,
+   "hBP06-049": 3,
+   "hBP06-053": 1,
+   "hBP08-054": 4,
+   "hBP09-059": 4,
+   "hBP09-060": 4,
+   "hBP09-061": 3,
+   "hBP09-062": 3,
+   "hBP01-108": 1,
+   "hBP02-084": 2,
+   "hBP06-090": 3,
+   "hBP06-095": 4,
+   "hBP07-094": 1,
+   "hSD14-010": 2,
+   "hBP01-104": 4,
+   "hBP05-074": 2,
+   "hSD01-018": 1
+  },
+  "cheer": {
+   "hY04-001": 20
+  }
+ },
+ "AG99E": {
+  "name": "ムーナみっころ（AG99E）",
+  "group": "moona",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/AG99E",
+  "oshi_choices": [
+   "hBP06-006"
+  ],
+  "main": {
+   "hBP01-088": 4,
+   "hBP01-090": 4,
+   "hBP06-049": 3,
+   "hBP06-053": 1,
+   "hBP08-054": 4,
+   "hBP09-059": 4,
+   "hBP09-060": 4,
+   "hBP09-061": 3,
+   "hBP09-062": 3,
+   "hBP01-108": 1,
+   "hBP02-084": 2,
+   "hBP06-095": 4,
+   "hBP07-094": 1,
+   "hSD14-010": 4,
+   "hBP01-104": 4,
+   "hBP05-074": 2,
+   "hSD01-018": 2
+  },
+  "cheer": {
+   "hY04-001": 20
+  }
+ },
+ "1EEVPN": {
+  "name": "ムーナ11.23（1EEVPN）",
+  "group": "moona",
+  "exam": true,
+  "decklog": "https://decklog.bushiroad.com/view/1EEVPN",
+  "oshi_choices": [
+   "hBP06-006"
+  ],
+  "main": {
+   "hBP01-088": 5,
+   "hBP01-090": 4,
+   "hBP06-049": 1,
+   "hBP06-053": 1,
+   "hBP08-054": 4,
+   "hBP09-059": 4,
+   "hBP09-060": 4,
+   "hBP09-061": 4,
+   "hBP09-062": 3,
+   "hBP06-095": 4,
+   "hSD01-016": 4,
+   "hSD14-010": 4,
+   "hBP01-104": 4,
+   "hBP05-074": 4
+  },
+  "cheer": {
+   "hY04-004": 20
+  }
+ },
+ "U4C6U": {
+  "name": "ムーナ（U4C6U）",
+  "group": "moona",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/U4C6U",
+  "oshi_choices": [
+   "hBP06-006"
+  ],
+  "main": {
+   "hBP01-088": 4,
+   "hBP01-090": 4,
+   "hBP06-049": 3,
+   "hBP06-053": 1,
+   "hBP08-054": 4,
+   "hBP09-059": 4,
+   "hBP09-060": 4,
+   "hBP09-061": 3,
+   "hBP09-062": 3,
+   "hBP01-108": 1,
+   "hBP05-080": 2,
+   "hBP06-090": 2,
+   "hBP06-095": 4,
+   "hBP07-094": 1,
+   "hSD01-016": 2,
+   "hBP01-104": 4,
+   "hBP05-074": 2,
+   "hSD01-018": 2
+  },
+  "cheer": {
+   "hY04-001": 20
+  }
+ },
+ "142RBS": {
+  "name": "ムーナ9.5（142RBS）",
+  "group": "moona",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/142RBS",
+  "oshi_choices": [
+   "hBP06-006"
+  ],
+  "main": {
+   "hBP06-052": 1,
+   "hBP01-088": 4,
+   "hBP01-090": 4,
+   "hBP06-049": 3,
+   "hBP06-053": 2,
+   "hBP08-054": 4,
+   "hBP09-059": 4,
+   "hBP09-060": 4,
+   "hBP09-061": 3,
+   "hBP09-062": 2,
+   "hBP01-108": 1,
+   "hBP06-090": 2,
+   "hBP06-095": 4,
+   "hBP07-094": 1,
+   "hSD01-017": 1,
+   "hSD14-010": 3,
+   "hBP01-104": 4,
+   "hBP05-074": 2,
+   "hSD01-018": 1
+  },
+  "cheer": {
+   "hY04-001": 20
+  }
+ },
+ "UXH8U": {
+  "name": "ムーナ（UXH8U）",
+  "group": "moona",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/UXH8U",
+  "oshi_choices": [
+   "hBP06-006"
+  ],
+  "main": {
+   "hBP01-088": 4,
+   "hBP01-090": 4,
+   "hBP06-049": 4,
+   "hBP06-053": 1,
+   "hBP08-054": 4,
+   "hBP09-059": 4,
+   "hBP09-060": 4,
+   "hBP09-061": 4,
+   "hBP09-062": 3,
+   "hBP01-108": 1,
+   "hBP05-080": 1,
+   "hBP06-090": 1,
+   "hBP06-095": 4,
+   "hBP07-094": 1,
+   "hSD14-010": 2,
+   "hBP01-104": 4,
+   "hBP05-074": 2,
+   "hSD01-018": 2
+  },
+  "cheer": {
+   "hY04-001": 20
+  }
+ },
+ "S9PL0": {
+  "name": "ラスト（S9PL0）",
+  "group": "moona",
+  "exam": true,
+  "decklog": "https://decklog.bushiroad.com/view/S9PL0",
+  "oshi_choices": [
+   "hBP06-006"
+  ],
+  "main": {
+   "hBP01-088": 4,
+   "hBP01-090": 4,
+   "hBP06-049": 3,
+   "hBP06-051": 1,
+   "hBP06-053": 1,
+   "hBP08-054": 4,
+   "hBP09-059": 4,
+   "hBP09-060": 4,
+   "hBP09-061": 3,
+   "hBP09-062": 3,
+   "hBP06-095": 4,
+   "hBP07-094": 1,
+   "hBP09-098": 4,
+   "hSD01-016": 2,
+   "hBP01-104": 4,
+   "hBP05-074": 2,
+   "hSD01-018": 2
+  },
+  "cheer": {
+   "hY04-001": 20
+  }
+ },
+ "1N9DN0": {
+  "name": "ムーナ（1N9DN0）",
+  "group": "moona",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/1N9DN0",
+  "oshi_choices": [
+   "hBP06-006"
+  ],
+  "main": {
+   "hBP01-088": 4,
+   "hBP01-090": 4,
+   "hBP06-049": 4,
+   "hBP06-053": 2,
+   "hBP08-054": 4,
+   "hBP09-059": 4,
+   "hBP09-060": 4,
+   "hBP09-061": 3,
+   "hBP09-062": 3,
+   "hBP01-108": 1,
+   "hBP06-090": 2,
+   "hBP06-095": 4,
+   "hBP07-094": 1,
+   "hSD01-017": 2,
+   "hSD14-010": 3,
+   "hBP01-104": 3,
+   "hBP05-074": 1,
+   "hBP08-091": 1
+  },
+  "cheer": {
+   "hY04-001": 20
+  }
+ },
+ "9SU6G": {
+  "name": "ムーナver.3（9SU6G）",
+  "group": "moona",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/9SU6G",
+  "oshi_choices": [
+   "hBP06-006"
+  ],
+  "main": {
+   "hBP01-088": 4,
+   "hBP01-090": 4,
+   "hBP06-049": 4,
+   "hBP06-053": 2,
+   "hBP08-054": 4,
+   "hBP09-059": 4,
+   "hBP09-060": 4,
+   "hBP09-061": 4,
+   "hBP09-062": 2,
+   "hBP01-108": 1,
+   "hBP06-095": 4,
+   "hBP07-094": 2,
+   "hSD01-016": 4,
+   "hBP01-104": 4,
+   "hBP05-074": 2,
+   "hSD01-018": 1
+  },
+  "cheer": {
+   "hY04-001": 20
+  }
+ },
+ "213N3J": {
+  "name": "じゃあスイカ山内だね2（213N3J）",
+  "group": "moona",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/213N3J",
+  "oshi_choices": [
+   "hBP06-006"
+  ],
+  "main": {
+   "hBP06-052": 1,
+   "hBP01-088": 4,
+   "hBP01-090": 4,
+   "hBP06-049": 3,
+   "hBP06-053": 1,
+   "hBP08-054": 4,
+   "hBP09-059": 4,
+   "hBP09-060": 4,
+   "hBP09-061": 3,
+   "hBP09-062": 3,
+   "hBP01-108": 1,
+   "hBP02-084": 2,
+   "hBP06-090": 3,
+   "hBP06-095": 4,
+   "hBP07-094": 1,
+   "hBP09-098": 1,
+   "hBP01-104": 4,
+   "hBP05-074": 2,
+   "hSD01-018": 1
+  },
+  "cheer": {
+   "hY04-001": 20
+  }
+ },
+ "SRJBW": {
+  "name": "最高の71枚と共に（SRJBW）",
+  "group": "moona",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/SRJBW",
+  "oshi_choices": [
+   "hBP06-006"
+  ],
+  "main": {
+   "hBP01-088": 4,
+   "hBP01-090": 4,
+   "hBP06-049": 3,
+   "hBP06-053": 1,
+   "hBP08-054": 3,
+   "hBP09-059": 4,
+   "hBP09-060": 4,
+   "hBP09-061": 4,
+   "hBP09-062": 3,
+   "hBP06-095": 4,
+   "hBP07-094": 2,
+   "hSD14-010": 4,
+   "hBP01-104": 4,
+   "hBP05-074": 3,
+   "hSD01-018": 3
+  },
+  "cheer": {
+   "hY04-001": 20
+  }
+ },
+ "1DPCMN": {
+  "name": "雀蜂雷公鞭（1DPCMN）",
+  "group": "moona",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/1DPCMN",
+  "oshi_choices": [
+   "hBP06-006"
+  ],
+  "main": {
+   "hBP01-088": 4,
+   "hBP01-090": 4,
+   "hBP06-049": 4,
+   "hBP06-053": 1,
+   "hBP08-054": 4,
+   "hBP09-059": 4,
+   "hBP09-060": 4,
+   "hBP09-061": 4,
+   "hBP09-062": 3,
+   "hBP01-108": 1,
+   "hBP06-090": 2,
+   "hBP06-095": 4,
+   "hBP07-094": 1,
+   "hSD01-016": 3,
+   "hBP01-104": 4,
+   "hBP05-074": 2,
+   "hSD01-018": 1
+  },
+  "cheer": {
+   "hY04-001": 20
+  }
+ },
+ "QXEKA": {
+  "name": "BLCUP（QXEKA）",
+  "group": "moona",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/QXEKA",
+  "oshi_choices": [
+   "hBP06-006"
+  ],
+  "main": {
+   "hBP06-052": 1,
+   "hBP01-088": 4,
+   "hBP01-090": 4,
+   "hBP06-049": 3,
+   "hBP06-053": 1,
+   "hBP08-054": 4,
+   "hBP09-059": 4,
+   "hBP09-060": 4,
+   "hBP09-061": 3,
+   "hBP09-062": 3,
+   "hBP01-108": 1,
+   "hBP06-090": 1,
+   "hBP06-095": 4,
+   "hBP07-094": 2,
+   "hSD01-016": 3,
+   "hBP01-104": 4,
+   "hBP05-074": 2,
+   "hSD01-018": 2
+  },
+  "cheer": {
+   "hY04-001": 20
+  }
+ },
+ "139Z60": {
+  "name": "ムーナ単　終式（139Z60）",
+  "group": "moona",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/139Z60",
+  "oshi_choices": [
+   "hBP06-006"
+  ],
+  "main": {
+   "hBP01-088": 4,
+   "hBP01-090": 4,
+   "hBP06-049": 4,
+   "hBP08-054": 4,
+   "hBP09-059": 4,
+   "hBP09-060": 4,
+   "hBP09-061": 3,
+   "hBP09-062": 3,
+   "hBP01-108": 2,
+   "hBP05-080": 2,
+   "hBP06-095": 4,
+   "hBP07-094": 2,
+   "hSD14-010": 2,
+   "hBP01-104": 4,
+   "hBP05-074": 2,
+   "hSD01-018": 2
+  },
+  "cheer": {
+   "hY04-011": 20
+  }
+ },
+ "Y30BJ": {
+  "name": "ムーナ・ホシノヴァ（Y30BJ）",
+  "group": "moona",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/Y30BJ",
+  "oshi_choices": [
+   "hBP06-006"
+  ],
+  "main": {
+   "hBP01-088": 4,
+   "hBP01-090": 4,
+   "hBP06-049": 3,
+   "hBP06-053": 1,
+   "hBP08-054": 4,
+   "hBP09-059": 4,
+   "hBP09-060": 4,
+   "hBP09-061": 4,
+   "hBP09-062": 3,
+   "hBP06-090": 1,
+   "hBP06-095": 4,
+   "hBP07-094": 2,
+   "hSD01-016": 4,
+   "hBP01-104": 2,
+   "hBP05-074": 4,
+   "hSD01-018": 2
+  },
+  "cheer": {
+   "hY04-001": 20
+  }
+ },
+ "2A5CDW": {
+  "name": "ムーナ（2A5CDW）",
+  "group": "moona",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/2A5CDW",
+  "oshi_choices": [
+   "hBP06-006"
+  ],
+  "main": {
+   "hBP01-088": 4,
+   "hBP01-090": 4,
+   "hBP06-049": 4,
+   "hBP06-051": 1,
+   "hBP06-053": 1,
+   "hBP08-054": 4,
+   "hBP09-059": 4,
+   "hBP09-060": 4,
+   "hBP09-061": 4,
+   "hBP09-062": 3,
+   "hBP01-108": 2,
+   "hBP06-095": 4,
+   "hBP07-094": 1,
+   "hSD01-016": 3,
+   "hSD14-010": 1,
+   "hBP01-104": 4,
+   "hBP05-074": 2
+  },
+  "cheer": {
+   "hY04-001": 20
+  }
+ },
+ "1FL73E": {
+  "name": "ムーナ（1FL73E）",
+  "group": "moona",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/1FL73E",
+  "oshi_choices": [
+   "hBP06-006"
+  ],
+  "main": {
+   "hBP10-021": 1,
+   "hBP01-088": 3,
+   "hBP01-090": 4,
+   "hBP06-049": 4,
+   "hBP06-053": 1,
+   "hBP08-054": 4,
+   "hBP09-059": 4,
+   "hBP09-060": 4,
+   "hBP09-061": 4,
+   "hBP09-062": 3,
+   "hBP01-108": 1,
+   "hBP06-095": 4,
+   "hBP07-094": 2,
+   "hSD14-010": 4,
+   "hBP01-104": 4,
+   "hBP05-074": 1,
+   "hSD01-018": 2
+  },
+  "cheer": {
+   "hY04-001": 20
+  }
+ },
+ "231W40": {
+  "name": "ムーナ（231W40）",
+  "group": "moona",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/231W40",
+  "oshi_choices": [
+   "hBP06-006"
+  ],
+  "main": {
+   "hBP01-088": 4,
+   "hBP01-090": 4,
+   "hBP06-049": 3,
+   "hBP08-054": 3,
+   "hBP09-059": 4,
+   "hBP09-060": 4,
+   "hBP09-061": 4,
+   "hBP09-062": 3,
+   "hBP01-108": 1,
+   "hBP06-095": 4,
+   "hBP07-094": 2,
+   "hSD01-016": 4,
+   "hBP01-104": 4,
+   "hBP05-074": 2,
+   "hBP08-091": 1,
+   "hSD01-018": 3
+  },
+  "cheer": {
+   "hY04-001": 20
+  }
+ },
+ "1M56EC": {
+  "name": "ムーナ（1M56EC）",
+  "group": "moona",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/1M56EC",
+  "oshi_choices": [
+   "hBP06-006"
+  ],
+  "main": {
+   "hBP01-088": 3,
+   "hBP01-090": 4,
+   "hBP06-049": 4,
+   "hBP06-053": 2,
+   "hBP08-054": 4,
+   "hBP09-059": 4,
+   "hBP09-060": 4,
+   "hBP09-061": 3,
+   "hBP09-062": 3,
+   "hBP01-108": 1,
+   "hBP06-090": 3,
+   "hBP06-095": 4,
+   "hSD14-010": 2,
+   "hBP01-104": 4,
+   "hBP05-074": 2,
+   "hSD01-018": 3
+  },
+  "cheer": {
+   "hY04-001": 20
+  }
+ },
+ "1BJMM6": {
+  "name": "ビタミンSUMMER!（1BJMM6）",
+  "group": "moona",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/1BJMM6",
+  "oshi_choices": [
+   "hBP06-006"
+  ],
+  "main": {
+   "hBP01-088": 4,
+   "hBP01-090": 4,
+   "hBP06-049": 3,
+   "hBP06-053": 1,
+   "hBP08-054": 4,
+   "hBP09-059": 4,
+   "hBP09-060": 4,
+   "hBP09-061": 3,
+   "hBP09-062": 3,
+   "hBP01-108": 1,
+   "hBP06-090": 3,
+   "hBP06-095": 4,
+   "hBP09-098": 4,
+   "hSD14-010": 2,
+   "hBP01-104": 4,
+   "hBP05-074": 2
+  },
+  "cheer": {
+   "hY04-001": 20
+  }
+ },
+ "1FXYFA": {
+  "name": "ムーナ（1FXYFA）",
+  "group": "moona",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/1FXYFA",
+  "oshi_choices": [
+   "hBP06-006"
+  ],
+  "main": {
+   "hBP01-088": 4,
+   "hBP01-090": 4,
+   "hBP06-049": 4,
+   "hBP06-053": 1,
+   "hBP08-054": 4,
+   "hBP09-059": 4,
+   "hBP09-060": 4,
+   "hBP09-061": 4,
+   "hBP09-062": 3,
+   "hBP01-108": 1,
+   "hBP06-095": 4,
+   "hBP07-094": 1,
+   "hSD14-010": 4,
+   "hBP01-104": 4,
+   "hBP05-074": 2,
+   "hSD01-018": 2
+  },
+  "cheer": {
+   "hY04-001": 20
+  }
+ },
+ "U1W0U": {
+  "name": "青いあやめ2（U1W0U）",
+  "group": "moona",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/U1W0U",
+  "oshi_choices": [
+   "hBP06-006"
+  ],
+  "main": {
+   "hBP01-088": 4,
+   "hBP01-090": 4,
+   "hBP06-049": 4,
+   "hBP08-054": 4,
+   "hBP09-059": 4,
+   "hBP09-060": 4,
+   "hBP09-061": 4,
+   "hBP09-062": 3,
+   "hBP01-108": 1,
+   "hBP06-090": 2,
+   "hBP06-095": 4,
+   "hBP07-094": 1,
+   "hSD14-010": 4,
+   "hBP01-104": 4,
+   "hBP05-074": 1,
+   "hSD01-018": 2
+  },
+  "cheer": {
+   "hY04-001": 20
+  }
+ },
+ "KH61J": {
+  "name": "ムーナホロカ（KH61J）",
+  "group": "moona",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/KH61J",
+  "oshi_choices": [
+   "hBP06-006"
+  ],
+  "main": {
+   "hBP01-088": 3,
+   "hBP01-090": 4,
+   "hBP06-049": 4,
+   "hBP06-053": 1,
+   "hBP08-054": 3,
+   "hBP09-059": 4,
+   "hBP09-060": 4,
+   "hBP09-061": 4,
+   "hBP09-062": 3,
+   "hBP01-108": 1,
+   "hBP05-080": 1,
+   "hBP06-095": 4,
+   "hBP07-094": 1,
+   "hSD01-016": 4,
+   "hSD01-017": 2,
+   "hBP01-104": 4,
+   "hBP05-074": 2,
+   "hSD01-018": 1
+  },
+  "cheer": {
+   "hY04-001": 20
+  }
+ },
+ "1YW3VS": {
+  "name": "[2023.11.23]WGPホシノヴァ（1YW3VS）",
+  "group": "moona",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/1YW3VS",
+  "oshi_choices": [
+   "hBP06-006"
+  ],
+  "main": {
+   "hBP01-088": 4,
+   "hBP01-090": 4,
+   "hBP06-049": 3,
+   "hBP06-053": 1,
+   "hBP08-054": 4,
+   "hBP09-059": 4,
+   "hBP09-060": 4,
+   "hBP09-061": 4,
+   "hBP09-062": 3,
+   "hBP01-108": 2,
+   "hBP06-090": 2,
+   "hBP06-095": 4,
+   "hBP07-094": 1,
+   "hSD01-016": 4,
+   "hBP01-104": 4,
+   "hBP05-074": 2
+  },
+  "cheer": {
+   "hY04-001": 20
+  }
+ },
+ "TRNWY": {
+  "name": "ムーナ単（TRNWY）",
+  "group": "moona",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/TRNWY",
+  "oshi_choices": [
+   "hBP06-006"
+  ],
+  "main": {
+   "hBP06-052": 1,
+   "hBP01-088": 4,
+   "hBP01-090": 4,
+   "hBP06-049": 4,
+   "hBP06-053": 1,
+   "hBP08-054": 3,
+   "hBP09-059": 4,
+   "hBP09-060": 4,
+   "hBP09-061": 3,
+   "hBP09-062": 4,
+   "hBP01-108": 1,
+   "hBP06-090": 1,
+   "hBP06-095": 4,
+   "hBP07-094": 1,
+   "hBP09-098": 3,
+   "hSD01-016": 2,
+   "hBP01-104": 4,
+   "hBP05-074": 2
+  },
+  "cheer": {
+   "hY04-001": 20
+  }
+ },
+ "1QGG6G": {
+  "name": "12/12ムーナ（1QGG6G）",
+  "group": "moona",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/1QGG6G",
+  "oshi_choices": [
+   "hBP06-006"
+  ],
+  "main": {
+   "hBP01-088": 4,
+   "hBP01-090": 4,
+   "hBP06-049": 4,
+   "hBP06-053": 2,
+   "hBP08-054": 3,
+   "hBP09-059": 4,
+   "hBP09-060": 4,
+   "hBP09-061": 4,
+   "hBP09-062": 3,
+   "hBP06-095": 4,
+   "hBP07-094": 2,
+   "hSD01-016": 4,
+   "hSD14-010": 1,
+   "hBP01-104": 4,
+   "hBP05-074": 2,
+   "hSD01-018": 1
+  },
+  "cheer": {
+   "hY04-001": 20
+  }
+ },
+ "TQEMS": {
+  "name": "ムーナ最終（TQEMS）",
+  "group": "moona",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/TQEMS",
+  "oshi_choices": [
+   "hBP06-006"
+  ],
+  "main": {
+   "hBP01-088": 4,
+   "hBP01-090": 4,
+   "hBP06-049": 3,
+   "hBP06-053": 1,
+   "hBP08-054": 4,
+   "hBP09-059": 4,
+   "hBP09-060": 4,
+   "hBP09-061": 3,
+   "hBP09-062": 3,
+   "hBP01-108": 2,
+   "hBP06-095": 4,
+   "hBP07-094": 1,
+   "hSD01-016": 2,
+   "hSD14-010": 3,
+   "hBP01-104": 4,
+   "hBP05-074": 2,
+   "hSD01-018": 2
+  },
+  "cheer": {
+   "hY04-001": 16,
+   "hY04-004": 2,
+   "hY04-006": 2
+  }
+ },
+ "SMWH2": {
+  "name": "ムーナ（SMWH2）",
+  "group": "moona",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/SMWH2",
+  "oshi_choices": [
+   "hBP06-006"
+  ],
+  "main": {
+   "hBP01-088": 4,
+   "hBP01-090": 4,
+   "hBP06-049": 4,
+   "hBP06-053": 1,
+   "hBP08-054": 4,
+   "hBP09-059": 4,
+   "hBP09-060": 4,
+   "hBP09-061": 4,
+   "hBP09-062": 4,
+   "hBP01-108": 1,
+   "hBP02-084": 4,
+   "hBP06-095": 4,
+   "hBP09-098": 1,
+   "hSD01-016": 3,
+   "hBP01-104": 2,
+   "hBP05-074": 1,
+   "hSD01-018": 1
+  },
+  "cheer": {
+   "hY04-001": 20
+  }
+ },
+ "1U5SWL": {
+  "name": "白わため@WGP東京（1U5SWL）",
+  "group": "watame",
+  "exam": true,
+  "decklog": "https://decklog.bushiroad.com/view/1U5SWL",
+  "oshi_choices": [
+   "hBP07-001"
+  ],
+  "main": {
+   "hBP07-008": 3,
+   "hBP07-009": 4,
+   "hBP07-010": 2,
+   "hBP07-011": 4,
+   "hBP07-012": 2,
+   "hBP07-014": 3,
+   "hBP09-022": 4,
+   "hBP03-067": 2,
+   "hBP06-083": 3,
+   "hSD08-007": 3,
+   "hBP01-108": 2,
+   "hBP05-080": 3,
+   "hBP06-090": 2,
+   "hBP07-094": 1,
+   "hBP09-098": 1,
+   "hSD14-010": 2,
+   "hBP01-104": 4,
+   "hBP05-074": 1,
+   "hBP07-102": 3,
+   "hSD01-018": 1
+  },
+  "cheer": {
+   "hY01-001": 20
+  }
+ },
+ "1JGSH6": {
+  "name": "ブルームステージ（1JGSH6）",
+  "group": "watame",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/1JGSH6",
+  "oshi_choices": [
+   "hBP07-001"
+  ],
+  "main": {
+   "hBP07-008": 3,
+   "hBP07-009": 4,
+   "hBP07-010": 4,
+   "hBP07-011": 3,
+   "hBP07-012": 2,
+   "hBP07-014": 3,
+   "hBP09-022": 4,
+   "hBP03-067": 3,
+   "hBP06-083": 3,
+   "hSD08-007": 2,
+   "hBP01-108": 2,
+   "hBP05-080": 4,
+   "hBP06-090": 1,
+   "hSD01-016": 2,
+   "hSD14-010": 2,
+   "hBP01-104": 4,
+   "hBP05-074": 2,
+   "hBP07-102": 2
+  },
+  "cheer": {
+   "hY01-001": 20
+  }
+ },
+ "1VVNEL": {
+  "name": "わため　ブルーム1219（1VVNEL）",
+  "group": "watame",
+  "exam": true,
+  "decklog": "https://decklog.bushiroad.com/view/1VVNEL",
+  "oshi_choices": [
+   "hBP07-001"
+  ],
+  "main": {
+   "hBP07-008": 4,
+   "hBP07-009": 4,
+   "hBP07-010": 4,
+   "hBP07-011": 3,
+   "hBP07-012": 3,
+   "hBP07-014": 4,
+   "hBP09-022": 2,
+   "hBP03-067": 4,
+   "hBP06-083": 3,
+   "hSD08-007": 2,
+   "hBP01-108": 2,
+   "hBP05-080": 1,
+   "hBP07-094": 1,
+   "hBP09-098": 1,
+   "hSD01-017": 3,
+   "hSD14-010": 2,
+   "hBP01-104": 1,
+   "hBP05-074": 2,
+   "hBP07-102": 4
+  },
+  "cheer": {
+   "hY01-001": 20
+  }
+ },
+ "SYAWQ": {
+  "name": "白わため2（SYAWQ）",
+  "group": "watame",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/SYAWQ",
+  "oshi_choices": [
+   "hBP07-001"
+  ],
+  "main": {
+   "hBP07-008": 3,
+   "hBP07-009": 4,
+   "hBP07-010": 3,
+   "hBP07-011": 3,
+   "hBP07-012": 3,
+   "hBP07-014": 4,
+   "hBP09-022": 3,
+   "hBP03-067": 2,
+   "hBP06-083": 3,
+   "hSD08-007": 3,
+   "hBP01-108": 2,
+   "hBP06-090": 1,
+   "hBP07-094": 2,
+   "hBP09-098": 2,
+   "hSD01-016": 4,
+   "hBP01-104": 4,
+   "hBP05-074": 1,
+   "hBP07-102": 3
+  },
+  "cheer": {
+   "hY01-001": 20
+  }
+ },
+ "12LLWL": {
+  "name": "わため1219（12LLWL）",
+  "group": "watame",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/12LLWL",
+  "oshi_choices": [
+   "hBP07-001"
+  ],
+  "main": {
+   "hBP07-008": 3,
+   "hBP07-009": 4,
+   "hBP07-010": 3,
+   "hBP07-011": 3,
+   "hBP07-012": 3,
+   "hBP07-014": 3,
+   "hBP09-022": 4,
+   "hBP03-067": 2,
+   "hBP06-083": 3,
+   "hSD08-007": 3,
+   "hBP01-108": 2,
+   "hBP06-090": 1,
+   "hBP07-094": 1,
+   "hSD01-016": 3,
+   "hSD14-010": 4,
+   "hBP01-104": 4,
+   "hBP05-074": 1,
+   "hBP07-102": 3
+  },
+  "cheer": {
+   "hY01-001": 20
+  }
+ },
+ "S8QFN": {
+  "name": "ブルーム白わため（S8QFN）",
+  "group": "watame",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/S8QFN",
+  "oshi_choices": [
+   "hBP07-001"
+  ],
+  "main": {
+   "hBP07-008": 4,
+   "hBP07-009": 4,
+   "hBP07-010": 4,
+   "hBP07-011": 4,
+   "hBP07-012": 3,
+   "hBP07-014": 3,
+   "hBP09-022": 4,
+   "hBP03-067": 1,
+   "hBP06-083": 3,
+   "hSD08-007": 3,
+   "hBP01-108": 2,
+   "hBP06-090": 1,
+   "hBP07-094": 1,
+   "hBP09-098": 2,
+   "hSD01-016": 4,
+   "hBP01-104": 4,
+   "hBP07-102": 3
+  },
+  "cheer": {
+   "hY01-001": 20
+  }
+ },
+ "222WVJ": {
+  "name": "わため（222WVJ）",
+  "group": "watame",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/222WVJ",
+  "oshi_choices": [
+   "hBP07-001"
+  ],
+  "main": {
+   "hBP07-008": 4,
+   "hBP07-009": 4,
+   "hBP07-010": 3,
+   "hBP07-011": 3,
+   "hBP07-012": 2,
+   "hBP07-014": 4,
+   "hBP09-022": 3,
+   "hBP03-067": 2,
+   "hBP06-083": 3,
+   "hSD08-007": 3,
+   "hBP01-108": 3,
+   "hBP05-080": 2,
+   "hBP07-094": 1,
+   "hSD01-016": 4,
+   "hSD14-010": 2,
+   "hBP01-104": 4,
+   "hBP07-102": 3
+  },
+  "cheer": {
+   "hY01-001": 20
+  }
+ },
+ "100228": {
+  "name": "わため（100228）",
+  "group": "watame",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/100228",
+  "oshi_choices": [
+   "hBP07-001"
+  ],
+  "main": {
+   "hBP07-008": 4,
+   "hBP07-010": 3,
+   "hBP07-011": 4,
+   "hBP07-012": 2,
+   "hBP07-014": 3,
+   "hBP09-022": 4,
+   "hBP03-067": 4,
+   "hBP03-070": 1,
+   "hBP06-083": 3,
+   "hSD08-007": 3,
+   "hBP01-108": 2,
+   "hBP05-080": 1,
+   "hBP07-094": 2,
+   "hSD01-016": 3,
+   "hSD14-010": 3,
+   "hBP01-104": 4,
+   "hBP05-074": 2,
+   "hBP07-102": 2
+  },
+  "cheer": {
+   "hY01-001": 20
+  }
+ },
+ "241PQ8": {
+  "name": "白わため（241PQ8）",
+  "group": "watame",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/241PQ8",
+  "oshi_choices": [
+   "hBP07-001"
+  ],
+  "main": {
+   "hBP07-008": 3,
+   "hBP07-009": 4,
+   "hBP07-010": 2,
+   "hBP07-011": 4,
+   "hBP07-012": 2,
+   "hBP07-014": 4,
+   "hBP09-022": 3,
+   "hBP03-067": 2,
+   "hBP03-070": 1,
+   "hBP06-083": 3,
+   "hSD08-007": 3,
+   "hBP01-108": 2,
+   "hBP02-084": 2,
+   "hBP05-080": 2,
+   "hBP07-094": 1,
+   "hSD14-010": 4,
+   "hBP01-104": 4,
+   "hBP05-074": 1,
+   "hBP07-102": 3
+  },
+  "cheer": {
+   "hY01-001": 20
+  }
+ },
+ "QFCRA": {
+  "name": "わため（QFCRA）",
+  "group": "watame",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/QFCRA",
+  "oshi_choices": [
+   "hBP07-001"
+  ],
+  "main": {
+   "hBP07-008": 3,
+   "hBP07-009": 4,
+   "hBP07-010": 4,
+   "hBP07-011": 3,
+   "hBP07-012": 2,
+   "hBP07-014": 3,
+   "hBP09-022": 4,
+   "hBP03-067": 3,
+   "hBP06-083": 3,
+   "hSD08-007": 2,
+   "hBP01-108": 1,
+   "hBP03-088": 1,
+   "hBP05-080": 4,
+   "hSD01-016": 2,
+   "hSD14-010": 2,
+   "hBP01-104": 4,
+   "hBP05-074": 2,
+   "hBP07-102": 3
+  },
+  "cheer": {
+   "hY01-001": 20
+  }
+ },
+ "2A3NE8": {
+  "name": "俺のわため（2A3NE8）",
+  "group": "watame",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/2A3NE8",
+  "oshi_choices": [
+   "hBP07-001"
+  ],
+  "main": {
+   "hBP07-008": 3,
+   "hBP07-009": 4,
+   "hBP07-010": 3,
+   "hBP07-011": 3,
+   "hBP07-012": 3,
+   "hBP07-014": 3,
+   "hBP09-022": 4,
+   "hBP03-067": 3,
+   "hBP03-070": 1,
+   "hBP06-083": 3,
+   "hSD08-007": 2,
+   "hBP01-108": 1,
+   "hBP02-084": 3,
+   "hBP05-080": 3,
+   "hBP07-094": 1,
+   "hSD01-016": 3,
+   "hBP01-104": 3,
+   "hBP05-074": 1,
+   "hBP07-102": 3
+  },
+  "cheer": {
+   "hY01-001": 20
+  }
+ },
+ "1M24HW": {
+  "name": "gp（1M24HW）",
+  "group": "watame",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/1M24HW",
+  "oshi_choices": [
+   "hBP07-001"
+  ],
+  "main": {
+   "hBP07-008": 4,
+   "hBP07-009": 2,
+   "hBP07-010": 3,
+   "hBP07-011": 4,
+   "hBP07-012": 2,
+   "hBP07-014": 4,
+   "hBP09-022": 3,
+   "hBP03-067": 3,
+   "hBP03-070": 1,
+   "hBP06-083": 3,
+   "hSD08-007": 3,
+   "hBP01-108": 2,
+   "hBP05-080": 2,
+   "hBP07-094": 1,
+   "hSD01-016": 2,
+   "hSD14-010": 3,
+   "hBP01-104": 4,
+   "hBP05-074": 2,
+   "hBP07-102": 2
+  },
+  "cheer": {
+   "hY01-001": 20
+  }
+ },
+ "DZ74Y": {
+  "name": "使用12/5（DZ74Y）",
+  "group": "watame",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/DZ74Y",
+  "oshi_choices": [
+   "hBP07-001"
+  ],
+  "main": {
+   "hBP07-008": 4,
+   "hBP07-009": 4,
+   "hBP07-010": 3,
+   "hBP07-011": 4,
+   "hBP07-012": 3,
+   "hBP07-014": 4,
+   "hBP09-022": 2,
+   "hBP03-067": 2,
+   "hBP06-083": 3,
+   "hSD08-007": 3,
+   "hBP01-108": 2,
+   "hBP05-079": 1,
+   "hBP05-080": 1,
+   "hBP07-094": 1,
+   "hSD01-016": 2,
+   "hSD14-010": 4,
+   "hBP01-104": 4,
+   "hBP05-074": 1,
+   "hBP07-102": 2
+  },
+  "cheer": {
+   "hY01-001": 20
+  }
+ },
+ "Z5XFA": {
+  "name": "白わため（Z5XFA）",
+  "group": "watame",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/Z5XFA",
+  "oshi_choices": [
+   "hBP07-001"
+  ],
+  "main": {
+   "hBP07-008": 3,
+   "hBP07-009": 4,
+   "hBP07-010": 3,
+   "hBP07-011": 3,
+   "hBP07-012": 2,
+   "hBP07-014": 3,
+   "hBP09-022": 4,
+   "hBP03-067": 3,
+   "hBP03-070": 1,
+   "hBP06-083": 3,
+   "hSD08-007": 2,
+   "hBP01-108": 2,
+   "hBP05-080": 3,
+   "hBP06-090": 2,
+   "hBP07-092": 1,
+   "hBP07-094": 1,
+   "hSD01-016": 2,
+   "hBP01-104": 3,
+   "hBP05-074": 1,
+   "hBP07-102": 4
+  },
+  "cheer": {
+   "hY01-001": 20
+  }
+ },
+ "CWK3N": {
+  "name": "白わため（CWK3N）",
+  "group": "watame",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/CWK3N",
+  "oshi_choices": [
+   "hBP07-001"
+  ],
+  "main": {
+   "hBP07-008": 4,
+   "hBP07-009": 4,
+   "hBP07-010": 2,
+   "hBP07-011": 3,
+   "hBP07-012": 2,
+   "hBP07-014": 4,
+   "hBP09-022": 3,
+   "hBP03-067": 1,
+   "hBP03-070": 1,
+   "hBP06-083": 4,
+   "hSD08-007": 4,
+   "hBP01-108": 2,
+   "hBP02-084": 2,
+   "hBP05-079": 1,
+   "hBP05-080": 2,
+   "hBP06-090": 1,
+   "hBP07-094": 1,
+   "hSD14-010": 3,
+   "hBP01-104": 4,
+   "hBP07-102": 2
+  },
+  "cheer": {
+   "hY01-001": 20
+  }
+ },
+ "2H0J2L": {
+  "name": "わため単　ブルーム（2H0J2L）",
+  "group": "watame",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/2H0J2L",
+  "oshi_choices": [
+   "hBP07-001"
+  ],
+  "main": {
+   "hBP07-008": 4,
+   "hBP07-009": 4,
+   "hBP07-010": 4,
+   "hBP07-011": 3,
+   "hBP07-012": 1,
+   "hBP07-014": 3,
+   "hBP09-022": 4,
+   "hBP03-067": 3,
+   "hBP06-083": 4,
+   "hSD08-007": 2,
+   "hBP01-108": 1,
+   "hBP02-084": 3,
+   "hBP05-080": 3,
+   "hBP06-090": 2,
+   "hBP07-094": 1,
+   "hBP01-104": 4,
+   "hBP05-074": 1,
+   "hBP07-102": 3
+  },
+  "cheer": {
+   "hY01-001": 20
+  }
+ },
+ "2C0232": {
+  "name": "お世話される覚悟（2C0232）",
+  "group": "watame",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/2C0232",
+  "oshi_choices": [
+   "hBP07-001"
+  ],
+  "main": {
+   "hBP07-008": 3,
+   "hBP07-009": 4,
+   "hBP07-010": 2,
+   "hBP07-011": 3,
+   "hBP07-012": 3,
+   "hBP07-014": 3,
+   "hBP09-022": 4,
+   "hBP03-067": 3,
+   "hBP03-070": 1,
+   "hBP06-083": 3,
+   "hSD08-007": 2,
+   "hBP01-108": 2,
+   "hBP05-080": 2,
+   "hBP06-090": 1,
+   "hBP07-094": 1,
+   "hSD01-016": 1,
+   "hSD14-010": 4,
+   "hBP01-104": 4,
+   "hBP05-074": 1,
+   "hBP07-102": 3
+  },
+  "cheer": {
+   "hY01-001": 20
+  }
+ },
+ "1VMECQ": {
+  "name": "郡山ブルームカップ12/19（1VMECQ）",
+  "group": "watame",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/1VMECQ",
+  "oshi_choices": [
+   "hBP07-001"
+  ],
+  "main": {
+   "hBP07-008": 3,
+   "hBP07-009": 4,
+   "hBP07-010": 2,
+   "hBP07-011": 3,
+   "hBP07-012": 2,
+   "hBP07-014": 4,
+   "hBP09-022": 3,
+   "hBP03-067": 2,
+   "hBP03-070": 1,
+   "hBP06-083": 4,
+   "hSD08-007": 3,
+   "hBP01-108": 2,
+   "hBP02-084": 2,
+   "hBP05-080": 2,
+   "hBP06-090": 1,
+   "hBP07-094": 1,
+   "hSD01-016": 4,
+   "hBP01-104": 3,
+   "hBP05-074": 1,
+   "hBP07-102": 3
+  },
+  "cheer": {
+   "hY01-001": 20
+  }
+ },
+ "VE2B2": {
+  "name": "MySong（VE2B2）",
+  "group": "watame",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/VE2B2",
+  "oshi_choices": [
+   "hBP07-001"
+  ],
+  "main": {
+   "hBP07-008": 4,
+   "hBP07-009": 4,
+   "hBP07-010": 3,
+   "hBP07-011": 3,
+   "hBP07-012": 2,
+   "hBP07-014": 3,
+   "hBP09-022": 4,
+   "hBP03-067": 2,
+   "hBP06-083": 3,
+   "hSD08-007": 3,
+   "hBP01-108": 2,
+   "hBP05-080": 3,
+   "hBP07-094": 1,
+   "hSD01-016": 4,
+   "hSD14-010": 1,
+   "hBP01-104": 4,
+   "hBP05-074": 1,
+   "hBP07-102": 3
+  },
+  "cheer": {
+   "hY01-001": 20
+  }
+ },
+ "10T6E4": {
+  "name": "狙撃ミオ（10T6E4）",
+  "group": "mio",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/10T6E4",
+  "oshi_choices": [
+   "hBP07-003"
+  ],
+  "main": {
+   "hBP02-024": 5,
+   "hBP02-026": 4,
+   "hBP07-023": 4,
+   "hBP07-027": 4,
+   "hBP07-028": 2,
+   "hBP09-032": 1,
+   "hBP09-033": 4,
+   "hBP09-035": 4,
+   "hBP04-050": 1,
+   "hSD12-004": 1,
+   "hBP05-080": 4,
+   "hBP07-094": 1,
+   "hBP07-098": 4,
+   "hSD14-010": 2,
+   "hBP01-104": 2,
+   "hBP05-074": 4,
+   "hBP07-106": 3
+  },
+  "cheer": {
+   "hY02-006": 20
+  }
+ },
+ "1ZT2XJ": {
+  "name": "ミオ（現）（1ZT2XJ）",
+  "group": "mio",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/1ZT2XJ",
+  "oshi_choices": [
+   "hBP07-003"
+  ],
+  "main": {
+   "hBP02-024": 2,
+   "hBP02-026": 4,
+   "hBP07-023": 4,
+   "hBP07-024": 2,
+   "hBP07-027": 4,
+   "hBP07-028": 3,
+   "hBP09-032": 2,
+   "hBP09-033": 4,
+   "hBP09-035": 4,
+   "hBP01-108": 1,
+   "hBP03-088": 1,
+   "hBP05-080": 2,
+   "hBP07-094": 1,
+   "hBP07-098": 3,
+   "hSD14-010": 2,
+   "hBP01-104": 4,
+   "hBP02-101": 2,
+   "hBP05-074": 1,
+   "hBP07-106": 4
+  },
+  "cheer": {
+   "hY02-006": 20
+  }
+ },
+ "194JHN": {
+  "name": "シオリミオ（194JHN）",
+  "group": "mio",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/194JHN",
+  "oshi_choices": [
+   "hBP07-003"
+  ],
+  "main": {
+   "hBP02-024": 1,
+   "hBP02-026": 4,
+   "hBP07-023": 4,
+   "hBP07-024": 4,
+   "hBP07-027": 4,
+   "hBP07-028": 2,
+   "hBP09-032": 3,
+   "hBP09-033": 3,
+   "hBP09-035": 4,
+   "hSD12-003": 1,
+   "hSD12-004": 1,
+   "hBP05-080": 4,
+   "hBP07-098": 4,
+   "hSD14-010": 2,
+   "hBP01-104": 4,
+   "hBP07-106": 4,
+   "hBP08-091": 1
+  },
+  "cheer": {
+   "hY02-006": 20
+  }
+ },
+ "KC4CY": {
+  "name": "ミオ（KC4CY）",
+  "group": "mio",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/KC4CY",
+  "oshi_choices": [
+   "hBP07-003"
+  ],
+  "main": {
+   "hBP02-024": 3,
+   "hBP02-026": 4,
+   "hBP07-023": 3,
+   "hBP07-024": 4,
+   "hBP07-027": 4,
+   "hBP07-028": 4,
+   "hBP09-032": 2,
+   "hBP09-033": 3,
+   "hBP09-035": 3,
+   "hBP01-108": 1,
+   "hBP05-080": 4,
+   "hBP07-098": 3,
+   "hSD01-016": 2,
+   "hBP01-104": 4,
+   "hBP05-074": 2,
+   "hBP07-106": 4
+  },
+  "cheer": {
+   "hY02-006": 20
+  }
+ },
+ "1BTGGY": {
+  "name": "みお（1BTGGY）",
+  "group": "mio",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/1BTGGY",
+  "oshi_choices": [
+   "hBP07-003"
+  ],
+  "main": {
+   "hBP02-024": 3,
+   "hBP02-026": 3,
+   "hBP07-023": 4,
+   "hBP07-024": 3,
+   "hBP07-027": 4,
+   "hBP07-028": 4,
+   "hBP09-032": 1,
+   "hBP09-033": 4,
+   "hBP09-035": 4,
+   "hBP05-080": 2,
+   "hBP07-098": 4,
+   "hSD14-010": 4,
+   "hBP01-104": 4,
+   "hBP02-076": 1,
+   "hBP05-074": 2,
+   "hBP07-106": 3
+  },
+  "cheer": {
+   "hY02-006": 20
+  }
+ },
+ "244DE0": {
+  "name": "ハコス（244DE0）",
+  "group": "mio",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/244DE0",
+  "oshi_choices": [
+   "hBP07-003"
+  ],
+  "main": {
+   "hBP01-027": 3,
+   "hBP07-045": 4,
+   "hBP07-015": 4,
+   "hBP07-016": 3,
+   "hBP01-074": 2,
+   "hBP06-040": 4,
+   "hBP06-041": 4,
+   "hBP09-047": 3,
+   "hBP01-108": 2,
+   "hBP05-080": 4,
+   "hBP06-085": 4,
+   "hBP08-094": 2,
+   "hBP03-090": 4,
+   "hBP06-097": 1,
+   "hBP07-101": 1,
+   "hBP08-102": 2,
+   "hSD01-018": 3
+  },
+  "cheer": {
+   "hY03-001": 20
+  }
+ },
+ "DBWLU": {
+  "name": "ハコス（DBWLU）",
+  "group": "mio",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/DBWLU",
+  "oshi_choices": [
+   "hBP07-003"
+  ],
+  "main": {
+   "hBP01-027": 3,
+   "hBP07-045": 4,
+   "hBP07-015": 4,
+   "hBP07-016": 3,
+   "hBP01-074": 2,
+   "hBP06-040": 4,
+   "hBP06-041": 4,
+   "hBP09-047": 3,
+   "hBP01-108": 3,
+   "hBP05-080": 4,
+   "hBP06-085": 4,
+   "hBP08-094": 2,
+   "hBP03-090": 4,
+   "hBP06-097": 1,
+   "hBP07-101": 1,
+   "hBP08-102": 2,
+   "hSD01-018": 2
+  },
+  "cheer": {
+   "hY03-001": 20
+  }
+ },
+ "AC224": {
+  "name": "BCかなたししろん（AC224）",
+  "group": "kanata",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/AC224",
+  "oshi_choices": [
+   "hBP01-001"
+  ],
+  "main": {
+   "hBP10-007": 4,
+   "hBP10-008": 4,
+   "hBP10-009": 4,
+   "hBP10-011": 4,
+   "hBP10-012": 4,
+   "hBP10-013": 3,
+   "hBP03-016": 4,
+   "hBP03-019": 1,
+   "hBP03-020": 3,
+   "hBP05-080": 2,
+   "hBP07-094": 1,
+   "hSD01-016": 2,
+   "hSD01-017": 3,
+   "hSD14-010": 2,
+   "hBP01-104": 4,
+   "hBP05-074": 2,
+   "hBP10-099": 3
+  },
+  "cheer": {
+   "hY01-001": 20
+  }
+ },
+ "E4B72": {
+  "name": "ぼたん（E4B72）",
+  "group": "kanata",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/E4B72",
+  "oshi_choices": [
+   "hBP01-001"
+  ],
+  "main": {
+   "hBP10-007": 4,
+   "hBP10-008": 4,
+   "hBP10-009": 4,
+   "hBP10-011": 4,
+   "hBP10-012": 4,
+   "hBP10-013": 4,
+   "hBP03-016": 4,
+   "hBP03-020": 3,
+   "hBP05-080": 4,
+   "hBP07-094": 1,
+   "hSD01-016": 3,
+   "hSD01-017": 2,
+   "hBP01-104": 4,
+   "hBP05-074": 2,
+   "hBP10-099": 3
+  },
+  "cheer": {
+   "hY01-001": 20
+  }
+ },
+ "1DRR6Y": {
+  "name": "かなたぼたん（1DRR6Y）",
+  "group": "kanata",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/1DRR6Y",
+  "oshi_choices": [
+   "hBP01-001"
+  ],
+  "main": {
+   "hBP10-007": 4,
+   "hBP10-008": 4,
+   "hBP10-009": 3,
+   "hBP10-011": 4,
+   "hBP10-012": 4,
+   "hBP10-013": 4,
+   "hBP03-016": 5,
+   "hBP03-020": 3,
+   "hBP04-089": 4,
+   "hBP05-080": 4,
+   "hSD01-019": 2,
+   "hBP01-104": 4,
+   "hBP05-074": 3,
+   "hBP10-099": 2
+  },
+  "cheer": {
+   "hY01-001": 20
+  }
+ },
+ "1XL2WC": {
+  "name": "ステラぼたん（1XL2WC）",
+  "group": "kanata",
+  "exam": true,
+  "decklog": "https://decklog.bushiroad.com/view/1XL2WC",
+  "oshi_choices": [
+   "hBP01-001"
+  ],
+  "main": {
+   "hBP10-007": 4,
+   "hBP10-008": 4,
+   "hBP10-009": 4,
+   "hBP10-011": 4,
+   "hBP10-012": 2,
+   "hBP10-013": 4,
+   "hBP03-016": 4,
+   "hBP03-020": 3,
+   "hBP01-108": 2,
+   "hBP09-098": 4,
+   "hSD01-016": 4,
+   "hSD14-010": 1,
+   "hBP01-104": 4,
+   "hBP05-074": 1,
+   "hBP10-099": 3,
+   "hSD17-010": 2
+  },
+  "cheer": {
+   "hY01-001": 20
+  }
+ },
+ "1QTX8C": {
+  "name": "おりこうさんぼたんたん（1QTX8C）",
+  "group": "kanata",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/1QTX8C",
+  "oshi_choices": [
+   "hBP01-001"
+  ],
+  "main": {
+   "hBP10-007": 4,
+   "hBP10-008": 4,
+   "hBP10-009": 3,
+   "hBP10-010": 2,
+   "hBP10-011": 4,
+   "hBP10-012": 3,
+   "hBP10-013": 4,
+   "hBP03-016": 6,
+   "hBP03-020": 3,
+   "hBP05-080": 2,
+   "hBP07-094": 2,
+   "hSD01-016": 4,
+   "hSD14-010": 3,
+   "hBP05-074": 4,
+   "hBP10-099": 2
+  },
+  "cheer": {
+   "hY01-001": 20
+  }
+ },
+ "2T0XW0": {
+  "name": "かなぼた（2T0XW0）",
+  "group": "kanata",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/2T0XW0",
+  "oshi_choices": [
+   "hBP01-001"
+  ],
+  "main": {
+   "hBP10-007": 4,
+   "hBP10-008": 4,
+   "hBP10-009": 4,
+   "hBP10-011": 4,
+   "hBP10-012": 3,
+   "hBP10-013": 4,
+   "hBP03-016": 5,
+   "hBP03-020": 3,
+   "hBP01-108": 1,
+   "hBP05-080": 4,
+   "hBP07-094": 1,
+   "hSD01-017": 1,
+   "hSD14-010": 4,
+   "hBP01-104": 2,
+   "hBP05-074": 3,
+   "hBP10-099": 3
+  },
+  "cheer": {
+   "hY01-001": 20
+  }
+ },
+ "1BYREG": {
+  "name": "かなたぼたん（1BYREG）",
+  "group": "kanata",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/1BYREG",
+  "oshi_choices": [
+   "hBP01-001"
+  ],
+  "main": {
+   "hBP10-007": 4,
+   "hBP10-008": 4,
+   "hBP10-009": 4,
+   "hBP10-011": 4,
+   "hBP10-012": 3,
+   "hBP10-013": 4,
+   "hBP03-016": 5,
+   "hBP03-019": 2,
+   "hBP03-020": 3,
+   "hBP05-080": 4,
+   "hBP09-098": 4,
+   "hSD01-016": 1,
+   "hSD01-017": 2,
+   "hBP01-104": 1,
+   "hBP05-074": 3,
+   "hBP10-099": 2
+  },
+  "cheer": {
+   "hY01-001": 20
+  }
+ },
+ "1A6BM2": {
+  "name": "かなたぼたん（1A6BM2）",
+  "group": "kanata",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/1A6BM2",
+  "oshi_choices": [
+   "hBP01-001"
+  ],
+  "main": {
+   "hBP10-007": 4,
+   "hBP10-008": 4,
+   "hBP10-009": 3,
+   "hBP10-010": 1,
+   "hBP10-011": 4,
+   "hBP10-012": 3,
+   "hBP10-013": 4,
+   "hBP03-016": 4,
+   "hBP03-020": 4,
+   "hBP01-108": 1,
+   "hBP07-094": 2,
+   "hSD01-017": 4,
+   "hSD14-010": 4,
+   "hBP01-104": 3,
+   "hBP05-074": 2,
+   "hBP10-099": 3
+  },
+  "cheer": {
+   "hY01-001": 20
+  }
+ },
+ "17F3R2": {
+  "name": "かなぼた（17F3R2）",
+  "group": "kanata",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/17F3R2",
+  "oshi_choices": [
+   "hBP01-001"
+  ],
+  "main": {
+   "hBP10-007": 4,
+   "hBP10-008": 4,
+   "hBP10-009": 3,
+   "hBP10-010": 3,
+   "hBP10-011": 4,
+   "hBP10-012": 3,
+   "hBP10-013": 4,
+   "hBP03-016": 4,
+   "hBP03-020": 3,
+   "hBP07-094": 2,
+   "hBP10-092": 1,
+   "hSD01-017": 4,
+   "hSD14-010": 4,
+   "hBP01-104": 2,
+   "hBP05-074": 2,
+   "hBP10-099": 3
+  },
+  "cheer": {
+   "hY01-001": 20
+  }
+ },
+ "18T7S8": {
+  "name": "かなたぼたんブルーム（18T7S8）",
+  "group": "kanata",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/18T7S8",
+  "oshi_choices": [
+   "hBP01-001"
+  ],
+  "main": {
+   "hBP10-007": 4,
+   "hBP10-008": 4,
+   "hBP10-009": 3,
+   "hBP10-011": 3,
+   "hBP10-012": 4,
+   "hBP10-013": 4,
+   "hBP03-016": 5,
+   "hBP03-020": 3,
+   "hBP04-089": 1,
+   "hBP05-080": 4,
+   "hBP07-094": 1,
+   "hSD01-016": 2,
+   "hSD01-019": 1,
+   "hSD14-010": 2,
+   "hBP01-104": 4,
+   "hBP05-074": 3,
+   "hBP10-099": 2
+  },
+  "cheer": {
+   "hY01-001": 20
+  }
+ },
+ "TQFFS": {
+  "name": "ごりらいおん@12/26（TQFFS）",
+  "group": "kanata",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/TQFFS",
+  "oshi_choices": [
+   "hBP01-001"
+  ],
+  "main": {
+   "hBP10-007": 4,
+   "hBP10-008": 4,
+   "hBP10-009": 3,
+   "hBP10-011": 4,
+   "hBP10-012": 4,
+   "hBP10-013": 4,
+   "hBP03-016": 4,
+   "hBP03-020": 3,
+   "hBP04-089": 4,
+   "hBP05-080": 3,
+   "hSD01-017": 3,
+   "hSD01-019": 1,
+   "hBP01-104": 4,
+   "hBP05-074": 3,
+   "hBP10-099": 2
+  },
+  "cheer": {
+   "hY01-001": 20
+  }
+ },
+ "18X29N": {
+  "name": "ししろかなた（18X29N）",
+  "group": "kanata",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/18X29N",
+  "oshi_choices": [
+   "hBP01-001"
+  ],
+  "main": {
+   "hBP10-007": 4,
+   "hBP10-008": 4,
+   "hBP10-009": 4,
+   "hBP10-011": 4,
+   "hBP10-012": 3,
+   "hBP10-013": 4,
+   "hBP03-016": 5,
+   "hBP03-020": 3,
+   "hBP01-108": 1,
+   "hBP04-089": 2,
+   "hBP05-080": 2,
+   "hBP07-094": 1,
+   "hBP09-098": 1,
+   "hSD01-017": 2,
+   "hSD14-010": 2,
+   "hBP01-104": 2,
+   "hBP05-074": 3,
+   "hBP10-099": 3
+  },
+  "cheer": {
+   "hY01-001": 20
+  }
+ },
+ "17MNRN": {
+  "name": "ノエル戦（17MNRN）",
+  "group": "kanata",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/17MNRN",
+  "oshi_choices": [
+   "hBP01-001"
+  ],
+  "main": {
+   "hBP10-007": 4,
+   "hBP10-008": 4,
+   "hBP10-009": 4,
+   "hBP10-010": 2,
+   "hBP10-011": 4,
+   "hBP10-012": 3,
+   "hBP10-013": 4,
+   "hBP03-016": 4,
+   "hBP03-020": 2,
+   "hBP01-108": 1,
+   "hBP03-088": 1,
+   "hBP05-080": 3,
+   "hBP06-090": 2,
+   "hBP07-094": 1,
+   "hSD01-017": 2,
+   "hBP01-104": 4,
+   "hBP05-074": 2,
+   "hBP10-099": 3
+  },
+  "cheer": {
+   "hY01-001": 20
+  }
+ },
+ "2Y3EZN": {
+  "name": "かなたぼたん（2Y3EZN）",
+  "group": "kanata",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/2Y3EZN",
+  "oshi_choices": [
+   "hBP01-001"
+  ],
+  "main": {
+   "hBP01-009": 1,
+   "hBP01-013": 2,
+   "hBP01-014": 1,
+   "hBP10-007": 4,
+   "hBP10-008": 4,
+   "hBP10-009": 3,
+   "hBP10-010": 1,
+   "hBP10-011": 4,
+   "hBP10-012": 4,
+   "hBP10-013": 4,
+   "hBP03-016": 3,
+   "hBP03-020": 2,
+   "hBP01-108": 1,
+   "hBP05-080": 2,
+   "hBP09-098": 4,
+   "hSD14-010": 3,
+   "hBP01-104": 4,
+   "hBP05-074": 1,
+   "hBP10-099": 2
+  },
+  "cheer": {
+   "hY01-001": 20
+  }
+ },
+ "1AK63S": {
+  "name": "いいい（1AK63S）",
+  "group": "botan",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/1AK63S",
+  "oshi_choices": [
+   "hBP10-001"
+  ],
+  "main": {
+   "hBP10-007": 4,
+   "hBP10-008": 4,
+   "hBP10-009": 4,
+   "hBP10-011": 4,
+   "hBP10-012": 3,
+   "hBP10-013": 4,
+   "hBP03-016": 3,
+   "hBP03-019": 2,
+   "hBP03-020": 2,
+   "hBP01-108": 1,
+   "hBP05-080": 1,
+   "hBP06-090": 1,
+   "hBP07-094": 2,
+   "hBP09-098": 4,
+   "hBP10-092": 1,
+   "hBP01-104": 4,
+   "hBP05-074": 2,
+   "hBP10-099": 3,
+   "hSD01-018": 1
+  },
+  "cheer": {
+   "hY01-001": 20
+  }
+ },
+ "1N6XTW": {
+  "name": "ししろん（1N6XTW）",
+  "group": "botan",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/1N6XTW",
+  "oshi_choices": [
+   "hBP10-001"
+  ],
+  "main": {
+   "hBP10-007": 4,
+   "hBP10-008": 4,
+   "hBP10-009": 3,
+   "hBP10-011": 4,
+   "hBP10-012": 3,
+   "hBP10-013": 4,
+   "hBP03-016": 3,
+   "hBP03-020": 4,
+   "hBP05-080": 4,
+   "hBP07-094": 1,
+   "hBP10-092": 2,
+   "hSD01-016": 1,
+   "hSD14-010": 3,
+   "hBP01-104": 4,
+   "hBP05-074": 3,
+   "hBP10-099": 3
+  },
+  "cheer": {
+   "hY01-001": 20
+  }
+ },
+ "1Q7KRS": {
+  "name": "ししろんω（1Q7KRS）",
+  "group": "botan",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/1Q7KRS",
+  "oshi_choices": [
+   "hBP10-001"
+  ],
+  "main": {
+   "hBP10-007": 4,
+   "hBP10-008": 4,
+   "hBP10-009": 3,
+   "hBP10-010": 1,
+   "hBP10-011": 4,
+   "hBP10-012": 3,
+   "hBP10-013": 4,
+   "hBP03-016": 4,
+   "hBP03-020": 3,
+   "hBP05-080": 3,
+   "hBP06-090": 2,
+   "hBP07-092": 1,
+   "hBP07-094": 1,
+   "hBP10-092": 2,
+   "hSD14-010": 3,
+   "hBP01-104": 3,
+   "hBP05-074": 2,
+   "hBP10-099": 3
+  },
+  "cheer": {
+   "hY01-001": 20
+  }
+ },
+ "1G7JAQ": {
+  "name": "ししろん（1G7JAQ）",
+  "group": "botan",
+  "exam": true,
+  "decklog": "https://decklog.bushiroad.com/view/1G7JAQ",
+  "oshi_choices": [
+   "hBP10-001"
+  ],
+  "main": {
+   "hBP10-007": 4,
+   "hBP10-008": 4,
+   "hBP10-009": 3,
+   "hBP10-010": 4,
+   "hBP10-011": 2,
+   "hBP10-012": 3,
+   "hBP10-013": 4,
+   "hBP03-016": 4,
+   "hBP03-020": 2,
+   "hBP07-094": 1,
+   "hBP07-099": 2,
+   "hBP09-098": 1,
+   "hBP10-092": 2,
+   "hSD14-010": 3,
+   "hBP01-104": 4,
+   "hBP09-093": 1,
+   "hBP10-085": 2,
+   "hBP10-099": 3,
+   "hSD17-010": 1
+  },
+  "cheer": {
+   "hY01-001": 20
+  }
+ },
+ "2Y3PMS": {
+  "name": "ぼたん（2Y3PMS）",
+  "group": "botan",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/2Y3PMS",
+  "oshi_choices": [
+   "hBP10-001"
+  ],
+  "main": {
+   "hBP10-007": 4,
+   "hBP10-008": 4,
+   "hBP10-009": 4,
+   "hBP10-011": 4,
+   "hBP10-012": 3,
+   "hBP10-013": 4,
+   "hBP03-016": 4,
+   "hBP03-019": 1,
+   "hBP03-020": 2,
+   "hBP05-080": 2,
+   "hBP06-090": 3,
+   "hBP10-092": 3,
+   "hSD01-016": 3,
+   "hBP01-104": 4,
+   "hBP02-079": 1,
+   "hBP05-074": 1,
+   "hBP10-099": 2,
+   "hSD01-018": 1
+  },
+  "cheer": {
+   "hY01-001": 20
+  }
+ },
+ "VF26G": {
+  "name": "ぼ（VF26G）",
+  "group": "botan",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/VF26G",
+  "oshi_choices": [
+   "hBP10-001"
+  ],
+  "main": {
+   "hBP10-007": 4,
+   "hBP10-008": 4,
+   "hBP10-009": 2,
+   "hBP10-011": 4,
+   "hBP10-012": 3,
+   "hBP10-013": 4,
+   "hBP03-016": 4,
+   "hBP03-019": 2,
+   "hBP03-020": 3,
+   "hBP02-084": 3,
+   "hBP06-090": 2,
+   "hBP10-092": 3,
+   "hSD01-016": 4,
+   "hBP01-104": 3,
+   "hBP05-074": 2,
+   "hBP10-099": 3
+  },
+  "cheer": {
+   "hY01-001": 20
+  }
+ },
+ "12RYEC": {
+  "name": "ししろん（12RYEC）",
+  "group": "botan",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/12RYEC",
+  "oshi_choices": [
+   "hBP10-001"
+  ],
+  "main": {
+   "hBP10-007": 4,
+   "hBP10-008": 4,
+   "hBP10-009": 4,
+   "hBP10-010": 1,
+   "hBP10-011": 4,
+   "hBP10-012": 3,
+   "hBP10-013": 4,
+   "hBP03-016": 4,
+   "hBP03-020": 3,
+   "hBP02-084": 2,
+   "hBP05-080": 2,
+   "hBP06-090": 1,
+   "hBP10-092": 3,
+   "hSD14-010": 3,
+   "hBP01-104": 4,
+   "hBP10-099": 4
+  },
+  "cheer": {
+   "hY01-001": 20
+  }
+ },
+ "19D78L": {
+  "name": "ボタン（19D78L）",
+  "group": "botan",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/19D78L",
+  "oshi_choices": [
+   "hBP10-001"
+  ],
+  "main": {
+   "hBP10-007": 4,
+   "hBP10-008": 4,
+   "hBP10-009": 3,
+   "hBP10-011": 4,
+   "hBP10-012": 3,
+   "hBP10-013": 4,
+   "hBP03-016": 4,
+   "hBP03-020": 4,
+   "hBP05-080": 2,
+   "hBP07-094": 1,
+   "hBP10-092": 3,
+   "hSD01-017": 4,
+   "hBP01-104": 4,
+   "hBP05-074": 2,
+   "hBP10-099": 3,
+   "hSD01-018": 1
+  },
+  "cheer": {
+   "hY01-001": 20
+  }
+ },
+ "1KA3S0": {
+  "name": "202612270943（1KA3S0）",
+  "group": "botan",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/1KA3S0",
+  "oshi_choices": [
+   "hBP10-001"
+  ],
+  "main": {
+   "hBP10-007": 4,
+   "hBP10-008": 4,
+   "hBP10-009": 4,
+   "hBP10-010": 1,
+   "hBP10-011": 4,
+   "hBP10-012": 3,
+   "hBP10-013": 4,
+   "hBP03-016": 3,
+   "hBP03-020": 3,
+   "hBP06-090": 1,
+   "hBP07-094": 2,
+   "hBP09-098": 4,
+   "hBP10-092": 3,
+   "hSD01-017": 1,
+   "hBP01-104": 4,
+   "hBP05-074": 2,
+   "hBP10-099": 3
+  },
+  "cheer": {
+   "hY01-001": 20
+  }
+ },
+ "1J0EQG": {
+  "name": "ぼ単みっころね型（1J0EQG）",
+  "group": "botan",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/1J0EQG",
+  "oshi_choices": [
+   "hBP10-001"
+  ],
+  "main": {
+   "hBP10-007": 4,
+   "hBP10-008": 4,
+   "hBP10-009": 3,
+   "hBP10-011": 4,
+   "hBP10-012": 3,
+   "hBP10-013": 4,
+   "hBP03-016": 3,
+   "hBP03-020": 4,
+   "hBP02-084": 2,
+   "hBP05-080": 4,
+   "hBP07-094": 1,
+   "hBP10-092": 2,
+   "hSD14-010": 2,
+   "hBP01-104": 4,
+   "hBP05-074": 2,
+   "hBP10-099": 3,
+   "hSD01-018": 1
+  },
+  "cheer": {
+   "hY01-001": 20
+  }
+ },
+ "12P04G": {
+  "name": "ぼたん（12P04G）",
+  "group": "botan",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/12P04G",
+  "oshi_choices": [
+   "hBP10-001"
+  ],
+  "main": {
+   "hBP10-007": 4,
+   "hBP10-008": 4,
+   "hBP10-009": 4,
+   "hBP10-011": 4,
+   "hBP10-012": 3,
+   "hBP10-013": 4,
+   "hBP03-016": 4,
+   "hBP03-020": 3,
+   "hBP05-080": 3,
+   "hBP06-090": 1,
+   "hBP10-092": 3,
+   "hSD01-016": 4,
+   "hBP01-104": 4,
+   "hBP05-074": 2,
+   "hBP10-099": 3
+  },
+  "cheer": {
+   "hY01-001": 20
+  }
+ },
+ "2H6JXJ": {
+  "name": "ぼ単_20261226（2H6JXJ）",
+  "group": "botan",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/2H6JXJ",
+  "oshi_choices": [
+   "hBP10-001"
+  ],
+  "main": {
+   "hBP10-007": 4,
+   "hBP10-008": 4,
+   "hBP10-009": 4,
+   "hBP10-011": 4,
+   "hBP10-012": 3,
+   "hBP10-013": 4,
+   "hBP03-016": 4,
+   "hBP03-020": 3,
+   "hBP07-094": 1,
+   "hBP09-098": 4,
+   "hBP10-092": 2,
+   "hSD01-016": 2,
+   "hSD01-017": 2,
+   "hBP01-104": 4,
+   "hBP05-074": 2,
+   "hBP10-099": 3
+  },
+  "cheer": {
+   "hY01-001": 20
+  }
+ },
+ "RB4H2": {
+  "name": "なんとかしてくれよ 獅白ぼたん（RB4H2）",
+  "group": "botan",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/RB4H2",
+  "oshi_choices": [
+   "hBP10-001"
+  ],
+  "main": {
+   "hBP10-007": 4,
+   "hBP10-008": 4,
+   "hBP10-009": 4,
+   "hBP10-011": 4,
+   "hBP10-012": 3,
+   "hBP10-013": 4,
+   "hBP03-016": 4,
+   "hBP03-020": 3,
+   "hBP02-077": 1,
+   "hBP05-080": 3,
+   "hBP06-090": 1,
+   "hBP07-094": 2,
+   "hBP10-092": 2,
+   "hSD01-017": 3,
+   "hBP01-104": 4,
+   "hBP05-074": 1,
+   "hBP10-099": 3
+  },
+  "cheer": {
+   "hY01-001": 20
+  }
+ },
+ "2H6TKN": {
+  "name": "ししろん（2H6TKN）",
+  "group": "botan",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/2H6TKN",
+  "oshi_choices": [
+   "hBP10-001"
+  ],
+  "main": {
+   "hBP10-007": 4,
+   "hBP10-008": 4,
+   "hBP10-009": 3,
+   "hBP10-011": 4,
+   "hBP10-012": 3,
+   "hBP10-013": 4,
+   "hBP03-016": 3,
+   "hBP03-019": 1,
+   "hBP03-020": 3,
+   "hBP09-098": 4,
+   "hBP10-092": 4,
+   "hSD01-016": 2,
+   "hSD14-010": 1,
+   "hBP01-104": 4,
+   "hBP04-102": 1,
+   "hBP05-074": 2,
+   "hBP10-099": 3
+  },
+  "cheer": {
+   "hY01-001": 20
+  }
+ },
+ "TPCHS": {
+  "name": "獅白ぼ単（TPCHS）",
+  "group": "botan",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/TPCHS",
+  "oshi_choices": [
+   "hBP10-001"
+  ],
+  "main": {
+   "hBP10-007": 4,
+   "hBP10-008": 4,
+   "hBP10-009": 4,
+   "hBP10-011": 4,
+   "hBP10-012": 2,
+   "hBP10-013": 4,
+   "hBP03-016": 4,
+   "hBP03-020": 2,
+   "hBP02-077": 1,
+   "hBP07-094": 1,
+   "hBP07-099": 2,
+   "hBP10-092": 2,
+   "hSD01-016": 3,
+   "hSD01-017": 4,
+   "hBP01-104": 4,
+   "hBP05-074": 1,
+   "hBP10-099": 4
+  },
+  "cheer": {
+   "hY01-001": 20
+  }
+ },
+ "TSLLQ": {
+  "name": "ししろ単（TSLLQ）",
+  "group": "botan",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/TSLLQ",
+  "oshi_choices": [
+   "hBP10-001"
+  ],
+  "main": {
+   "hBP10-007": 4,
+   "hBP10-008": 4,
+   "hBP10-009": 3,
+   "hBP10-011": 4,
+   "hBP10-012": 3,
+   "hBP10-013": 4,
+   "hBP03-016": 4,
+   "hBP03-019": 1,
+   "hBP03-020": 3,
+   "hBP05-080": 3,
+   "hBP07-094": 1,
+   "hBP10-092": 3,
+   "hSD01-017": 4,
+   "hBP01-104": 4,
+   "hBP05-074": 1,
+   "hBP09-090": 1,
+   "hBP10-099": 3
+  },
+  "cheer": {
+   "hY01-001": 20
+  }
+ },
+ "1AHG72": {
+  "name": "4ヶ月目の団長（1AHG72）",
+  "group": "noel",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/1AHG72",
+  "oshi_choices": [
+   "hBP09-003"
+  ],
+  "main": {
+   "hBP09-029": 1,
+   "hBP02-014": 4,
+   "hBP02-016": 4,
+   "hBP05-010": 2,
+   "hBP09-025": 4,
+   "hBP09-026": 3,
+   "hBP09-028": 3,
+   "hBP09-031": 4,
+   "hBP10-027": 2,
+   "hBP01-108": 1,
+   "hBP05-080": 4,
+   "hBP07-094": 2,
+   "hBP09-103": 1,
+   "hBP09-105": 2,
+   "hSD01-017": 2,
+   "hBP01-104": 2,
+   "hBP05-074": 3,
+   "hBP05-075": 2,
+   "hBP09-100": 4
+  },
+  "cheer": {
+   "hY02-006": 20
+  }
+ },
+ "2W5NQG": {
+  "name": "だんちょ1224（2W5NQG）",
+  "group": "noel",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/2W5NQG",
+  "oshi_choices": [
+   "hBP09-003"
+  ],
+  "main": {
+   "hBP09-029": 2,
+   "hBP02-014": 3,
+   "hBP02-016": 4,
+   "hBP05-010": 2,
+   "hBP09-025": 4,
+   "hBP09-026": 4,
+   "hBP09-028": 3,
+   "hBP09-031": 4,
+   "hBP10-027": 2,
+   "hBP01-108": 1,
+   "hBP05-080": 2,
+   "hBP07-094": 1,
+   "hBP09-103": 1,
+   "hBP09-105": 4,
+   "hSD14-010": 3,
+   "hBP01-104": 3,
+   "hBP05-074": 1,
+   "hBP05-075": 2,
+   "hBP09-100": 4
+  },
+  "cheer": {
+   "hY02-006": 20
+  }
+ },
+ "1WF6BJ": {
+  "name": "新ノエル（1WF6BJ）",
+  "group": "noel",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/1WF6BJ",
+  "oshi_choices": [
+   "hBP09-003"
+  ],
+  "main": {
+   "hBP09-029": 2,
+   "hBP02-014": 4,
+   "hBP02-016": 4,
+   "hBP05-010": 1,
+   "hBP05-011": 1,
+   "hBP09-025": 4,
+   "hBP09-026": 4,
+   "hBP09-028": 2,
+   "hBP09-031": 4,
+   "hBP10-027": 2,
+   "hBP01-108": 1,
+   "hBP05-080": 3,
+   "hBP07-094": 1,
+   "hBP09-103": 1,
+   "hBP09-105": 4,
+   "hBP01-104": 2,
+   "hBP05-074": 2,
+   "hBP05-075": 3,
+   "hBP09-100": 4,
+   "hSD01-018": 1
+  },
+  "cheer": {
+   "hY01-001": 1,
+   "hY02-006": 19
+  }
+ },
+ "1162R6": {
+  "name": "見せてもらおうか、新しい団長デッキの性能とやらを（1162R6）",
+  "group": "noel",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/1162R6",
+  "oshi_choices": [
+   "hBP09-003"
+  ],
+  "main": {
+   "hBP09-029": 2,
+   "hBP02-014": 4,
+   "hBP02-016": 4,
+   "hBP05-010": 1,
+   "hBP09-025": 3,
+   "hBP09-026": 4,
+   "hBP09-028": 3,
+   "hBP09-031": 4,
+   "hBP10-027": 3,
+   "hBP07-094": 1,
+   "hBP09-098": 2,
+   "hBP09-103": 1,
+   "hBP09-105": 2,
+   "hBP10-095": 1,
+   "hSD01-016": 4,
+   "hBP01-104": 3,
+   "hBP05-074": 1,
+   "hBP05-075": 3,
+   "hBP09-100": 4
+  },
+  "cheer": {
+   "hY02-006": 20
+  }
+ },
+ "1S06K2": {
+  "name": "だんちょ1219（1S06K2）",
+  "group": "noel",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/1S06K2",
+  "oshi_choices": [
+   "hBP09-003"
+  ],
+  "main": {
+   "hBP09-029": 1,
+   "hBP02-014": 3,
+   "hBP02-016": 4,
+   "hBP05-010": 2,
+   "hBP09-025": 4,
+   "hBP09-026": 4,
+   "hBP09-028": 3,
+   "hBP09-031": 4,
+   "hBP10-027": 2,
+   "hBP01-108": 1,
+   "hBP05-080": 2,
+   "hBP08-094": 1,
+   "hBP09-103": 1,
+   "hBP09-105": 4,
+   "hSD14-010": 3,
+   "hBP01-104": 3,
+   "hBP05-074": 1,
+   "hBP05-075": 2,
+   "hBP05-081": 1,
+   "hBP09-100": 4
+  },
+  "cheer": {
+   "hY02-006": 20
+  }
+ },
+ "18798U": {
+  "name": "ノエルブルーム（18798U）",
+  "group": "noel",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/18798U",
+  "oshi_choices": [
+   "hBP09-003"
+  ],
+  "main": {
+   "hBP09-029": 1,
+   "hBP02-014": 4,
+   "hBP02-016": 4,
+   "hBP05-010": 1,
+   "hBP09-025": 3,
+   "hBP09-026": 4,
+   "hBP09-028": 4,
+   "hBP09-031": 4,
+   "hBP10-027": 2,
+   "hBP01-108": 1,
+   "hBP05-080": 1,
+   "hBP07-094": 1,
+   "hBP09-098": 2,
+   "hBP09-103": 1,
+   "hSD14-010": 4,
+   "hBP01-104": 3,
+   "hBP05-074": 2,
+   "hBP05-075": 3,
+   "hBP05-081": 1,
+   "hBP09-100": 4
+  },
+  "cheer": {
+   "hY02-006": 20
+  }
+ },
+ "RSZCG": {
+  "name": "赤とめらは対面拒否太郎（RSZCG）",
+  "group": "noel",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/RSZCG",
+  "oshi_choices": [
+   "hBP09-003"
+  ],
+  "main": {
+   "hBP09-029": 1,
+   "hBP02-014": 4,
+   "hBP02-016": 4,
+   "hBP05-010": 2,
+   "hBP09-025": 3,
+   "hBP09-026": 4,
+   "hBP09-028": 3,
+   "hBP09-031": 4,
+   "hBP10-027": 2,
+   "hBP01-108": 1,
+   "hBP05-080": 3,
+   "hBP07-094": 1,
+   "hBP09-105": 4,
+   "hSD01-017": 2,
+   "hBP01-104": 1,
+   "hBP02-086": 2,
+   "hBP05-074": 3,
+   "hBP05-075": 2,
+   "hBP09-100": 4
+  },
+  "cheer": {
+   "hY02-006": 20
+  }
+ },
+ "1K783A": {
+  "name": "緑ノエルVer.1,31（1K783A）",
+  "group": "noel",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/1K783A",
+  "oshi_choices": [
+   "hBP09-003"
+  ],
+  "main": {
+   "hBP09-029": 1,
+   "hBP02-014": 3,
+   "hBP02-016": 4,
+   "hBP05-010": 2,
+   "hBP09-025": 4,
+   "hBP09-026": 4,
+   "hBP09-028": 3,
+   "hBP09-031": 4,
+   "hBP10-027": 2,
+   "hBP01-108": 1,
+   "hBP07-094": 1,
+   "hBP09-098": 1,
+   "hBP09-103": 1,
+   "hBP09-105": 3,
+   "hSD14-010": 3,
+   "hBP01-104": 3,
+   "hBP02-100": 2,
+   "hBP05-074": 1,
+   "hBP05-075": 3,
+   "hBP09-100": 4
+  },
+  "cheer": {
+   "hY02-006": 20
+  }
+ },
+ "DGASQ": {
+  "name": "ノエル（DGASQ）",
+  "group": "noel",
+  "exam": true,
+  "decklog": "https://decklog.bushiroad.com/view/DGASQ",
+  "oshi_choices": [
+   "hBP09-003"
+  ],
+  "main": {
+   "hBP09-029": 1,
+   "hBP02-014": 4,
+   "hBP02-016": 4,
+   "hBP05-010": 1,
+   "hBP09-025": 3,
+   "hBP09-026": 4,
+   "hBP09-028": 4,
+   "hBP09-030": 2,
+   "hBP09-031": 4,
+   "hBP01-108": 1,
+   "hBP05-080": 2,
+   "hBP07-094": 1,
+   "hBP09-103": 1,
+   "hBP09-105": 4,
+   "hSD14-010": 2,
+   "hBP01-104": 2,
+   "hBP05-074": 2,
+   "hBP05-075": 2,
+   "hBP05-081": 2,
+   "hBP09-100": 4
+  },
+  "cheer": {
+   "hY02-006": 20
+  }
+ },
+ "176E4Q": {
+  "name": "牛丼どーん（176E4Q）",
+  "group": "noel",
+  "exam": true,
+  "decklog": "https://decklog.bushiroad.com/view/176E4Q",
+  "oshi_choices": [
+   "hBP09-003"
+  ],
+  "main": {
+   "hBP09-029": 1,
+   "hBP02-014": 2,
+   "hBP02-016": 4,
+   "hBP05-010": 2,
+   "hBP07-022": 1,
+   "hBP09-025": 4,
+   "hBP09-026": 4,
+   "hBP09-028": 3,
+   "hBP09-030": 2,
+   "hBP09-031": 4,
+   "hBP10-027": 1,
+   "hBP01-108": 1,
+   "hBP05-080": 3,
+   "hBP09-103": 2,
+   "hBP09-105": 4,
+   "hSD01-016": 2,
+   "hBP01-104": 3,
+   "hBP05-074": 1,
+   "hBP05-075": 2,
+   "hBP09-100": 4
+  },
+  "cheer": {
+   "hY01-001": 2,
+   "hY02-006": 18
+  }
+ },
+ "1LHDKN": {
+  "name": "ノエル（1LHDKN）",
+  "group": "noel",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/1LHDKN",
+  "oshi_choices": [
+   "hBP09-003"
+  ],
+  "main": {
+   "hBP09-029": 1,
+   "hBP02-014": 3,
+   "hBP02-016": 4,
+   "hBP05-010": 1,
+   "hBP09-025": 4,
+   "hBP09-026": 4,
+   "hBP09-028": 3,
+   "hBP09-030": 2,
+   "hBP09-031": 4,
+   "hBP10-027": 1,
+   "hBP01-108": 1,
+   "hBP06-090": 1,
+   "hBP07-094": 1,
+   "hBP09-098": 2,
+   "hBP09-103": 2,
+   "hBP09-105": 2,
+   "hSD14-010": 3,
+   "hBP01-104": 4,
+   "hBP05-074": 1,
+   "hBP05-075": 2,
+   "hBP09-100": 4
+  },
+  "cheer": {
+   "hY02-006": 20
+  }
+ },
+ "1QBXKE": {
+  "name": "新たな団長（1QBXKE）",
+  "group": "noel",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/1QBXKE",
+  "oshi_choices": [
+   "hBP09-003"
+  ],
+  "main": {
+   "hBP09-029": 1,
+   "hBP02-014": 4,
+   "hBP02-016": 4,
+   "hBP05-010": 2,
+   "hBP07-022": 1,
+   "hBP09-025": 3,
+   "hBP09-026": 4,
+   "hBP09-028": 3,
+   "hBP09-031": 4,
+   "hBP10-027": 2,
+   "hBP01-108": 1,
+   "hBP05-080": 2,
+   "hBP07-094": 1,
+   "hBP09-105": 4,
+   "hSD01-017": 2,
+   "hBP01-104": 1,
+   "hBP02-086": 2,
+   "hBP05-074": 3,
+   "hBP05-075": 2,
+   "hBP09-100": 4
+  },
+  "cheer": {
+   "hY01-001": 2,
+   "hY02-006": 18
+  }
+ },
+ "JCD16": {
+  "name": "クリスマスプレゼント(優勝)ください（JCD16）",
+  "group": "noel",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/JCD16",
+  "oshi_choices": [
+   "hBP09-003"
+  ],
+  "main": {
+   "hBP09-029": 1,
+   "hBP02-014": 4,
+   "hBP02-016": 4,
+   "hBP05-010": 2,
+   "hBP09-025": 3,
+   "hBP09-026": 4,
+   "hBP09-028": 3,
+   "hBP09-031": 4,
+   "hBP10-027": 2,
+   "hBP01-108": 1,
+   "hBP03-088": 1,
+   "hBP05-080": 2,
+   "hBP07-094": 1,
+   "hBP09-105": 4,
+   "hSD01-017": 2,
+   "hBP01-104": 1,
+   "hBP02-086": 2,
+   "hBP05-074": 3,
+   "hBP05-075": 2,
+   "hBP09-100": 4
+  },
+  "cheer": {
+   "hY02-006": 20
+  }
+ },
+ "1RHVK6": {
+  "name": "ブルーム（1RHVK6）",
+  "group": "noel",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/1RHVK6",
+  "oshi_choices": [
+   "hBP09-003"
+  ],
+  "main": {
+   "hBP09-029": 1,
+   "hBP02-014": 3,
+   "hBP02-016": 4,
+   "hBP05-010": 2,
+   "hSD07-010": 1,
+   "hBP09-025": 3,
+   "hBP09-026": 4,
+   "hBP09-028": 3,
+   "hBP09-031": 4,
+   "hBP10-027": 3,
+   "hBP01-108": 1,
+   "hBP05-080": 2,
+   "hBP07-094": 1,
+   "hBP09-103": 1,
+   "hBP09-105": 3,
+   "hSD14-010": 3,
+   "hBP01-104": 3,
+   "hBP05-074": 1,
+   "hBP05-075": 3,
+   "hBP09-100": 4
+  },
+  "cheer": {
+   "hY02-006": 20
+  }
+ },
+ "1EKB3W": {
+  "name": "５ヶ月目の団長（1EKB3W）",
+  "group": "noel",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/1EKB3W",
+  "oshi_choices": [
+   "hBP09-003"
+  ],
+  "main": {
+   "hBP09-029": 1,
+   "hBP02-014": 3,
+   "hBP02-016": 4,
+   "hBP05-010": 3,
+   "hBP09-025": 4,
+   "hBP09-026": 3,
+   "hBP09-028": 2,
+   "hBP09-031": 4,
+   "hBP10-027": 3,
+   "hBP01-108": 1,
+   "hBP05-080": 4,
+   "hBP07-094": 1,
+   "hBP09-103": 1,
+   "hBP09-105": 3,
+   "hSD01-017": 2,
+   "hBP01-104": 2,
+   "hBP05-074": 3,
+   "hBP05-075": 2,
+   "hBP09-100": 4
+  },
+  "cheer": {
+   "hY02-006": 20
+  }
+ },
+ "19A2XS": {
+  "name": "2026/12/20 リス（19A2XS）",
+  "group": "risu",
+  "exam": true,
+  "decklog": "https://decklog.bushiroad.com/view/19A2XS",
+  "oshi_choices": [
+   "hBP10-002"
+  ],
+  "main": {
+   "hBP10-020": 4,
+   "hBP10-021": 4,
+   "hBP10-024": 3,
+   "hBP10-025": 4,
+   "hBP10-026": 3,
+   "hBP03-073": 4,
+   "hBP03-076": 4,
+   "hBP05-073": 1,
+   "hBP09-089": 4,
+   "hBP01-108": 2,
+   "hBP06-090": 2,
+   "hBP06-095": 4,
+   "hBP07-094": 2,
+   "hBP09-097": 1,
+   "hBP09-098": 2,
+   "hBP01-104": 3,
+   "hBP05-074": 1,
+   "hBP09-093": 1,
+   "hBP10-086": 1
+  },
+  "cheer": {
+   "hY02-006": 7,
+   "hY04-001": 6,
+   "hY06-001": 7
+  }
+ },
+ "X6SKA": {
+  "name": "リス3（X6SKA）",
+  "group": "risu",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/X6SKA",
+  "oshi_choices": [
+   "hBP10-002"
+  ],
+  "main": {
+   "hBP10-020": 4,
+   "hBP10-021": 4,
+   "hBP10-022": 2,
+   "hBP10-025": 3,
+   "hBP10-026": 4,
+   "hBP03-073": 3,
+   "hBP03-076": 4,
+   "hBP03-077": 3,
+   "hBP05-073": 3,
+   "hBP09-089": 3,
+   "hBP01-108": 1,
+   "hBP06-090": 2,
+   "hBP06-095": 4,
+   "hBP09-097": 2,
+   "hSD14-010": 3,
+   "hBP01-104": 2,
+   "hBP05-074": 1,
+   "hBP09-093": 2
+  },
+  "cheer": {
+   "hY02-006": 7,
+   "hY04-011": 7,
+   "hY06-001": 6
+  }
+ },
+ "1DKSY8": {
+  "name": "リス2（1DKSY8）",
+  "group": "risu",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/1DKSY8",
+  "oshi_choices": [
+   "hBP10-002"
+  ],
+  "main": {
+   "hBP10-020": 4,
+   "hBP10-021": 4,
+   "hBP10-024": 2,
+   "hBP10-025": 4,
+   "hBP10-026": 3,
+   "hBP03-073": 3,
+   "hBP03-076": 4,
+   "hBP03-077": 2,
+   "hBP09-089": 4,
+   "hBP01-108": 1,
+   "hBP05-080": 2,
+   "hBP06-095": 4,
+   "hBP07-094": 1,
+   "hBP10-096": 2,
+   "hSD14-010": 3,
+   "hBP01-104": 4,
+   "hBP05-074": 1,
+   "hSD01-018": 2
+  },
+  "cheer": {
+   "hY02-006": 6,
+   "hY04-011": 7,
+   "hY06-001": 7
+  }
+ },
+ "Z8JYG": {
+  "name": "リス（Z8JYG）",
+  "group": "risu",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/Z8JYG",
+  "oshi_choices": [
+   "hBP10-002"
+  ],
+  "main": {
+   "hBP10-020": 4,
+   "hBP10-021": 4,
+   "hBP10-024": 2,
+   "hBP10-025": 4,
+   "hBP10-026": 3,
+   "hBP03-073": 3,
+   "hBP03-076": 4,
+   "hBP03-077": 2,
+   "hBP09-089": 4,
+   "hBP01-108": 1,
+   "hBP05-080": 1,
+   "hBP06-090": 2,
+   "hBP06-095": 4,
+   "hBP07-094": 1,
+   "hBP09-097": 1,
+   "hSD14-010": 4,
+   "hBP01-104": 4,
+   "hBP05-074": 1,
+   "hSD01-018": 1
+  },
+  "cheer": {
+   "hY02-006": 6,
+   "hY04-011": 8,
+   "hY06-001": 6
+  }
+ },
+ "17QBH2": {
+  "name": "緑リス（17QBH2）",
+  "group": "risu",
+  "exam": true,
+  "decklog": "https://decklog.bushiroad.com/view/17QBH2",
+  "oshi_choices": [
+   "hBP10-002"
+  ],
+  "main": {
+   "hBP10-023": 1,
+   "hBP10-020": 4,
+   "hBP10-021": 4,
+   "hBP10-022": 1,
+   "hBP10-025": 3,
+   "hBP10-026": 4,
+   "hBP03-073": 3,
+   "hBP03-076": 4,
+   "hBP05-073": 1,
+   "hBP09-089": 4,
+   "hBP06-095": 4,
+   "hBP07-094": 2,
+   "hBP10-096": 4,
+   "hBP01-104": 4,
+   "hBP05-074": 1,
+   "hBP09-093": 2,
+   "hBP10-086": 1,
+   "hSD01-018": 3
+  },
+  "cheer": {
+   "hY02-006": 6,
+   "hY04-001": 8,
+   "hY06-001": 6
+  }
+ },
+ "281Z4C": {
+  "name": "?️12/28（281Z4C）",
+  "group": "risu",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/281Z4C",
+  "oshi_choices": [
+   "hBP10-002"
+  ],
+  "main": {
+   "hBP10-023": 1,
+   "hBP10-020": 4,
+   "hBP10-021": 4,
+   "hBP10-024": 2,
+   "hBP10-025": 4,
+   "hBP10-026": 3,
+   "hBP03-073": 3,
+   "hBP03-076": 4,
+   "hBP03-077": 1,
+   "hBP05-073": 1,
+   "hBP09-089": 4,
+   "hBP01-108": 1,
+   "hBP05-080": 2,
+   "hBP06-095": 4,
+   "hBP09-098": 2,
+   "hSD14-010": 3,
+   "hBP01-104": 4,
+   "hBP05-074": 1,
+   "hSD01-018": 2
+  },
+  "cheer": {
+   "hY02-006": 6,
+   "hY04-001": 7,
+   "hY06-001": 7
+  }
+ },
+ "1BVFX6": {
+  "name": "リスv2（1BVFX6）",
+  "group": "risu",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/1BVFX6",
+  "oshi_choices": [
+   "hBP10-002"
+  ],
+  "main": {
+   "hBP10-020": 4,
+   "hBP10-021": 4,
+   "hBP10-022": 1,
+   "hBP10-024": 1,
+   "hBP10-025": 4,
+   "hBP10-026": 3,
+   "hBP03-073": 4,
+   "hBP03-076": 4,
+   "hBP03-077": 1,
+   "hBP05-073": 2,
+   "hBP09-089": 4,
+   "hBP01-108": 1,
+   "hBP06-095": 4,
+   "hBP07-094": 1,
+   "hBP09-097": 2,
+   "hSD01-016": 1,
+   "hSD14-010": 3,
+   "hBP01-104": 4,
+   "hBP09-093": 2
+  },
+  "cheer": {
+   "hY02-006": 7,
+   "hY04-001": 6,
+   "hY06-001": 7
+  }
+ },
+ "1QELH0": {
+  "name": "アユンダモード（1QELH0）",
+  "group": "risu",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/1QELH0",
+  "oshi_choices": [
+   "hBP10-002"
+  ],
+  "main": {
+   "hBP10-020": 4,
+   "hBP10-021": 4,
+   "hBP10-022": 1,
+   "hBP10-024": 2,
+   "hBP10-025": 4,
+   "hBP10-026": 3,
+   "hBP03-073": 3,
+   "hBP03-076": 4,
+   "hBP03-077": 1,
+   "hBP09-089": 4,
+   "hBP01-108": 1,
+   "hBP05-080": 2,
+   "hBP06-095": 4,
+   "hBP09-098": 2,
+   "hSD14-010": 3,
+   "hBP01-104": 4,
+   "hBP05-074": 1,
+   "hBP10-086": 1,
+   "hSD01-018": 2
+  },
+  "cheer": {
+   "hY02-006": 6,
+   "hY04-011": 7,
+   "hY06-001": 7
+  }
+ },
+ "S8VYQ": {
+  "name": "つづり（S8VYQ）",
+  "group": "tsuzuri",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/S8VYQ",
+  "oshi_choices": [
+   "hBP10-006"
+  ],
+  "main": {
+   "hBP10-076": 2,
+   "hBP10-072": 7,
+   "hBP10-073": 4,
+   "hBP10-074": 4,
+   "hBP10-075": 4,
+   "hBP10-077": 2,
+   "hBP10-078": 4,
+   "hBP06-090": 2,
+   "hBP09-098": 2,
+   "hBP10-088": 3,
+   "hSD14-010": 3,
+   "hSD20-013": 3,
+   "hBP01-104": 3,
+   "hBP05-074": 3,
+   "hBP10-102": 3,
+   "hSD03-013": 1
+  },
+  "cheer": {
+   "hY06-001": 20
+  }
+ },
+ "E2Y4Y": {
+  "name": "1226ブルームつづり（E2Y4Y）",
+  "group": "tsuzuri",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/E2Y4Y",
+  "oshi_choices": [
+   "hBP10-006"
+  ],
+  "main": {
+   "hBP10-076": 3,
+   "hBP10-072": 7,
+   "hBP10-073": 4,
+   "hBP10-074": 4,
+   "hBP10-075": 4,
+   "hBP10-077": 3,
+   "hBP10-078": 4,
+   "hBP06-090": 2,
+   "hBP07-094": 1,
+   "hBP09-098": 2,
+   "hBP10-088": 4,
+   "hSD14-010": 2,
+   "hSD20-013": 2,
+   "hBP01-104": 3,
+   "hBP05-074": 2,
+   "hBP10-102": 3
+  },
+  "cheer": {
+   "hY06-001": 20
+  }
+ },
+ "11THDJ": {
+  "name": "アリエンスマート（11THDJ）",
+  "group": "tsuzuri",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/11THDJ",
+  "oshi_choices": [
+   "hBP10-006"
+  ],
+  "main": {
+   "hBP10-076": 3,
+   "hBP10-072": 7,
+   "hBP10-073": 4,
+   "hBP10-074": 4,
+   "hBP10-075": 4,
+   "hBP10-077": 3,
+   "hBP10-078": 4,
+   "hBP03-088": 1,
+   "hBP05-080": 3,
+   "hBP09-098": 2,
+   "hBP10-088": 3,
+   "hSD20-013": 2,
+   "hBP01-104": 3,
+   "hBP05-074": 2,
+   "hBP10-102": 4,
+   "hSD03-013": 1
+  },
+  "cheer": {
+   "hY06-001": 20
+  }
+ },
+ "1BXMDA": {
+  "name": "つづり（1BXMDA）",
+  "group": "tsuzuri",
+  "exam": true,
+  "decklog": "https://decklog.bushiroad.com/view/1BXMDA",
+  "oshi_choices": [
+   "hBP10-006"
+  ],
+  "main": {
+   "hBP10-076": 3,
+   "hBP10-072": 7,
+   "hBP10-073": 4,
+   "hBP10-074": 4,
+   "hBP10-075": 4,
+   "hBP10-077": 3,
+   "hBP10-078": 4,
+   "hBP06-090": 3,
+   "hBP10-088": 1,
+   "hSD01-016": 4,
+   "hSD20-013": 3,
+   "hBP01-104": 4,
+   "hBP05-074": 2,
+   "hBP10-102": 4
+  },
+  "cheer": {
+   "hY06-001": 20
+  }
+ },
+ "E8K5E": {
+  "name": "ブルームつづり（E8K5E）",
+  "group": "tsuzuri",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/E8K5E",
+  "oshi_choices": [
+   "hBP10-006"
+  ],
+  "main": {
+   "hBP10-076": 4,
+   "hBP10-072": 7,
+   "hBP10-073": 4,
+   "hBP10-074": 3,
+   "hBP10-075": 4,
+   "hBP10-077": 2,
+   "hBP10-078": 4,
+   "hBP05-079": 1,
+   "hBP07-094": 1,
+   "hBP09-098": 3,
+   "hBP10-088": 3,
+   "hSD14-010": 3,
+   "hSD20-013": 2,
+   "hBP01-104": 4,
+   "hBP05-074": 2,
+   "hBP10-102": 3
+  },
+  "cheer": {
+   "hY06-001": 20
+  }
+ },
+ "PKHWY": {
+  "name": "ムーナ（PKHWY）",
+  "group": "tsuzuri",
+  "exam": false,
+  "decklog": "https://decklog.bushiroad.com/view/PKHWY",
+  "oshi_choices": [
+   "hBP10-006"
+  ],
+  "main": {
+   "hBP10-021": 1,
+   "hBP01-088": 3,
+   "hBP01-090": 4,
+   "hBP06-049": 4,
+   "hBP06-053": 2,
+   "hBP08-054": 4,
+   "hBP09-059": 4,
+   "hBP09-060": 4,
+   "hBP09-061": 3,
+   "hBP09-062": 2,
+   "hBP01-108": 2,
+   "hBP06-090": 2,
+   "hBP06-095": 4,
+   "hBP07-094": 1,
+   "hBP07-095": 1,
+   "hBP09-097": 1,
+   "hBP01-104": 4,
+   "hBP05-074": 1,
+   "hSD01-018": 2,
+   "hSD17-010": 1
+  },
+  "cheer": {
+   "hY04-001": 20
+  }
+ }
+}

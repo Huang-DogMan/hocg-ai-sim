@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hOCG AI Sim｜hOCG 對戰模擬（非官方）</title>
+<style>
+__BOARD_CSS__
+.setup { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 13px; }
+.setup select, .setup input { font-size: 13px; padding: 2px 4px; }
+.setup input { width: 80px; }
+/* 滑鼠操作：綠光是能拿的卡，白框是拿起來的，藍光是能放的地方，黃框是 AI選擇 */
+#board { user-select: none; -webkit-user-select: none; }
+#board .can-pick { box-shadow: 0 0 0 3px #7dffb0, 0 0 14px 4px rgba(90,255,160,.85) !important; cursor: grab; touch-action: none; }
+#board .picked { box-shadow: 0 0 0 4px #fff, 0 0 16px 5px rgba(255,255,255,.9) !important; }
+/* 中線的按鈕和托盤 */
+.dock { position: absolute; right: 2px; top: 50%; transform: translateY(-50%); display: flex; gap: 6px; z-index: 25; }
+.dock button, .tray button { border: 2px solid #fff; background: #2f6fb3; color: #fff; font-size: 14px; font-weight: 700; border-radius: 18px; padding: 6px 14px; cursor: pointer; white-space: nowrap; box-shadow: 0 2px 8px rgba(0,0,0,.45); }
+.dock button:hover, .tray button:hover { background: #3f8ade; }
+.dock .only { animation: droppulse 1s ease-in-out 6 alternate; }
+.pct:empty { display: none; }
+button .pct { margin-right: 6px; }
+.dock button.best, .tray button.best { background: #ffe100; border-color: #ffe100; color: #2a2000; box-shadow: 0 0 14px 5px rgba(255,225,0,.7); }
+.tray { position: absolute; z-index: 24; box-sizing: border-box; background: rgba(18,22,48,.93); color: #fff; border: 2px solid rgba(255,255,255,.55); border-radius: 12px; padding: 10px 14px 12px; overflow-y: auto; box-shadow: 0 10px 30px rgba(0,0,0,.6); text-align: center; }
+.tray.folded { display: none; }
+.tray .tfold { float: right; font-size: 12px; font-weight: 500; padding: 3px 10px; background: transparent; border: 1px solid rgba(255,255,255,.6); box-shadow: none; }
+.ttitle { font-size: 17px; font-weight: 700; } .tabout { font-size: 13px; opacity: .85; margin-top: 2px; }
+.tcards { --ch: var(--tch, 132px); clear: both; display: flex; flex-wrap: wrap; justify-content: center; gap: 18px 12px; padding: 18px 6px 4px; }
+.titem { position: relative; width: max(100px, calc(var(--ch) * .7156 + 14px)); display: flex; flex-direction: column; align-items: center; border-radius: 8px; padding: 4px; }
+.titem.off { opacity: .45; } .tray.look .tbtns { min-height: 46px; } .tray.look .tcards { min-height: calc(var(--ch) + 84px); box-sizing: border-box; } .ttitle small { font-size: 13px; opacity: .85; }
+.titem .tname { font-size: 12px; line-height: 1.3; margin-top: 4px; }
+.titem .tname i { display: block; font-style: normal; font-size: 11px; opacity: .7; }
+.titem .pct { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); z-index: 2; background: #0d1020; border: 1px solid rgba(255,255,255,.75); color: #fff; font-size: 17px; font-weight: 800; line-height: 1; padding: 4px 8px; border-radius: 12px; }
+.titem.best { outline: 5px solid #ffe100; } .titem.best .pct { background: #ffe100; color: #2a2000; font-size: 19px; }
+.ghost .pct { display: none; }
+.tbtns { position: sticky; bottom: -2px; z-index: 3; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 14px; } .tbtns button { font-size: 16px; padding: 9px 22px; }
+.tray a { color: #9fd0ff; } .tray p { margin: 8px 0; } .tray .waiting { color: #cfd6ee; }
+#movemenu .why { display: block; color: var(--muted); font-size: 12.5px; }
+@media (max-width: 900px) { .centerline { flex-wrap: wrap; } .dock { position: static; transform: none; } }
+#board .can-drop { box-shadow: 0 0 0 4px #39b6ff, 0 0 18px 6px rgba(57,182,255,.95) !important; border-radius: 8px; cursor: pointer; animation: droppulse 1s ease-in-out 6 alternate; }
+@keyframes droppulse { from { filter: brightness(1); } to { filter: brightness(1.18); } }
+.ghost { position: fixed !important; z-index: 60; pointer-events: none; transform: translate(-50%, -50%) rotate(-3deg) scale(1.05) !important; opacity: .92; box-shadow: 0 12px 24px rgba(0,0,0,.55) !important; }
+#movemenu { position: fixed; z-index: 70; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 6px; display: flex; flex-direction: column; gap: 4px; max-width: 380px; box-shadow: 0 8px 24px rgba(0,0,0,.45); }
+#movemenu button { text-align: left; padding: 8px 10px; border: 1px solid var(--line); border-radius: 5px; background: var(--soft, #faf9f6); cursor: pointer; font-size: 14px; }
+#movemenu button:hover { background: var(--sel, #e3edf8); border-color: var(--accent); }
+#deckpop { position: fixed; inset: 0; z-index: 1100; background: rgba(0,0,0,.55); display: none; padding: 24px; }
+#deckpop.on { display: flex; gap: 12px; justify-content: center; }
+#deckpop .deckbody { background: var(--panel); border-radius: 8px; padding: 14px 18px; overflow-y: auto; flex: 1; max-width: 1150px; }
+#deckpop .inspect { width: 300px; flex: none; max-height: none; overflow-y: auto; }
+.deckview { background: var(--panel); border-radius: 8px; padding: 14px 18px; color: var(--ink, #222); user-select: text; }
+#board > .deckview { max-height: calc(100vh - 80px); overflow-y: auto; width: calc(100vw - var(--sides) - 20px); max-width: 1150px; box-sizing: border-box; }
+.deckview h2 { margin: 0 0 4px; font-size: 18px; } .deckview h3 { margin: 14px 0 6px; font-size: 15px; border-bottom: 1px solid var(--line); padding-bottom: 3px; }
+.deckview .tabs button { padding: 5px 12px; border: 1px solid var(--line); border-radius: 5px; background: var(--soft, #faf9f6); cursor: pointer; font-size: 13px; }
+.deckview .tabs button.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+.deckview ul { margin: 4px 0; padding-left: 20px; line-height: 1.6; font-size: 14px; } .deckview .sum { color: var(--muted); font-size: 13px; }
+.dgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 8px; --ch: 112px; }
+.ditem { display: flex; gap: 8px; border: 1px solid var(--line); border-radius: 6px; padding: 6px; cursor: pointer; background: var(--soft, #faf9f6); }
+.ditem:hover { border-color: var(--accent); } .ditem .card { flex: none; } .vers { display: flex; flex: none; align-self: flex-start; } .alts { flex: none; } .alts nav { display: flex; align-items: center; justify-content: space-between; margin-top: 5px; } .alts nav button { width: 32px; height: 28px; padding: 0; background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; cursor: pointer; font-size: 17px; line-height: 1; } .alts small { display: block; text-align: center; font-size: 11.5px; line-height: 1.35; } .efs .ef { margin-top: 5px; white-space: pre-line; } .efs .ef > b { display: block; font-size: 12px; color: var(--link); } .vers .card + .card { margin-left: calc(var(--ch) * -.5); }  /* 混放幾種版本：疊著露出來 */
+.ditem .dt { font-size: 13px; line-height: 1.45; min-width: 0; } .ditem .n { font-weight: 700; } .ditem .x { color: var(--accent); font-weight: 800; } .ditem .meta { color: var(--muted); font-size: 12px; }
+@media (max-width: 1350px) { #board > .deckview { width: auto; } #deckpop { padding: 8px; } #deckpop .inspect { width: 230px; } }
+@media (max-width: 900px) { #deckpop.on { flex-direction: column; } #deckpop .inspect { width: auto; max-height: 35vh; } }
+.prompt { font-size: 16px; font-weight: 600; } .midbar code { overflow-wrap: anywhere; }
+.waiting { color: var(--muted); }
+/* 先想再看：右欄的比較、桌上玩家選擇（藍） */
+.last { margin-top: 12px; padding: 9px 11px; border-radius: 10px; background: var(--soft); font-size: 13.5px; }
+.last .lt { display: flex; justify-content: space-between; color: var(--muted); margin-bottom: 5px; } .last .lt b { color: var(--ink); }
+.last .line { margin-top: 9px; line-height: 1.45; } .last .line ol { margin: 3px 0 0 1.5em; padding: 0; } .last .line li { margin: 2px 0; } .last .line .why { color: #ffd08a; font-size: 12.5px; } .last .line .dim { color: var(--muted); }
+.last .lg { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 5px 8px; align-items: baseline; line-height: 1.4; }
+.last .k { font-style: normal; font-size: 12px; font-weight: 800; border-radius: 6px; padding: 1px 7px; margin-right: 3px; white-space: nowrap; } .last .k.me { background: #0f6fb0; color: #fff; } .last .k.ai { background: #ffe100; color: #2a2000; } .last .k.old { background: #6b7280; color: #fff; }
+body.match #hintbox { display: none; }
+.foes { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; --ch: 62px; } .foe { display: flex; gap: 10px; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 11px; padding: 7px 10px; font-size: 13.5px; } .foe .card { flex: none; pointer-events: none; } .foe small { display: block; color: var(--muted); }
+.hintbox.mine { box-shadow: 0 0 0 5px #39b6ff; } .hintbox.mine span { background: #0f6fb0; } .hintbox.best.mine span { background: #ffe100; }
+/* 和最推薦的差不多：細黃框，沒有光暈，數字維持深色底 */
+.hintbox.near { outline: 2px solid #ffe100; } .titem.near { outline: 3px solid #ffe100; z-index: 1; } .titem.best { z-index: 2; } .hintlayer .hintbox span { z-index: 2; } .dock button.near, .tray button.near { box-shadow: 0 0 0 2px #ffe100; } #movemenu small.near { font-size: 12px; opacity: .8; }
+.titem.mine { box-shadow: 0 0 0 5px #39b6ff; } .dock button.mine, .tray button.mine { box-shadow: 0 0 0 4px #39b6ff; }
+.error { color: var(--hit); white-space: pre-wrap; }
+.tray.many .tcards { gap: 14px 6px; } .tray.many .titem { width: max(74px, calc(var(--ch) * .7156 + 10px)); padding: 2px; --pad: 2px; } .tray.many .tname { font-size: 11px; line-height: 1.2; max-height: 2.4em; overflow: hidden; } .tray.many .tname i { display: none; }
+__THEME_CSS__
+</style>
+</head>
+<body>
+<header id="topbar">
+  <button class="brand" id="home" title="回大廳"><b>hOCG AI Sim</b><span>非官方・和 AI 對打，打完可以分析每個選擇的勝率</span></button>
+  <span class="spacer"></span>
+  <div class="navtools" id="navtools">
+  <button class="btn" id="showbook">收錄卡片</button>
+  <button class="btn ingame" id="showdeck">看牌組</button>
+  <button class="btn ingame" id="tolobby">回大廳</button>
+  <button class="btn ingame" id="resign">投降</button>
+  <label class="imgtoggle ingame" id="hintbox" title="先想再看：先選，再公布 AI 的答案；直接顯示：一開始就標勝率和黃框。細黃框：和最推薦的差不多">AI 提示 <select id="hintmode"></select></label>
+  <span id="animBox"></span>
+  </div>
+</header>
+<div id="lobby"></div>
+<div id="turnphone">請把手機轉直<br>橫著放不下整張桌子</div>
+<main>
+  <div class="inspect" id="inspect">指著或點卡片看詳細資料；點存檔區看裡面的卡。</div>
+  <section class="board"><div id="board"></div></section>
+  <aside class="side">
+    <div id="sidetools"></div>
+    <div class="midbar" id="mid"></div>
+  </aside>
+</main>
+<div id="deckpop"><div class="deckbody" id="deckbody"></div><div class="inspect" id="deckinspect"></div></div>
+<script>
+const CARDS = __CARDS_DATA__;
+const ART = __ART_DATA__;  // 各個版本（異圖）的卡圖網址，顯示到才抓。所有牌組的都有，看不出對手用哪副
+const artOf = (deck, number) => ((deck && deck.art) || {})[number] || [], faceOf = (deck, number) => artOf(deck, number)[0] || number;  // 這副牌用的版本，張數多的在前
+const facesHtml = (deck, number) => { const list = artOf(deck, number); return list.length > 1 ? `<div class="vers">${list.map((number) => cardFace(number)).join("")}</div>` : cardFace(faceOf(deck, number)); };
+const VARIANTS = __VARIANTS_DATA__;  // 同推し的其他入賞牌組（AI 練過的）：{大廳那副的代號: {代號: {name, oshi, main, cheer, diff}}}
+const FACES = __FACES_DATA__;  // 有兩種圖以上的卡：{卡號: [[寫法, 稀有度・收錄], …]}
+const FAMILIES = __FAMILIES_DATA__;  // 收錄卡片：每種推し的入賞牌組用到的卡
+let NAMES = ["P1", "P2"];
+let STATE = null, busy = false, hint = null;
+let PLAY = null;  // 正在播的動畫：{snap, prev, i, n}，播完是 null
+
+function viewer() { return STATE && STATE.game ? STATE.game.me : null; }
+function currentSnap() { return PLAY ? PLAY.snap : STATE.game.snap; }
+
+__BOARD_JS__
+const table = () => ({ me: STATE.game.me, snap: STATE.game.snap, side: "mine" });
+
+// ---- 先想再看（預設）：玩家先選，再公布 AI 的答案和勝率差多少。輪到你時先在背後算好，選了才公布。
+// 和推薦差不多（同覆盤的 5% 規則）就直接出牌，數字留在右欄；差比較多就停住，照原本的出或改選。
+const HINT_MODES = [["think", "先想再看"], ["show", "直接顯示"], ["off", "關閉"]];
+let hintMode = localStorage.getItem("hintMode") || "think";
+const hintNow = () => (STATE && STATE.game && STATE.game.match ? "off" : hintMode);  // 模擬賽全程沒有提示
+let ANSWER = { key: "", wait: null };  // 這個選擇的答案（還在算的也算）
+let SEEN = "";      // 哪一個選擇已經看過答案
+let THINK = null;   // 看答案前選的：{key, body, wait, h}；wait 是答案還沒算好
+let LAST = null;    // 右欄列的那次比較：{game, mine, best, a, b}
+let REDOS = 0;  // 重選過幾次：步數一樣，場面不同
+const hintKey = () => (STATE && STATE.game ? `${STATE.game.record}:${STATE.game.log.length}:${REDOS}` : "");
+const revealed = () => (THINK && !THINK.wait && THINK.key === hintKey() ? THINK : null);
+function askAnswer() {
+  const key = hintKey();
+  if (ANSWER.key !== key) {
+    const now = { key, wait: null };
+    now.wait = fetch("/api/hint", { method: "POST", body: JSON.stringify({ n: STATE.game.log.length }) })
+      .then((response) => response.json()).then((r) => r.hint || null)  // {rates, best, close}
+      .catch(() => null)  // 伺服器關了：選項照樣能按，只是沒有提示
+      .then((advice) => { if (!advice && ANSWER === now) ANSWER = { key: "", wait: null }; return advice; });
+    ANSWER = now;
+  }
+  return ANSWER.wait;
+}
+async function askHint() {
+  const key = hintKey(), advice = await askAnswer();
+  if (key !== hintKey() || busy || PLAY || hintNow() !== "show") return;  // 已經選下去了、算到一半換了方式
+  hint = advice || (hint && hint.only ? hint : null);
+  if (advice) SEEN = key;
+  showHint();
+}
+// 玩家選好了（所有出牌都經過這裡）
+async function play(body) {
+  const key = hintKey(), opts = STATE.game.decision.options, was = revealed();
+  if (was) return post("/api/act", { ...body, first: was.body.i });
+  if (hintNow() !== "think" || opts.length < 2 || SEEN === key) return post("/api/act", body);
+  const mine = THINK = { key, body, wait: true, h: null };
+  showHint();
+  const advice = await askAnswer(), text = (i) => { const o = opts.find((option) => option.i === i); return o && actionHtml(o.pic, STATE.game.me, o.text); };
+  if (THINK !== mine || key !== hintKey()) return;
+  mine.wait = false;
+  if (!advice || !text(advice.best)) { THINK = null; return post("/api/act", body); }  // 沒有答案就照選的出
+  mine.h = advice;
+  SEEN = key;
+  LAST = { game: STATE.game.record, mine: text(body.i), best: body.i === advice.best ? null : text(advice.best), a: Math.round(100 * advice.rates[body.i]), b: Math.round(100 * advice.rates[advice.best]) };
+  RATE = { game: STATE.game.record, v: advice.rates[advice.best] };
+  if (body.i === advice.best || advice.close[body.i]) return post("/api/act", { ...body, first: body.i });
+  hint = advice;
+  askWhy({ n: STATE.game.log.length, i: body.i }, LAST);
+  render();
+}
+const ask = async (path, body) => {
+  const r = await (await fetch(path, { method: "POST", body: JSON.stringify(body || {}) })).json();
+  if (r.error) throw new Error(r.error);
+  return r;
+};
+// 推薦和玩家選擇，接下來實際差在哪：要算幾秒，算好再補上，不用等
+async function askWhy(body, into) {
+  into.diff = "wait";
+  try { into.diff = (await ask("/api/why", body)).diff || null; } catch { into.diff = null; }
+  const el = $("why");
+  if (el && LAST === into) el.innerHTML = whyHtml(into.diff);
+}
+const whyHtml = (diff) => (diff === "wait" ? `<div class="use">正在模擬兩種選法…</div>` : diff ? diffText(diff) : "");
+function lastHtml() {
+  if (!LAST || hintNow() !== "think" || LAST.game !== STATE.game.record) return "";
+  const row = (k, label, v) => `<span>${k}</span><span>${label}</span><b>${v}%</b>`, me = '<i class="k me">玩家選擇</i>', ai = '<i class="k ai">AI選擇</i>';
+  return `<div class="last les"><div class="lt">${revealed() ? "這個選擇" : "上一個選擇"}<b>${LAST.best ? `勝率差 ${LAST.b - LAST.a}%` : ""}</b></div>
+    <div class="lg">${LAST.best ? row(me, LAST.mine, LAST.a) + row(ai, LAST.best, LAST.b) : row(me + ai, LAST.mine, LAST.a)}</div><div id="why">${whyHtml(LAST.diff)}</div></div>`;
+}
+// ---- 先想再看結束
+
+function showHint() {
+  const note = $("hintnote");
+  if (note) note.textContent = THINK && THINK.wait ? "估算勝率中…" : hintNow() === "show" && !hint ? "估算勝率中，可以直接選。" : "";  // 算好就只看桌上的數字和黃框，不寫評語
+  drawMeter();
+  paintHints();
+}
+// ---- 看牌組：開打前直接攤在卡桌的位置；對戰中按「看牌組」用視窗看
+let deckTab = 0;  // 0 自己的，1 對手的，2 收錄卡片
+// ---- 收錄卡片：每張卡的效果。照牌組、種類、顏色篩選，或打字找
+const BOOK = { from: "", type: "", color: "", q: "" };
+const TYPES = [["", "所有種類"], ["oshi_holomem", "推し"], ["debut", "Debut"], ["spot", "Spot"], ["first", "1st"], ["second", "2nd"], ["support", "支援卡"], ["cheer", "吶喊"]];
+const kindOf = (card) => (card.type === "holomem" ? card.level : card.type);
+// 某副牌（或某種推し的入賞牌組）的卡：卡號 → 幾張，或幾副有放
+function bookSource() {
+  const [k, id] = BOOK.from.split(":");
+  if (k === "d" && STATE.setup.decks[id]) { const deck = STATE.setup.decks[id]; return { cards: { ...Object.fromEntries(deck.oshi.map((number) => [number, 1])), ...deck.main, ...deck.cheer }, deck: deck, unit: (v) => `×${v}` }; }
+  const family = k === "f" && FAMILIES.find((family) => family.key === id);
+  return family ? { cards: family.cards, unit: (v) => `${family.lists} 副裡 ${v} 副有放` } : { cards: null, unit: () => "" };
+}
+const plain = (t) => t.normalize("NFKC").toLowerCase().replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 96));  // 平假名、片假名、大小寫都找得到
+const bookText = (number) => { const card = CARDS[number]; return card.find ||= plain([number, card.name, ...card.abilities.flatMap((ability) => [ability.label, ability.name, ability.text])].filter(Boolean).join(" ")); };
+function bookList() {
+  const { cards } = bookSource(), words = plain(BOOK.q).split(/\s+/).filter(Boolean);
+  return Object.keys(cards || CARDS).filter((number) => { const card = CARDS[number];
+    return card && (!BOOK.type || kindOf(card) === BOOK.type) && (!BOOK.color || card.colors.includes(BOOK.color)) && words.every((word) => bookText(number).includes(word)); })
+    .sort((a, b) => (a < b ? -1 : 1));  // 照卡號
+}
+const metaOf = (card) => (card.type === "holomem" ? `${LEVEL[card.level]}・HP ${card.hp}${card.buzz ? "・Buzz" : ""}` : card.type === "support" ? `支援卡${card.limited ? "・LIMITED" : ""}` : card.type === "oshi_holomem" ? `推し・生命 ${card.life}` : "吶喊");
+// 日文原文。藝能多寫費用和傷害
+const artsLine = (ability) => `<div class="meta">藝能 ${escapeHtml(ability.name)}・傷害 ${ability.power} ${ability.cheers.map((color) => `<span class="dot" title="${COLOR_ZH[color]}" style="background:${colorVar(color)}"></span>`).join("")}</div>`;
+const effects = (card) => `<div class="efs">${card.abilities.map((ability) => (ability.type === "arts" ? artsLine(ability) + (ability.text ? `<div class="ef">${bold(escapeHtml(ability.text))}</div>` : "") : `<div class="ef"><b>${escapeHtml(ability.label)}</b>${bold(escapeHtml(ability.text || ""))}</div>`)).join("")}</div>`;
+// 異圖：一種卡只占一格，按 ‹ › 換圖。ALT_ON 記住換到哪一張
+const ALT_ON = {};
+const shownFace = (deck, number) => ALT_ON[number] || faceOf(deck, number);
+function artChoicesHtml(deck, number) {
+  const list = FACES[number], k = shownFace(deck, number);
+  if (!list) return cardFace(k);
+  const i = Math.max(0, list.findIndex(([x]) => x === k));
+  return `<div class="alts">${cardFace(list[i][0])}<nav><button data-alt="${number}" data-to="${(i + list.length - 1) % list.length}" aria-label="上一種圖">‹</button><small>${i + 1}／${list.length}</small><button data-alt="${number}" data-to="${(i + 1) % list.length}" aria-label="下一種圖">›</button></nav><small>${list[i][1]}</small></div>`;
+}
+function switchArt(b) {
+  const number = b.dataset.alt, item = b.closest(".ditem"), next = b.getAttribute("aria-label");
+  ALT_ON[number] = FACES[number][Number(b.dataset.to)][0];
+  item.dataset.card = ALT_ON[number];
+  b.closest(".alts").outerHTML = artChoicesHtml(null, number);
+  item.querySelector(`[aria-label="${next}"]`).focus({ preventScroll: true });
+  inspect(ALT_ON[number]);
+}
+function bookGrid() {
+  const list = bookList(), { cards, unit, deck } = bookSource();
+  $("bookn").textContent = `${list.length} 張`;
+  $("bookgrid").innerHTML = list.map((number) => { const card = CARDS[number];
+    return `<div class="ditem" data-card="${shownFace(deck, number)}">${artChoicesHtml(deck, number)}<div class="dt"><span class="n">${escapeHtml(card.name)}</span><div class="meta">${number}・${metaOf(card)}</div>${cards ? `<div class="x">${unit(cards[number])}</div>` : ""}${effects(card)}</div></div>`; }).join("") || `<p>沒有符合的卡。</p>`;
+}
+function bookHtml() {
+  const opt = (v, label, now) => `<option value="${escapeHtml(v)}" ${v === now ? "selected" : ""}>${escapeHtml(label)}</option>`;
+  return `<div class="bookbar"><input type="search" data-book="q" placeholder="找卡名、卡號或效果" aria-label="找卡" value="${escapeHtml(BOOK.q)}">
+    <select data-book="from" aria-label="牌組">${opt("", "所有牌組", BOOK.from)}<optgroup label="你的牌組">${Object.keys(STATE.setup.decks).map((key) => opt(`d:${key}`, deckName(key), BOOK.from)).join("")}</optgroup><optgroup label="入賞牌組（依推し，近期入賞多的在前）">${FAMILIES.map((family) => opt(`f:${family.key}`, CARDS[family.oshi].name, BOOK.from)).join("")}</optgroup></select>
+    <select data-book="type" aria-label="種類">${TYPES.map(([v, label]) => opt(v, label, BOOK.type)).join("")}</select>
+    <select data-book="color" aria-label="顏色">${opt("", "所有顏色", BOOK.color)}${Object.entries(COLOR_ZH).map(([v, label]) => opt(v, `${label}色`.replace("無色色", "無色"), BOOK.color)).join("")}</select><span class="n" id="bookn"></span></div>
+    <div class="dgrid book" id="bookgrid" style="margin-top:8px"></div>`;
+}
+// ---- 收錄卡片結束
+function deckHtml() {
+  // 對戰中看的是這場實際用的牌，不是上面選單選的
+  const game = LOBBY ? null : STATE.game, ai = deckTab === 1;
+  const all = [STATE.setup.decks, ...Object.values(VARIANTS)].flatMap((group) => Object.values(group));
+  let deck, oshi;
+  const tabs = ["你的牌組", "對手的牌組", "收錄卡片"].map((t, i) => `<button data-tab="${i}" class="${deckTab === i ? "on" : ""}">${t}</button>`).join(" ") + `<button id="deckclose" style="float:right">關閉</button>`;
+  if (deckTab === 2) return `<div class="deckview"><div class="tabs">${tabs}</div>${bookHtml()}</div>`;
+  if (game && ai && !game.decks[1 - game.me]) return `<div class="deckview"><div class="tabs">${tabs}</div><p>模擬賽打完才看得到對手的牌組。</p></div>`;
+  if (game) {
+    const used = game.decks[ai ? 1 - game.me : game.me], key = (m) => JSON.stringify(Object.entries(m).sort());
+    deck = { name: CARDS[used.oshi].name, ...(all.find((x) => key(x.main) === key(used.main)) || {}), ...used };
+    oshi = used.oshi;
+  } else {
+    deck = deckOf(ai ? SEL.ai_deck : SEL.deck);
+    oshi = deck.oshi[ai ? SEL.ai_oshi : SEL.oshi] || deck.oshi[0];
+  }
+  return `<div class="deckview"><div class="tabs">${tabs}</div>${deckBody(deck, oshi)}</div>`;
+}
+// 一副牌的內容，選牌頁和「看牌組」共用：先是重點（推し技能、各等級幾張），下面是每張卡
+let DTEXT = localStorage.getItem("deckText") !== "0";  // 牌組用圖還是附說明
+const colorTags = (card) => card.colors.map((color) => `<span class="ctag"><span class="dot" style="background:${colorVar(color)}"></span>${COLOR_ZH[color]}</span>`).join("");
+// 推し的用途說明拆成一行一個技能：「舞台技能：…推し技能：…SP：…」
+function skillRows(number) {
+  return `<dl class="skills">${CARDS[number].abilities.map((ability) => `<dt>${ability.label}</dt><dd>${bold(escapeHtml(ability.text))}</dd>`).join("")}</dl>`;
+}
+const GROUPS = [["debut", "Debut", "可以直接上場"], ["spot", "Spot", "不能 Bloom"], ["first", "1st", "由 Debut Bloom"], ["second", "2nd", "由 1st Bloom"], ["support", "支援卡", "LIMITED 每回合只能用 1 張"]];
+const countOf = (list) => list.reduce((t, [, k]) => t + k, 0);
+function deckGroups(deck) {
+  const main = Object.entries(deck.main).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1));
+  return GROUPS.map(([key, t, why]) => ({ k: key, t, why, l: main.filter(([number]) => kindOf(CARDS[number]) === key) })).filter((group) => group.l.length);
+}
+function deckBody(deck, oshi) {
+  const card = CARDS[oshi], gs = deckGroups(deck);
+  const meta = (x) => (x.type === "holomem" ? `HP ${x.hp}${x.buzz ? "・Buzz" : ""}` : x.type === "support" ? (x.limited ? "LIMITED" : "") : "");
+  const item = ([number, k]) => { const x = CARDS[number], m = meta(x);
+    return DTEXT ? `<div class="ditem" data-card="${faceOf(deck, number)}">${facesHtml(deck, number)}<div class="dt"><span class="n">${escapeHtml(x.name)}</span> <span class="x">×${k}</span><div class="meta">${number}${m ? `・${m}` : ""}</div>${effects(x)}</div></div>`
+      : `<div class="pc" data-card="${faceOf(deck, number)}"><div class="pi">${facesHtml(deck, number)}<b>×${k}</b></div><span>${escapeHtml(x.name)}</span><small>${m || number}</small></div>`; };
+  const part = (t, why, list) => `<h3>${t} <b>${countOf(list)} 張</b>${why ? `<small>${why}</small>` : ""}</h3><div class="${DTEXT ? "dgrid" : "pgrid"}">${list.map(item).join("")}</div>`;
+  const cards = `<div class="dtools"><span class="sum">指著或點卡片，看完整效果</span><span class="seg">${[["1", "附說明"], ["0", "只看圖"]].map(([k, t]) => `<button data-dt="${k}" aria-pressed="${DTEXT === (k === "1")}">${t}</button>`).join("")}</span></div>
+    ${gs.map((group) => part(group.t, group.why, group.l)).join("")}${part("吶喊", "放在應援牌組", Object.entries(deck.cheer))}`;
+  return `<div class="dhead" style="--tc:${cardColor(oshi)}"><div data-card="${faceOf(deck, oshi)}">${cardFace(faceOf(deck, oshi))}</div><div class="dinfo"><h2>${escapeHtml(card.name)} ${colorTags(card)}<span class="ctag">生命 ${card.life}</span></h2>
+      ${deck.title ? `<div class="sum">${escapeHtml(deck.title)}・${deck.date ? placeOf(deck) : ""}${deck.code ? `・DeckLog ${deck.code}` : ""}</div>` : ""}${skillRows(oshi)}
+      <div class="mix">${gs.map((group) => `<span class="m-${group.k}" style="flex-grow:${countOf(group.l)}"><b>${countOf(group.l)}</b>${group.t}</span>`).join("")}</div></div></div>
+    ${cards}`;
+}
+// 牌組內容裡的按鈕（圖或說明）。box 重畫後焦點放回原本的按鈕
+function deckClick(event, box, redraw) {
+  const b = event.target.closest("[data-dt]");
+  if (!b) return false;
+  const { dt } = b.dataset;
+  DTEXT = dt === "1";
+  localStorage.setItem("deckText", dt);
+  redraw();
+  const again = box.querySelector(`[data-dt="${dt}"]`);
+  if (again) again.focus({ preventScroll: true });
+  return true;
+}
+function drawDeck() {
+  const box = $("deckbody");
+  box.innerHTML = deckHtml();
+  box.querySelectorAll("[data-tab]").forEach((b) => (b.onclick = () => { deckTab = Number(b.dataset.tab); box.scrollTop = 0; drawDeck(); }));
+  if (deckTab === 2) {
+    box.querySelectorAll("[data-book]").forEach((el) => (el.oninput = () => { BOOK[el.dataset.book] = el.value; bookGrid(); }));
+    bookGrid();
+  }
+}
+function openDeck(on, tab = 0) {
+  $("deckpop").classList.toggle("on", on);
+  INSPECT = on ? "deckinspect" : LOBBY && PICK ? "pickinspect" : "inspect";
+  if (on) { deckTab = tab;
+    $("deckinspect").textContent = "指著或點卡片看完整效果。"; $("deckbody").scrollTop = 0; drawDeck();
+    const top = tab < 2 && $("deckbody").querySelector(".dhead [data-card]"); if (top) inspect(top.dataset.card); }
+}
+$("deckpop").addEventListener("click", (event) => { const alt = event.target.closest("[data-alt]"); if (alt) { event.stopPropagation(); switchArt(alt); return; } if (deckClick(event, $("deckbody"), drawDeck)) return; if (event.target.id === "deckpop" || event.target.id === "deckclose") openDeck(false); });
+$("deckpop").addEventListener("mouseover", (event) => { const el = event.target.closest("[data-card]"); if (el) inspect(el.dataset.card); });
+addEventListener("keydown", (event) => { if (event.key === "Escape") openDeck(false); });
+
+async function post(path, body) {
+  let seen = STATE.game;
+  if (path === "/api/act" && body) { noteTaken(body.i); notePick(body.i); } else { PICKING = null; TAKEN = []; }
+  busy = true;
+  hint = null;
+  render();
+  const kept = TAKEN.slice(-1).filter((t) => t.g && path === "/api/act" && !t.held).map((t) => { t.held = true; return holdCard(t.n, t.g); });  // 視窗關了，選的那張留在原地
+  try {
+    const response = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body || {}) });
+    const data = await response.json();
+    busy = false;
+    if (data.error) { alert(data.error); } else { STATE = data; if (path === "/api/redo") { REDOS++; seen = PUTS && { ...seen, snap: PUTS.start }; PUTS = null; } linkGame(seen); if (path !== "/api/analyze") await playFrames(path === "/api/new"); }
+  } finally {
+    kept.forEach((el) => el.remove());
+    busy = false;
+    PLAY = PICKING = null;
+    render();
+    pollState();
+  }
+}
+
+// 照順序放回牌組：還沒選完就先不放，選好的列在托盤，選完再一起放
+let PUTS = null;  // {record, frames, start 選第一張之前的場面, order 依序選了攤開的第幾張}
+// 看牌組上面幾張：接上前一個場面，拿走的那格留空
+function linkGame(seen) {
+  const game = STATE.game;
+  if (!game || !game.start) return;
+  const was = seen && seen.record === game.record && seen.snap.looking ? [seen.snap] : [];
+  linkLooks([...was, game.start]);
+  if (game.start.looking && PICKING && !PICKING.put) game.start.looking.order = [PICKING.k];
+  linkLooks([game.start, ...game.frames.map((frame) => frame.snap), game.snap]);
+}
+const PUT_ASKS = ["to_deck_bottom", "to_deck_top", "to_cheer_deck_bottom"];
+const isPut = (f) => f && PUT_KINDS.includes(f.kind) && f.card;
+function putting() {  // 已經選好的卡；不是在放牌的時候是 null
+  const game = STATE && STATE.game;
+  return PUTS && game && game.record === PUTS.record && game.decision && PUT_ASKS.includes(game.decision.kind) ? PUTS.frames.map((frame) => frame.card) : null;
+}
+
+ANIM.pickHand = true;  // 猜拳時自己選要出什麼（animate.js 的 janken）
+// 把剛才每一步（自己的選擇和 AI 的回應）照順序播出來
+async function playFrames(fresh = false) {  // fresh：剛開新的一場
+  const game = STATE.game;
+  if (PUTS && PUTS.record !== game.record) PUTS = null;
+  const mine = game.frames.length === 1 && isPut(game.frames[0]) ? game.frames[0] : null, kept = PUTS ? PUTS.frames : [], first = kept.length ? PUTS.start : game.start;
+  const order = [...(PUTS ? PUTS.order : []), ...(PICKING && PICKING.put ? [PICKING.k] : [])];
+  PICKING = null;
+  if (mine && game.decision && PUT_ASKS.includes(game.decision.kind) && (!kept.length || kept[0].kind === mine.kind)) { PUTS = { record: game.record, frames: [...kept, mine], start: first, order }; return; }
+  PUTS = null;
+  const n = game.frames.length;
+  if (!ANIM.speed) {  // 動畫關掉了：場面直接到位，自動重抽還是要跳提示
+    for (const r of game.frames.flatMap((frame) => frame.redraws || [])) if (r.text) { PLAY = null; render(); if (!await showNotice(r)) return; }
+    return;
+  }
+  // 照順序放回去的：從開始選之前的場面放起，全部標上號碼（最後一張也要），停一下再放
+  const last = kept.length && isPut(game.frames[0]) ? [...kept, game.frames[0]].map((frame) => frame.card) : null;
+  let prev = !last ? game.start : { ...first, looking: first.looking && { ...first.looking, order, numbered: true }, picked: { player: game.me, cards: last } };
+  PLAY = { snap: prev, prev, i: -1, n };
+  render();
+  if (last && !await holdNumbers()) return;
+  if (fresh && game.decision && game.decision.kind === "choose_first" && !await janken(prev, game.me, `${SIDES[game.me]}贏了，選先攻還是後攻`)) return;  // 對手贏的，在他選的那一步演
+  const frames = game.frames.map((frame, i) => ({ ...frame, actor: game.log[game.log.length - n + i].actor }));
+  if (kept.length && isPut(frames[0])) {  // 之前選好、還沒放的，和這一張一起放
+    const placed = kept.flatMap((frame) => frame.snap.placed.map((q, k) => (k ? q : { ...q, card: frame.card }))), frame = frames[0];
+    frames[0] = { ...frame, card: null, hand: null, snap: { ...frame.snap, placed: [...placed, ...frame.snap.placed.map((q, k) => (k ? q : { ...q, card: frame.card }))] } };
+  }
+  let taken = TAKEN;
+  for (const { f: frame, last: i } of joinPulls(joinPuts(frames), game.me)) {
+    const before = prev, actor = frame.actor, mine = taken;
+    taken = [];  // 只有自己剛選的那一步
+    const draw = (snap, was) => { PLAY = { snap, prev: was, i, n }; render(); };
+    if (!await playFrame(before, frame, { kind: frame.kind, card: frame.card, args: frame.args, hand: frame.hand, actor, taken: mine, seen: actor === game.me }, draw)) return;  // 按了「跳過動畫」
+    const t = ANIM.token;
+    if (actor !== game.me) await wait(300 / (ANIM.speed || 99));
+    if (t !== ANIM.token || !ANIM.speed) return;
+    prev = frame.snap;
+  }
+}
+
+// ---- 大廳：選牌組、對手，看最近的對局。選過的會記住
+let LOBBY = true;  // 打開網頁先到大廳，沒打完的那場按「繼續打」才進去
+let SHOWN = "";  // 左欄已經放過推し的那一場
+// 對手只有 policy.npz（不放較弱的）；rule、random 是沒有模型的時候用的
+const LEVELS = [["policy", "AI", "給你提示的 AI"], ["rule", "規則", "人寫規則的 AI"], ["random", "亂打", "隨便出牌"]];
+const levelName = (ai) => (LEVELS.find(([key]) => key === ai) || [0, ai])[1];
+const SEL = { deck: "", oshi: 0, ai_deck: "", ai_oshi: 0, ai: "policy" };
+// 牌組名稱去掉後面的代碼；紀錄裡的「我方（kaela）」「敵方 style（kaela）」換成看得懂的
+const baseOf = (key) => (STATE.setup.decks[key] ? key : Object.keys(VARIANTS).find((b) => VARIANTS[b][key]));  // 大廳那一格的代號
+const deckOf = (key) => STATE.setup.decks[key] || (VARIANTS[baseOf(key)] || {})[key];
+const deckName = (key) => { const deck = deckOf(key); return deck ? deck.name.replace(/（[^）]*）$/, "") : key; };
+const niceName = (t) => t.replace(/ (policy|rule|random)(?=（)/, (_, a) => ` ${levelName(a)}`).replace(/（([\w-]+)）$/, (_, key) => `（${deckName(key)}）`);
+function initLobby() {
+  const setup = STATE.setup, keys = Object.keys(setup.decks);
+  try { const kept = JSON.parse(localStorage.getItem("lobby") || "{}"); for (const key of Object.keys(SEL)) if (key in kept) SEL[key] = kept[key]; } catch { /* 記壞了就用預設 */ }
+  if (!deckOf(SEL.deck)) { SEL.deck = keys[0] || ""; SEL.oshi = 0; }
+  if (!deckOf(SEL.ai_deck)) { SEL.ai_deck = keys[1] || keys[0] || ""; SEL.ai_oshi = 0; }
+  if (!setup.ais.includes(SEL.ai)) SEL.ai = setup.ais[0];
+  if (!setup.model) { hintMode = "off"; $("hintbox").hidden = true; }
+  $("hintmode").innerHTML = hintOptions();
+  $("hintmode").onchange = (event) => setHint(event.target.value);
+  $("animBox").innerHTML = animSpeedSelect();
+  $("showdeck").onclick = () => openDeck(true);
+  $("showbook").onclick = () => openDeck(true, 2);
+  $("tolobby").onclick = $("home").onclick = () => showLobby(true);
+  $("resign").onclick = () => { if (!busy && !PLAY && STATE.game && !STATE.game.result && confirm("要投降嗎？這場會算你輸。")) post("/api/resign"); };
+}
+const hintOptions = () => HINT_MODES.map(([key, label]) => `<option value="${key}" ${hintMode === key ? "selected" : ""}>${label}</option>`).join("");
+function setHint(mode) {
+  hintMode = mode; localStorage.setItem("hintMode", mode); hint = null; $("hintmode").value = mode;
+  if (!PLAY && !busy) render();
+}
+function showLobby(on) {
+  if (!busy && !PLAY) INSPECT = "inspect";
+  if (busy || PLAY) return; LOBBY = on; PICK = null; if (on && STATE.game) PAGE = STATE.game.match ? "match" : "play"; render(); if (on) askHistory(); }
+let HISTORY = [], MATCHES = null;
+async function askHistory() {
+  try { const r = await (await fetch("/api/history")).json(); HISTORY = r.games || []; MATCHES = r.matches || null; } catch { return; }
+  if (LOBBY) drawLobby();
+}
+const oshiOf = (key, i) => { const deck = deckOf(key); return deck.oshi[i] || deck.oshi[0]; };
+function deckTile(key, side) {
+  const mine = side === "deck", on = baseOf(SEL[side]) === key, number = oshiOf(key, SEL[on ? (mine ? "oshi" : "ai_oshi") : ""] || 0);
+  return `<button class="tile ${on ? "on" : ""}" aria-pressed="${on}" data-pick="${side}" data-k="${key}" style="--tc:${cardColor(number)}">${cardFace(faceOf(deckOf(key), number))}<span class="tt"><b>${escapeHtml(deckName(key))}</b><small>${1 + Object.keys(VARIANTS[key] || {}).length} 副・入賞 ${(100 * STATE.setup.decks[key].share).toFixed(1)}%</small></span></button>`;
+}
+const placeOf = (deck) => `${deck.rank === 1 ? "冠軍" : `第 ${deck.rank} 名`}・${deck.date}`;
+// 大廳那副在最前面，其他照名次排（代碼全是數字的，JavaScript 會自動排到前面，所以要自己排）
+function familyOf(b) {
+  const rows = VARIANTS[b] || {}, keys = [b, ...Object.keys(rows).sort((x, y) => rows[x].rank - rows[y].rank || rows[x].diff - rows[y].diff)];
+  return keys;
+}
+// 同一種推し的入賞牌組：依名次排，同名次的新的在前。一頁 FEW 副，全部展開的話下面的牌組內容會被推得很遠。page：第幾頁（從 0 開始），null 是目前選的那副所在的頁
+const FIND = { only: "", q: "", page: null }, FEW = 10;
+const ONLY = [["", "全部"], ["win", "冠軍"], ["week", "最近一週"]];
+const dayOf = (date) => Date.parse(date.replaceAll("/", "-")) / 864e5;
+const newest = () => Math.max(...Object.keys(VARIANTS).flatMap(familyOf).map((key) => dayOf(deckOf(key).last)));  // 最近一週：看最近入賞日（date 是最好名次那天），從收錄的最後一場往前算
+function foundLists(side) {
+  const words = plain(FIND.q).split(/\s+/).filter(Boolean), since = FIND.only === "week" ? newest() - 6 : 0;
+  const ok = (key) => { const deck = deckOf(key);
+    if ((FIND.only === "win" && deck.rank !== 1) || dayOf(deck.last) < since) return false;
+    const text = words.length ? plain([deck.title, deck.code, ...Object.keys(deck.main).flatMap((number) => [number, CARDS[number].name])].join(" ")) : "";
+    return words.every((word) => text.includes(word)); };
+  return familyOf(baseOf(SEL[side])).filter(ok).sort((x, y) => deckOf(x).rank - deckOf(y).rank || dayOf(deckOf(y).date) - dayOf(deckOf(x).date));
+}
+function listsHtml(side) {
+  const list = foundLists(side), pages = Math.ceil(list.length / FEW), page = FIND.page ?? Math.max(0, Math.floor(list.indexOf(SEL[side]) / FEW)), shown = list.slice(page * FEW, (page + 1) * FEW), wins = list.filter((key) => deckOf(key).rank === 1).length;
+  const row = (key) => { const deck = deckOf(key), on = SEL[side] === key;
+    return `<button class="brow ${on ? "on" : ""}" aria-pressed="${on}" data-list="${side}" data-k="${key}"><span class="brank ${deck.rank === 1 ? "win" : ""}">${deck.rank === 1 ? "冠軍" : `第 ${deck.rank} 名`}</span><b>${escapeHtml(deck.title)}</b><small>${deck.date}${deck.last === deck.date ? "" : `<br>最近 ${deck.last.slice(5)}`}</small><small>${deck.code}</small></button>`; };
+  if (!list.length) return `<div class="lhead">牌組</div><p class="sub">沒有符合的牌組。</p>`;
+  const pager = pages < 2 ? "" : `<nav class="pager" aria-label="牌組分頁">${Array.from({ length: pages }, (_, i) => `<button data-turn="${i}" aria-label="第 ${i + 1} 頁" ${i === page ? 'aria-current="page"' : ""}>${i + 1}</button>`).join("")}</nav>`;
+  return `<div class="lhead">牌組 <small>${list.length} 副${wins ? `・冠軍 ${wins} 副` : ""}</small>${pager}</div><div class="brows${pager && " paged"}">${shown.map(row).join("")}</div>`;
+}
+const drawLists = () => { $("lists").innerHTML = listsHtml(PICK); };
+function listPick(side) {
+  return `<div class="bfind">${ONLY.map(([key, label]) => `<button class="btn ${FIND.only === key ? "on" : ""}" aria-pressed="${FIND.only === key}" data-only="${key}">${label}</button>`).join("")}<input type="search" data-find placeholder="找牌組名稱、代碼或卡名" aria-label="找牌組" value="${escapeHtml(FIND.q)}"></div><div id="lists">${listsHtml(side)}</div>`;
+}
+// 模擬賽的戰績：輸最多的推し在前
+function matchesHtml() {
+  const matches = MATCHES;
+  if (!matches) return "";
+  const foe = (record) => `<div class="foe">${cardFace(record.oshi)}<div><b>${escapeHtml(CARDS[record.oshi].name)}</b><small>${record.won} 勝 ${record.lost} 敗${record.draw ? ` ${record.draw} 平` : ""}</small></div></div>`;
+  return `<section><h2>模擬賽戰績 <small>共 ${matches.won} 勝 ${matches.lost} 敗${matches.draw ? ` ${matches.draw} 平` : ""}・輸最多的牌組在前</small></h2><div class="foes">${matches.rows.map(foe).join("")}</div></section>`;
+}
+// 大廳分三頁，一頁只做一件事；換牌組另外開一頁選（不然全塞在同一頁很亂）
+let PAGE = "play", PICK = null;  // PICK：正在換哪一邊的牌組（"deck"、"ai_deck"）
+const WEB = typeof SITE !== "undefined";  // 瀏覽器版（tools/build_site.py）
+const PAGES = [["play", "指定對戰"], ["match", "模擬賽"], ["games", "對局紀錄"], ...(WEB ? [["about", "說明"]] : [])];
+function seatHtml(side) {
+  const mine = side === "deck", deck = deckOf(SEL[side]), number = oshiOf(SEL[side], SEL[mine ? "oshi" : "ai_oshi"]);
+  return `<div class="seat" style="--tc:${cardColor(number)}"><div class="sc">${cardFace(faceOf(deck, number))}</div>
+    <div class="si"><small>${mine ? "你的牌組" : "對手的牌組"}</small><h3>${escapeHtml(deckName(baseOf(SEL[side])))} ${colorTags(CARDS[number])}</h3><span class="sub">${deck.title ? escapeHtml(deck.title) : ""}${deck.date ? `・${placeOf(deck)}` : ""}</span>${skillRows(number)}</div>
+    <div class="acts"><button class="btn" data-do="${mine ? "deck" : "foe"}">牌組內容</button><button class="btn swap" data-do="pick" data-side="${side}">換牌組</button></div></div>`;
+}
+// 換牌組：左邊選推し，中間選牌組、看內容，右邊看單張效果
+function pickPage() {
+  const mine = PICK === "deck", key = mine ? "oshi" : "ai_oshi", deck = deckOf(SEL[PICK]);
+  const oshi = deck.oshi.length > 1 ? `<label class="oshisel">推し <select data-set="${key}">${deck.oshi.map((number, i) => `<option value="${i}" ${SEL[key] === i ? "selected" : ""}>${escapeHtml(CARDS[number].name)}（${number}）</option>`).join("")}</select></label>` : "";
+  return `<div class="pickhead"><h2>${mine ? "選你的牌組" : "選對手的牌組"}</h2><span class="sub">目前：<b>${escapeHtml(deckName(baseOf(SEL[PICK])))}</b>${deck.title ? `・${escapeHtml(deck.title)}` : ""}</span><span class="spacer"></span><button class="btn main" data-do="picked">選好了</button></div>
+    <div class="picker"><div class="poshi"><div class="lhead">推し</div><div class="tiles">${Object.keys(STATE.setup.decks).map((key) => deckTile(key, PICK)).join("")}</div></div>
+    <div class="pdeck">${oshi}${listPick(PICK)}<div class="deckview">${deckBody(deck, deck.oshi[SEL[key]] || deck.oshi[0])}</div></div><div class="inspect" id="pickinspect"></div></div>`;
+}
+// 一排選項，每個都寫清楚是什麼（AI 提示；沒有模型時選對手）
+const HINT_WHY = { think: "你先選，再看 AI 會怎麼選、差多少", show: "一開始就標出每個選項的勝率", off: "整場都不給提示" };
+// 桌上的框各是什麼意思，樣子和桌上的一樣。藍框只有「先想再看」會出現
+const HINT_LEGEND = [
+  ["best", "粗黃框", "AI選擇：估計勝率最高的選項"],
+  ["near", "細黃框", "和AI選擇差不多：勝率差不到 5%，或差距還在誤差內，選哪個都可以"],
+  ["mine", "藍框", "玩家選擇：你剛才選了哪個"],
+];
+const HINT_FLOW = {
+  think: "玩家選擇和AI選擇差不多，就直接出牌；差比較多才會停下來標出勝率，讓你決定照原本的出，還是改選。",
+  show: "輪到你時要算一下，算好才會標出來，不等也可以直接選。",
+};
+function hintLegend(mode) {
+  if (!HINT_FLOW[mode]) return "";
+  const rows = HINT_LEGEND.filter(([kind]) => kind !== "mine" || mode === "think");
+  return `<div class="legend"><p>${HINT_FLOW[mode]}</p><dl>${rows.map(([kind, name, why]) => `<dt><i class="${kind}">52%</i>${name}</dt><dd>${why}</dd>`).join("")}</dl>
+    <p class="sub">框上的數字是估計勝率：AI 猜對手的手牌和雙方牌組的順序，模擬很多次算出來的，只是參考，不是標準答案。AI 對手也看不到你的手牌。</p></div>`;
+}
+function playPage() {
+  const setup = STATE.setup, levels = LEVELS.filter(([key]) => setup.ais.includes(key));
+  const level = ([k, t, why]) => `<button class="level" aria-pressed="${SEL.ai === k}" data-pick="ai" data-k="${k}"><b>${t}</b><span>${why}</span></button>`;
+  return `<div class="seats">${seatHtml("deck")}<i>VS</i>${seatHtml("ai_deck")}</div>
+    ${levels.length > 1 ? `<h2>對手</h2><div class="levels">${levels.map(level).join("")}</div>` : ""}
+    ${setup.model ? `<h2>AI 提示 <small>對戰中隨時可以換</small></h2><div class="levels three">${HINT_MODES.map(([key, label]) => `<button class="level" aria-pressed="${hintMode === key}" data-hintset="${key}"><b>${label}</b><span>${HINT_WHY[key]}</span></button>`).join("")}</div>${hintLegend(hintMode)}` : ""}
+    <div class="startrow"><span class="spacer"></span>
+      <button class="btn" data-do="watch" title="用上面兩副牌，雙方都由 AI 操作，在新分頁自動播放">看 AI 對打</button><button class="btn main go" data-do="start">開始對戰</button></div>`;
+}
+function matchPage() {
+  return `<div class="seats one">${seatHtml("deck")}<div class="about"><h2>模擬賽</h2><p>全程沒有提示。對手是 AI，推し照近期入賞的比例抽，開打前只看得到推し。</p><button class="btn main go" data-do="match">開始模擬賽</button></div></div>
+    ${matchesHtml() || `<p class="sub">打完模擬賽，這裡會列出你對每種推し的戰績。</p>`}`;
+}
+function gamesPage() {
+  const when = (t) => t.replace(/^\d{4}(\d\d)(\d\d)_(\d\d)(\d\d).*/, "$1/$2 $3:$4");
+  // 名稱是「我方（牌組）」「敵方 強度（牌組）」：換成雙方推し的卡圖
+  const who = (t) => { const said = (t.match(/（(.+)）$/) || [])[1], key = deckOf(said) ? said : Object.keys(STATE.setup.decks).find((x) => deckName(x) === said), o = key ? null : Object.keys(CARDS).find((number) => CARDS[number].type === "oshi_holomem" && CARDS[number].name === said), ai = (t.match(/ (\S+?)（/) || [])[1]; return deckOf(key) ? { n: faceOf(deckOf(key), oshiOf(key, 0)), name: deckName(baseOf(key)), ai: ai ? levelName(ai) : "" } : o ? { n: o, name: said, ai: ai ? levelName(ai) : "" } : null; };
+  const pair = (record) => {
+    const list = [...record.names].sort((a, b) => b.startsWith("我方") - a.startsWith("我方")).map(who);
+    if (list[0] && !list[1] && record.oshi && CARDS[record.oshi]) list[1] = { n: record.oshi, name: CARDS[record.oshi].name, ai: "" };  // 模擬賽的對手不一定在選單裡
+    if (list.length < 2 || list.includes(null)) return `<span>${escapeHtml(record.names.map(niceName).join(" 對 "))}</span>`;
+    const side = (x) => `<span class="gs">${cardFace(x.n)}<span><b>${escapeHtml(x.name)}</b>${x.ai ? `<small>${escapeHtml(x.ai)}</small>` : ""}</span></span>`;
+    return `<span class="gp">${side(list[0])}<i>VS</i>${side(list[1])}${record.match ? `<em>模擬賽</em>` : ""}</span>`;
+  };
+  const tools = `<span class="spacer"></span><button class="btn" data-do="export" title="把所有打完的對局和覆盤存成一個檔案">匯出紀錄</button><button class="btn" data-do="import" title="讀進之前匯出的檔案。已經有的對局不會被蓋掉">匯入紀錄</button>`;
+  return `<div class="gamehead"><h2>最近的對局</h2>${tools}</div><div class="games">${HISTORY.map((record) => `<div class="gamerow ${record.won ? "won" : record.won === false ? "lost" : ""}"><span class="r ${record.won ? "w" : record.won === false ? "l" : ""}">${record.won === null ? "平手" : record.won ? "勝" : "敗"}</span>${pair(record)}<small>${when(record.time)}</small><span>${gameLinks(record)} <button class="btn" data-do="delete" data-rec="${escapeHtml(record.record)}" ${STATE.analysis.status === "running" && STATE.analysis.record === record.record ? `disabled title="分析完才能刪除"` : ""}>刪除</button></span></div>`).join("") || `<div class="sub">還沒有打完的對局。</div>`}</div>`;
+}
+function drawLobby() {
+  const game = STATE.game, box = $("lobby");
+  if (!Object.keys(STATE.setup.decks).length) { box.innerHTML = "<p>目前沒有可以用的牌組。</p>"; return; }
+  const resume = game && !game.result && !PICK ? `<div class="resume"><b>有一場還沒打完</b><span>第 ${game.snap.turn} 回合・${escapeHtml(game.names.map(niceName).join(" 對 "))}</span><span class="spacer"></span><button class="btn" data-do="abandon">放棄</button><button class="btn main" data-do="resume">繼續打</button></div>` : "";
+  const nav = `<nav class="pages">${PAGES.map(([key, t]) => `<button data-page="${key}" class="${PAGE === key ? "on" : ""}" ${PAGE === key ? 'aria-current="page"' : ""}>${t}</button>`).join("")}</nav>`;
+  box.classList.toggle("picking", !!PICK);
+  INSPECT = $("deckpop").classList.contains("on") ? "deckinspect" : PICK ? "pickinspect" : "inspect";
+  const at = PICK && box.querySelector(".poshi") ? box.querySelector(".poshi").scrollTop : 0;
+  box.innerHTML = PICK ? pickPage() : `${nav}${resume}${{ play: playPage, match: matchPage, games: gamesPage, about: aboutPage }[PAGE]()}${WEB && PAGE !== "about" ? `<p class="notice">非官方的粉絲作品，不營利。</p>` : ""}`;
+  if (PICK) { box.querySelector(".poshi").scrollTop = at; inspect(faceOf(deckOf(SEL[PICK]), oshiOf(SEL[PICK], SEL[PICK === "deck" ? "oshi" : "ai_oshi"]))); }  // 右邊先放推し的完整效果
+}
+// 最近的對局：分析過的看覆盤，沒分析的可以補
+function gameLinks(record) {
+  const an = STATE.analysis, link = (file, label) => `<a class="btn" href="/replays/${encodeURIComponent(file)}" target="_blank">${label}</a>`;
+  if (an.record === record.record && an.status === "running") return progressHtml();
+  if (record.review) return link(record.review, "看覆盤");
+  const fail = an.record === record.record && an.status === "error" ? `<span class="err">分析沒有完成</span>` : "";
+  return `${fail}${STATE.setup.analyze ? `<button class="btn" data-do="analyze" data-rec="${escapeHtml(record.record)}" ${an.status === "running" ? `disabled title="正在分析另一場"` : ""}>分析</button> ` : ""}${record.replay ? link(record.replay, "看回放") : ""}`;
+}
+const percentDone = () => { const [k, n] = (STATE.analysis.progress.match(/\d+/g) || [0, 1]).map(Number); return Math.round((100 * k) / (n || 1)); };
+const progressHtml = () => `<div class="progress" title="AI 正在重看這場，約 ${STATE.setup.minutes} 分鐘${typeof SITE === "undefined" ? "" : "，先不要關掉這個分頁"}"><div class="anbar" style="width:${percentDone()}%"></div></div>`;
+async function analyze(record) {
+  try { STATE.analysis = (await ask("/api/analyze", record ? { record } : {})).analysis; } catch (error) { alert(error.message); }
+  render();
+  pollState();
+}
+// 說明：只有瀏覽器版有
+function aboutPage() {
+  const link = (u, label) => `<a href="${u}" target="_blank" rel="noopener noreferrer">${label}</a>`;
+  return `<div class="aboutpage">
+    <section><h2>這是什麼</h2>
+      <p>hololive OFFICIAL CARD GAME（日版）的練習網站：和 AI 對打，看每個選擇的估計勝率，打完可以分析整場，看哪些選擇和 AI 差最多。</p>
+      <p><b>這是非官方的粉絲作品，不營利</b>。卡圖、卡片名稱、卡片文字和相關內容的權利屬於 © COVER。規則和卡片效果以${link("https://hololive-official-cardgame.com/", "官方網站")}為準，這裡可能有錯。</p>
+      <p>估計勝率是 AI 自己模擬很多場算出來的，只是參考，不是標準答案。</p></section>
+    <section><h2>使用前要知道</h2><ul>
+      <li>所有計算都在你的瀏覽器裡進行，不會把你的對局傳出去。</li>
+      <li>第一次要下載約 20 MB，卡圖看到時才另外下載，建議用 Wi-Fi。之後通常會快很多。</li>
+      <li>對局紀錄只存在這個瀏覽器。<b>清除網站資料、換瀏覽器或用無痕視窗，紀錄就看不到了</b>，可以使用「對局紀錄」匯出。</li>
+      <li>分析覆盤要幾分鐘，而且會用到比較多記憶體。分析時不要關掉分頁。</li></ul></section>
+    <section><h2>用到的資源</h2><p>卡片資料：${link("https://github.com/Qrimpuff/hocg-fan-sim-assets", "hocg-fan-sim-assets")}。入賞牌組：${link("https://hocg-logs.holotune.jp/", "hOCG Logs")}、${link("https://decklog.bushiroad.com/", "DeckLog")}。</p></section></div>`;
+}
+function download(data, name) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: "application/json" }));
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}
+// 匯出、匯入對局紀錄（holotcg/backup.py）
+async function exportGames() {
+  try {
+    const got = await ask("/api/export"), n = Object.keys(got.games).length, t = new Date(), two = (x) => String(x).padStart(2, "0");
+    if (!n) { alert("還沒有打完的對局可以匯出。"); return; }
+    download(got, `hololive對局_${t.getFullYear()}${two(t.getMonth() + 1)}${two(t.getDate())}_${n}場.json`);
+  } catch (error) { alert(`沒有匯出成功：${error.message}`); }
+}
+function importGames() {
+  const input = document.createElement("input");
+  input.type = "file"; input.accept = ".json,application/json";
+  input.onchange = async () => {
+    if (!input.files.length) return;
+    let data;
+    try { data = JSON.parse(await input.files[0].text()); } catch { alert("讀不懂這個檔案，請選匯出的 .json 檔。"); return; }
+    try {
+      const r = await ask("/api/import", data);
+      alert([`匯入 ${r.added} 場`, r.reviews && `覆盤 ${r.reviews} 份`, r.skipped && `${r.skipped} 場已經有了，沒有動`, r.bad && `${r.bad} 場內容有問題，沒有匯入`].filter(Boolean).join("\n"));
+      askHistory();
+    } catch (error) { alert(`沒有匯入成功：${error.message}`); }
+  };
+  input.click();
+}
+const saveSelection = () => localStorage.setItem("lobby", JSON.stringify(SEL));
+$("lobby").addEventListener("input", (event) => { if (event.target.closest("[data-find]")) { FIND.q = event.target.value; FIND.page = 0; drawLists(); } });  // 只重畫清單，輸入法才不會被打斷
+$("lobby").addEventListener("click", (event) => {
+  if (deckClick(event, $("lobby"), drawLobby)) return;
+  const hs = event.target.closest("[data-hintset]");
+  if (hs) { setHint(hs.dataset.hintset); $("lobby").querySelector(`[data-hintset="${hintMode}"]`).focus({ preventScroll: true }); return; }
+  const p = event.target.closest("[data-pick]"), d = event.target.closest("[data-do]"), list = event.target.closest("[data-list]"), turn = event.target.closest("[data-turn]"), only = event.target.closest("[data-only]"), t = event.target.closest("[data-page]");
+  if (t) { PAGE = t.dataset.page; drawLobby(); $("lobby").querySelector(`[data-page="${PAGE}"]`).focus({ preventScroll: true }); return; }
+  if (list) {
+    const side = list.dataset.list;
+    SEL[side] = list.dataset.k; SEL[side === "deck" ? "oshi" : "ai_oshi"] = 0;
+    saveSelection(); drawLobby();
+    $("lobby").querySelector(`[data-list="${side}"][data-k="${SEL[side]}"]`).focus({ preventScroll: true });
+    return;
+  }
+  if (turn) {
+    FIND.page = Number(turn.dataset.turn); drawLists();
+    $("lists").querySelector('[aria-current="page"]').focus({ preventScroll: true });
+    return;
+  }
+  if (only) { FIND.only = only.dataset.only; FIND.page = 0; drawLobby(); $("lobby").querySelector(`[data-only="${FIND.only}"]`).focus({ preventScroll: true }); return; }
+  if (p) {
+    if (p.dataset.pick !== "ai" && baseOf(SEL[p.dataset.pick]) === p.dataset.k) return;  // 已經選了這種推し：不要把牌組換回預設
+    SEL[p.dataset.pick] = p.dataset.k; FIND.page = null;
+    if (p.dataset.pick === "deck") SEL.oshi = 0;
+    if (p.dataset.pick === "ai_deck") SEL.ai_oshi = 0;
+    saveSelection(); drawLobby();
+    const again = $("lobby").querySelector(`[data-pick="${p.dataset.pick}"][data-k="${p.dataset.k}"]`);
+    if (again) again.focus({ preventScroll: true });
+  } else if (d) {
+    const act = d.dataset.do;
+    if (d.tagName === "A") event.preventDefault();
+    if (act === "deck") openDeck(true, 0);
+    if (act === "foe") openDeck(true, 1);
+    if (act === "pick" || act === "picked") { PICK = act === "pick" ? d.dataset.side : null; Object.assign(FIND, { only: "", q: "", page: null }); drawLobby(); scrollTo(0, 0); }
+    if (act === "resume") showLobby(false);
+    if (act === "abandon") abandonGame();
+    if (act === "analyze") analyze(d.dataset.rec);
+    if (act === "delete") deleteGame(d.dataset.rec);
+    if (act === "start") startGame();
+    if (act === "match") startGame(true);
+    if (act === "watch") watchGame();
+    if (act === "export") exportGames();
+    if (act === "import") importGames();
+  }
+});
+$("lobby").addEventListener("mouseover", (event) => { const el = event.target.closest(".pdeck [data-card]"); if (el) inspect(el.dataset.card); });
+$("lobby").addEventListener("change", (event) => {
+  const k = event.target.dataset.set;
+  if (!k) return;
+  SEL[k] = Number(event.target.value);
+  saveSelection();
+  drawLobby();
+});
+function startGame(match = false) {
+  if (busy) return;
+  if (STATE.game && !STATE.game.result && !confirm("上一場還沒打完。開新的一場會放棄它，確定嗎？")) return;
+  LOBBY = false;
+  openDeck(false);
+  post("/api/new", match === true ? { ...SEL, match } : SEL);
+}
+
+async function abandonGame() {
+  if (busy || PLAY || !confirm("要放棄這場對局嗎？不算輸贏，也不會留下紀錄，不能復原。")) return;
+  try { STATE = await ask("/api/abandon"); hint = THINK = null; render(); } catch (error) { alert(error.message); }
+}
+async function deleteGame(record) {
+  if (busy || !confirm("要刪除這場對局嗎？回放和覆盤會一起刪掉，不能復原。")) return;
+  try { STATE = await ask("/api/delete", { record }); await askHistory(); } catch (error) { alert(error.message); }
+}
+
+// 看 AI 對打：雙方都是 AI，用選好的兩副牌，在新分頁自動播放
+async function watchGame() {
+  const newTab = window.open("about:blank");  // 要在點下去的當下開，不然會被瀏覽器擋掉
+  try {
+    const r = await ask("/api/watch", SEL);
+    const at = `/replays/${r.file}#auto`;
+    if (typeof SITE !== "undefined") await SITE.show(newTab, at); else if (newTab) newTab.location = at; else location.href = at;
+  } catch (error) { if (newTab) newTab.close(); alert(error.message); }
+}
+
+// 打完：結果、回放和分析放在托盤
+function resultHtml() {
+  const game = STATE.game, other = STATE.analysis.status === "running" && STATE.analysis.record !== game.record;  // 正在分析以前的某一場
+  const an = STATE.analysis.record === game.record ? STATE.analysis : { status: null, progress: "" }, draw = game.result[0] === "draw", won = !draw && game.result[1] === game.me;
+  const file = (file) => `/replays/${encodeURIComponent(file)}`;
+  const learn = !STATE.setup.analyze ? `<p class="tabout">目前不能分析這場</p>`
+    : an.status === "running" ? `<div class="waiting">AI 正在重看這場，約 ${STATE.setup.minutes} 分鐘${typeof SITE === "undefined" ? "" : "，先不要關掉這個分頁"}（<span id="anstep">${escapeHtml(an.progress)}</span>）</div>${progressHtml()}`
+    : an.status === "error" ? `<div class="error">這場分析沒有完成，請再試一次。</div>` : "";
+  const cta = !STATE.setup.analyze || an.status === "running" ? "" : an.status === "done" ? `<a class="btn main" href="${file(an.file)}" target="_blank">打開覆盤</a>` : `<button class="btn main" id="analyze" ${other ? `disabled title="正在分析另一場，好了再按"` : ""}>分析這場</button>`;
+  return `<div class="outcome ${won ? "w" : "l"}">${draw ? "平手" : won ? "你贏了！" : game.resigned ? "你投降了" : "你輸了"}</div>
+    <div class="tabout">第 ${game.snap.turn} 回合結束・剩餘生命 你 ${game.snap.players[game.me].life.length}：${game.snap.players[1 - game.me].life.length} 對手</div>${learn}
+    <div class="acts">${cta}<button class="btn" id="again">${game.match ? "再打一場模擬賽" : "同樣設定再打一場"}</button><button class="btn" id="lobbyBtn">回大廳</button><a class="btn" href="${file(game.replay)}" target="_blank">看回放</a></div>`;
+}
+
+// AI 欄的勝率：推薦的選項有幾成勝率。輪到對手時留著上一次的
+let RATE = { game: "", v: null };
+function drawMeter() {
+  const el = $("meter"), game = STATE.game;
+  if (!el) return;
+  if (RATE.game !== game.record) RATE = { game: game.record, v: null };
+  if (hint && !hint.only) RATE.v = hint.rates[hint.best];
+  el.hidden = hintNow() === "off" || RATE.v === null || !!game.result;
+  if (el.hidden) return;
+  const p = Math.round(100 * RATE.v);
+  el.innerHTML = `<div class="top"><span>你的估計勝率</span><b>${p}%</b></div><div class="track"><div style="width:${p}%"></div></div>`;
+}
+
+function render() {
+  if (!STATE) return;
+  const game = STATE.game;
+  if (!game && !busy) LOBBY = true;
+  document.body.classList.toggle("lobby", LOBBY || !game);
+  document.body.classList.toggle("wide", !LOBBY && !!game);  // 對戰用寬版畫面（theme.css 最後一段）
+  ANIM.wide = !LOBBY && !!game && matchMedia("(min-width: 1101px) and (min-aspect-ratio: 4/3)").matches;
+  const bar = $(LOBBY || !game ? "topbar" : "sidetools");  // 對戰時上面那一排收進右欄，桌子可以大一點
+  if ($("navtools").parentNode !== bar) bar.appendChild($("navtools"));
+  $("resign").hidden = !game || !!game.result;
+  $("resign").disabled = busy || !!PLAY;
+  document.body.classList.toggle("match", !!(game && game.match));  // 不能切換提示
+  if (LOBBY || !game) { MOUSE.moves = []; if (LOBBY) drawLobby(); return; }
+  NAMES = game.names.map(niceName);
+  SIDES = game.me === 0 ? ["我方", "敵方"] : ["敵方", "我方"];
+  const snap = currentSnap();
+  $("board").innerHTML = tableHtml(snap, PLAY ? PLAY.prev : snap, game.me);  // 自己坐在下面
+  const log = PLAY ? game.log.slice(0, game.log.length - PLAY.n + PLAY.i + 1) : game.log;
+
+  const turnInfo = snap.turn > 0 ? `第 ${snap.turn} 回合・${SIDES[snap.turn_player]}的回合・${STEP[snap.step] || snap.step}步驟` : "開局準備";
+  let body = "";
+  if (PLAY) {
+    const list = PLAY.i >= 0 ? log[log.length - 1] : null;
+    body = `<div class="prompt">${list ? `<span class="p${list.actor}">${SIDES[list.actor]}</span>：${bold(escapeHtml(list.text))}` : "…"}</div>`;
+  } else if (game.result) {
+    body = `<div class="prompt">對局結束</div>`;
+  } else if (busy) {
+    body = `<div class="waiting">AI 思考中…</div>`;
+  } else if (game.decision) {
+    body = `<div class="prompt">${bold(escapeHtml(game.decision.prompt))}</div>
+      ${game.decision.about ? `<div class="about">這張卡的效果：${bold(escapeHtml(game.decision.about))}</div>` : ""}
+      ${game.decision.options.length > 1 ? `<div id="hintnote"></div>` : ""}
+      <div class="waiting" id="mousetip"></div>${canHtml(game)}`;
+  }
+  $("mid").innerHTML = `<div class="turninfo">${game.match ? `模擬賽・${turnInfo}` : turnInfo}</div><div class="meter" id="meter" hidden></div>${body}${lastHtml()}`;
+  drawMeter();
+  if (!PLAY && !busy && game.decision && hintNow() !== "off") {
+    // 只有一個選項（設定完成、只剩一張能選、只能結束）也要框：答案只有一個，不用等算完，先想再看時也直接框
+    if (game.decision.options.length === 1) {
+      hint ||= { only: true, rates: {}, best: game.decision.options[0].i, close: {} };
+      if (hint.only && hintNow() === "show") askHint();
+    } else if (revealed()) hint = THINK.h; else if (!hint) askHint();
+  }
+
+  if (SHOWN !== game.record && INSPECT === "inspect") { SHOWN = game.record; inspect(snap.players[game.me].oshi); }  // 還沒指任何卡時，左欄先放自己的推し：技能隨時要看
+  wireMouse();
+  if (!busy && !PLAY && game.decision) showHint();
+  const ab = $("analyze");
+  if (ab) ab.onclick = () => analyze();
+  if ($("again")) $("again").onclick = () => startGame(!!game.match);
+  if ($("lobbyBtn")) $("lobbyBtn").onclick = () => showLobby(true);
+}
+
+// 這一步還能做的事：只列規則上能做的種類，不是建議。指著哪一種，桌上就只亮能做它的卡。模擬賽不列
+const CAN = [["place", "enter", "上場"], ["bloom", "bloom", "Bloom"], ["collab", "link", "聯動"], ["support", "use", "支援卡"], ["oshi_skill", "star", "推し技能"], ["activate", "gift", "贈禮"], ["baton", "swap", "交棒"], ["arts", "sword", "攻擊"]];
+function canHtml(game) {
+  if (game.match || !["main", "performance"].includes(game.decision.kind)) return "";
+  const has = new Set(game.decision.options.map((option) => option.action[0])), list = CAN.filter(([key]) => has.has(key));
+  return `<div class="can"><small>${list.length ? "還能做" : "沒有其他能做的事了"}</small>${list.map(([k, i, t]) => `<span data-can="${k}">${icon(i, t)}${t}</span>`).join("")}</div>`;
+}
+$("mid").addEventListener("mouseover", (event) => {
+  const target = event.target.closest("[data-can]"), kinds = target && STATE.game && STATE.game.decision ? STATE.game.decision.options.filter((option) => option.action[0] === target.dataset.can).map((option) => option.i) : null;
+  const on = kinds && MOUSE.moves.filter((move) => move.src && kinds.includes(move.i)).flatMap((move) => srcEls(move.src));
+  boardAll(".can-pick").forEach((el) => el.classList.toggle("dim", !!on && !on.includes(el)));
+});
+$("mid").addEventListener("mouseleave", () => boardAll(".dim").forEach((el) => el.classList.remove("dim")));
+
+// 滑鼠指到桌上的卡，左欄就放大顯示
+$("board").addEventListener("mouseover", (event) => {
+  const el = event.target.closest("[data-card]");
+  if (el && !PLAY) inspect(el.dataset.card, el.dataset.uid !== undefined ? Number(el.dataset.uid) : undefined);
+});
+
+// 分析中：每 2 秒問一次進度。問不到（斷線、太久沒回）就再問，不能停，不然畫面會一直卡在「分析中」
+let polling = 0;
+function pollState() {
+  clearTimeout(polling);
+  if (STATE && STATE.analysis.status === "running") polling = setTimeout(askProgress, 2000);
+}
+async function askProgress() {
+  const now = () => (STATE.game ? STATE.game.record : null), rec = now(), was = STATE.analysis.status;  // 沒有對局（在大廳補分析）也要追
+  try {
+    const response = await fetch("/api/state", { signal: AbortSignal.timeout(10000) });
+    const data = await response.json();
+    if (!busy && !PLAY && now() === rec) {  // 等的時候開了新的一場：不要蓋掉
+      STATE.analysis = data.analysis;  // 只換進度：可能正在打另一場，不能把桌面重畫掉
+      if (was !== data.analysis.status) { if (LOBBY || (STATE.game && STATE.game.result)) render(); askHistory(); }
+      else { document.querySelectorAll(".anbar").forEach((el) => (el.style.width = `${percentDone()}%`)); if ($("anstep")) $("anstep").textContent = data.analysis.progress; }
+    }
+  } catch { /* 下一次再問 */ }
+  pollState();
+}
+
+__MOUSE_JS__
+
+fetch("/api/state").then((response) => response.json()).then((data) => { STATE = data; initLobby(); render(); pollState(); askHistory(); });  // 分析到一半重新整理：接著追進度
+</script>
+</body>
+</html>

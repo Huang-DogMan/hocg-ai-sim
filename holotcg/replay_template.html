@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<style>
+__BOARD_CSS__
+.advice { margin-top: 8px; padding: 8px 10px; border-left: 4px solid var(--accent); background: #e3edf8; border-radius: 4px; font-size: 13.5px; line-height: 1.5; min-height: 4.2em; }
+.advice b { color: var(--accent); } .advice .second { color: #7a4b00; }
+.opts .tag.ai { background: #e6c700; color: #4a3d00; } .opts .tag.me { background: #0f6fb0; color: #fff; } .opts .dim { color: var(--muted); }
+#advText .line { margin-top: 8px; font-size: 13.5px; } #advText .line ol { margin: 4px 0 0 1.4em; padding: 0; } #advText .line li { margin: 2px 0; }
+.advice.ai { border-color: #e6c700; background: #fffbe0; } .advice.ai b { color: #7a6500; } .advice.mine { border-color: #0f6fb0; background: #e3f1fb; } .advice.mine b { color: #0f6fb0; }
+.about { font-size: 13px; color: var(--muted); margin-top: 2px; }
+#adv { flex: none; } #adv.open { flex: 1 1 0; min-height: 0; } #advText { overflow-y: auto; padding: 0 10px 10px; min-height: 0; }
+@media (max-width: 900px) { #adv.open { flex: none; } }  /* 直排時高度照內容 */
+#advText .advice { margin-top: 6px; min-height: 0; }
+/* 卡桌和對打一樣大（不然格子沒對準）；有勝率曲線時才縮小 */
+main:has(#curveBox:not([hidden])) { --extra: 42px; --minH: 100px; } main:has(#curveBox.open:not([hidden])) { --extra: 118px; }
+#curveBox { margin-bottom: 8px; } #curveBox .foldbar { display: flex; gap: 4px; } #curveBox .curve { padding: 0 10px 6px; } #curveBox svg { height: 70px; } #missNote { margin-left: 12px; } #curveNow { margin-left: auto; font-weight: 400; color: var(--muted); }
+.miss { color: #e07b00; font-weight: 700; }
+#learn { flex: none; } #learnText { padding: 0 12px 10px; font-size: 14px; line-height: 1.55; } #learnText .les { display: block; width: 100%; text-align: left; margin-top: 6px; padding: 8px 10px; border: 1px solid var(--line, #ddd); border-left: 4px solid #e07b00; border-radius: 6px; background: none; color: inherit; font: inherit; cursor: pointer; } #learnText .les.on { background: rgba(224,123,0,.12); } #learnText .les b { display: block; }
+/* 上下兩塊的位置固定，換步驟時不會跳來跳去 */
+@media (min-width: 901px) { main .side .midbar { flex: none; height: 128px; } }
+@media (min-width: 901px) and (max-width: 1350px) { main .side, main .side:has(.logbox.open) { height: calc(100vh - 62px); min-height: 560px; } }
+@media (min-width: 1600px) { main .side .midbar { height: 160px; } }
+/* 標在桌上：黃色是 AI選擇的，藍色是實際選的；實線是用哪張卡，虛線是用在哪裡 */
+.hintbox.mine { outline: 4px solid #39b6ff; outline-offset: -3px; } .hintbox.mine span { top: auto; bottom: -11px; background: #0f6fb0; white-space: nowrap; }
+.hintbox.best { z-index: auto; } .hintbox span { z-index: 3; }  /* 兩個框疊在同一張卡時，字都在框的上面 */
+.hintbox.best span { white-space: nowrap; font-size: 14px; } .hintbox.to { outline-style: dashed; outline-width: 3px; box-shadow: none; }
+__THEME_CSS__
+</style>
+</head>
+<body>
+<header>
+  <h1>__TITLE__</h1>
+  <span class="meta" id="meta"></span>
+  <details class="more" open><summary id="setname">視角、動畫、音效</summary>
+  <label>視角
+    <select id="view">
+      <option value="all">看得到雙方的牌</option>
+      <option value="0" data-side="0">P1 看得到的</option>
+      <option value="1" data-side="1">P2 看得到的</option>
+    </select>
+  </label>
+  <span id="animBox"></span>
+  </details>
+</header>
+<main>
+  <div class="inspect" id="inspect">點卡片看詳細資料；點牌組或存檔區看內容。</div>
+  <section class="board">
+    <div class="foldbox" data-fold="curve" data-open id="curveBox" hidden>
+      <button class="foldbar">勝率曲線<span class="miss" id="missNote"></span><span id="curveNow"></span></button>
+      <div class="curve">
+        <svg id="curve" aria-label="勝率曲線，點圖上可以跳到那一步" viewBox="0 0 1000 120" preserveAspectRatio="none"></svg>
+      </div>
+    </div>
+    <div id="board"></div>
+  </section>
+  <aside class="side">
+    <div class="foldbox" data-fold="learn" data-open id="learn" hidden><button class="foldbar">和 AI 差最多的選擇</button><div id="learnText"></div></div>
+    <div class="controls">
+      <div class="btns">
+        <button id="first" title="開頭（Home）">⏮</button>
+        <button id="prevTurn" title="上一回合（PageUp）">«</button>
+        <button id="prev" title="上一步（←）">‹</button>
+        <button id="play" title="自動播放（空白鍵）">▶ 播放</button>
+        <button id="next" title="下一步（→）">›</button>
+        <button id="nextTurn" title="下一回合（PageDown）">»</button>
+        <button id="last" title="結尾（End）">⏭</button>
+      </div>
+      <input type="range" id="slider" min="0" value="0">
+      <div class="pos" id="pos"></div>
+    </div>
+    <div class="midbar" id="mid"></div>
+    <div class="foldbox" data-fold="now" data-open id="adv" hidden><button class="foldbar">這一步的選擇</button><div id="advText"></div></div>
+    <div class="foldbox logbox" data-fold="log"><button class="foldbar">對戰紀錄</button><div id="legend"></div><div class="log" id="log"></div></div>
+  </aside>
+</main>
+<script>
+const DATA = __REPLAY_DATA__;
+const CARDS = DATA.cards, ART = DATA.art || {};
+const FRAMES = DATA.frames;
+const NAMES = DATA.players;
+let idx = 0, timer = null, ready = false, drawn = -1, shown = -1, moving = false;
+
+function viewer() { const v = $("view").value; return v === "all" ? null : Number(v); }
+let OVER = null;  // 開局重抽的動畫中途的場面
+function currentSnap() { return OVER || shownSnap(idx); }
+
+__BOARD_JS__
+const ME = DATA.me ?? 0;  // 坐在下面的玩家；和 AI 的對局是人
+const bottom = () => viewer() ?? ME;
+function table() { const snap = currentSnap(), me = snap.pending ? snap.pending.player : ME; return { me, snap: snap, side: me === bottom() ? "mine" : "theirs" }; }
+SIDES = DATA.sides || SIDES;
+document.querySelectorAll("[data-side]").forEach((el) => { if (DATA.me != null && Number(el.dataset.side) !== DATA.me) { el.remove(); return; } el.textContent = el.textContent.replace(/^P[12]/, SIDES[el.dataset.side]); });
+if (DATA.me == null) { $("view").closest("label").style.display = "none"; $("setname").textContent = "動畫、音效"; }  // AI 對打：一律看得到雙方的牌
+
+const AN = DATA.analysis;
+linkLooks(FRAMES.map((frame) => frame.snap));
+
+// 照順序放回牌組：和對打一樣，先把順序選完再一起放。引擎一次記一張，
+// 所以還沒選完的那幾步，桌面停在開始放之前、選過的標 1、2、3……，最後一步才一起放
+const cardOf = (f) => (f.card ? f.card : f.raw && typeof f.raw[1] === "string" ? f.raw[1] : null);
+const PUTTING = [];  // 第幾步 → {start 開始放之前是第幾步, cards 選到目前的順序, f 最後一步才有：合起來的一格}
+for (const { f: frame, first, last } of joinPuts(FRAMES.map((x) => ({ ...x, kind: x.raw && x.raw[0], card: cardOf(x) }))))
+  for (let i = first; first < last && i <= last; i++) PUTTING[i] = { start: first - 1, cards: FRAMES.slice(first, i + 1).map(cardOf), f: i === last ? frame : null };
+function shownSnap(i) {
+  const frame = FRAMES[i], putting = PUTTING[i];
+  return putting && !putting.f ? { ...FRAMES[putting.start].snap, pending: frame.snap.pending, picked: { player: frame.actor, cards: putting.cards } } : frame.snap;
+}
+
+// 勝率模型說 i 比推薦的低 5% 以上，實際模擬到分出勝負卻沒有比較低：兩種估計結論相反，分不出好壞，不算失誤
+// 自己選的另外多打幾場複查過（check），以它為準；其他選項看一般的場數
+const unsureAt = (decision, i, best) => !!decision.advice && i >= 0 && i !== best && !decision.advice.close[i] && (decision.check && decision.check.i === i ? !decision.check.worse : decision.options[i].rate >= decision.options[best].rate);
+
+// 圍棋 AI 的形式：只列數字。平常只看 AI選擇和玩家選擇（勝率模型）、兩種打法差在哪；其他選項和接下來的順序點開才看。
+// 模擬到分出勝負的結果不列出來，只用來判斷要不要標「?」（並列兩種數字會很亂）
+// 第 i 步的第 k 個選項：用卡圖表示
+const OPENED = new Set();  // 點開過的「其他選項」「接下來怎麼打」：換到別步也維持打開
+const more = (key, title, html) => (html ? `<details class="more" data-more="${key}"${OPENED.has(key) ? " open" : ""}><summary>${title}</summary>${html}</details>` : "");
+const optionHtml = (i, decision, k, s) => actionHtml(((DATA.pics || {})[i] || [])[k], decision.player, actionText(decision.options[k], s).text);
+function showTable() {
+  const decision = AN && AN.decisions[String(idx)];
+  if (!decision) return "";
+  const advice = decision.advice, pct = (rate) => `${Math.round(100 * rate)}%`;
+  const mine = decision.options.findIndex((option) => JSON.stringify(option.action) === JSON.stringify(decision.chosen));
+  const rates = advice ? advice.rates : decision.options.map((option) => option.rate), best = advice ? advice.best : rates.indexOf(Math.max(...rates));
+  const snap = currentSnap(), text = (i) => optionHtml(idx, decision, i, snap);
+  const row = (i) => {
+    const gap = Math.round(100 * (rates[best] - rates[i])), tags = [i === best ? '<span class="tag ai">AI選擇</span>' : "", i === mine ? `<span class="tag me">${DATA.me === decision.player ? "玩家選擇" : "實際選的"}</span>` : "", decision.played && JSON.stringify(decision.options[i].action) === JSON.stringify(decision.played) ? '<span class="tag">看答案後改選</span>' : ""].join("");
+    const diff = unsureAt(decision, i, best) ? `<span title="分不出好壞">?</span>` : gap > 0 ? `−${gap}` : "";
+    return `<tr class="${i === mine ? "chosen" : ""}"><td>${text(i)}${tags && `<span class="tags">${tags}</span>`}</td><td class="num"><b>${pct(rates[i])}</b></td><td class="num">${diff}</td></tr>`;
+  };
+  const main = [...new Set([best, mine])].filter((i) => i >= 0), rest = decision.options.map((option, i) => i).filter((i) => !main.includes(i)).sort((x, y) => rates[y] - rates[x]);
+  const table = (list) => (list.length ? `<table class="opts">${list.map(row).join("")}</table>` : "");
+  const line = (i, who) => stepsHtml(`${who}接下來`, text(i), advice && advice.line && advice.line[i]);
+  const unsure = decision.options.some((option, i) => unsureAt(decision, i, best));
+  const note = unsure ? `<div class="turninfo">「?」：勝率比 AI選擇低，但另外讓 AI 從這裡打到分出勝負，結果並沒有明顯比較差。兩種算法結論相反，分不出哪個比較好。</div>` : "";
+  const own = advice && advice.own ? `<div class="turninfo">玩家選擇的勝率，是照這回合實際的打法算的。</div>` : "";
+  const diff = decision.diff && diffParts(decision.diff, "AI選擇", "玩家選擇");
+  const steps = line(best, "AI選擇") + (mine >= 0 && mine !== best && advice && !advice.close[mine] && !unsureAt(decision, mine, best) ? line(mine, DATA.me === decision.player ? "玩家選擇" : "實際選的") : "");
+  return `${table(main)}${note}${diff ? `<div class="les">${diff.mean || diff.none}</div>${more("events", "會發生的事差在哪", diff.events && `<div class="les">${diff.events}</div>`)}` : ""}${more("rest", `其他 ${rest.length} 個選項`, table(rest))}${more("steps", "接下來怎麼打", steps && own + steps)}`;
+}
+
+// 第 i 個選擇時的動作 action，同一回合後面第幾個選擇才做；沒做是 -1
+function laterAt(i, action) {
+  const me = FRAMES[i].snap.pending.player, turn = FRAMES[i].snap.turn, key = JSON.stringify(action);
+  for (let j = i + 1; j + 1 < FRAMES.length && FRAMES[j].snap.turn === turn; j++) if (FRAMES[j + 1].actor === me && JSON.stringify(FRAMES[j + 1].raw) === key) return j;
+  return -1;
+}
+// 只是先後不同：推薦的事同一回合後面做了，而且那時的勝率沒有比較低。
+// 模擬時 AI 常常不會記得後面再做，晚做的選項會被低估，所以要看實際做的那一步
+function onlyOrder(i, o, rate, sim) {
+  const j = laterAt(i, o.action), decision = j < 0 ? null : AN.decisions[String(j)];
+  if (!decision) return false;
+  const index = decision.options.findIndex((option) => JSON.stringify(option.action) === JSON.stringify(o.action));
+  const then = index < 0 ? 0 : sim || !decision.advice ? decision.options[index].rate : decision.advice.rates[index];
+  return then >= rate - 0.05;
+}
+
+// 實際選擇的勝率比最好的選項低很多，而且信賴區間不重疊：標成「可能失誤」
+function mistakeMark(i) {
+  if (!DATA.analysis || i < 0) return "";
+  const decision = DATA.analysis.decisions[String(i)];
+  if (!decision) return "";
+  const mine = decision.options.findIndex((option) => JSON.stringify(option.action) === JSON.stringify(decision.chosen));
+  const advice = decision.advice;
+  if (advice) {  // 有勝率模型的推薦：只看它（和選項表同一種數字）
+    const gap = advice.rates[advice.best] - advice.rates[mine];
+    if (mine < 0 || advice.close[mine] || gap < 0.1 || unsureAt(decision, mine, advice.best) || onlyOrder(i, decision.options[advice.best], advice.rates[advice.best], false)) return "";
+    return ` <span class="tag" title="AI選擇的勝率 ${(advice.rates[advice.best] * 100).toFixed(0)}%，實際選的 ${(advice.rates[mine] * 100).toFixed(0)}%">可能失誤 −${(gap * 100).toFixed(0)}%</span>`;
+  }
+  const chosen = decision.options[mine];
+  const best = decision.options.reduce((a, b) => (b.rate > a.rate ? b : a));
+  if (chosen && best.rate - chosen.rate >= 0.1 && best.lo > chosen.hi && !onlyOrder(i, best, best.rate, true)) {
+    return ` <span class="tag" title="最好的選項勝率 ${(best.rate * 100).toFixed(0)}%，實際選的 ${(chosen.rate * 100).toFixed(0)}%">可能失誤 −${((best.rate - chosen.rate) * 100).toFixed(0)}%</span>`;
+  }
+  return "";
+}
+
+// 這場最該學的一兩件事：你的失誤裡，勝率差最多的兩個（同一回合只挑一個）。點了跳過去，細節看「這一步的選擇」
+function lessons() {
+  if (!AN || DATA.me === undefined || DATA.me === null) return [];
+  const all = FRAMES.map((_, i) => i).filter((i) => mistakeMark(i)).map((i) => {
+    const decision = AN.decisions[String(i)], advice = decision.advice;
+    const mine = decision.options.findIndex((option) => JSON.stringify(option.action) === JSON.stringify(decision.chosen));
+    return { i, d: decision, mine, best: advice ? advice.best : -1, gap: advice ? advice.rates[advice.best] - advice.rates[mine] : 0, turn: FRAMES[i].snap.turn };
+  }).filter((x) => x.best >= 0 && x.d.player === DATA.me).sort((a, b) => b.gap - a.gap);
+  const out = [];
+  for (const x of all) if (out.length < 2 && !out.some((y) => y.turn === x.turn)) out.push(x);
+  return out;
+}
+function drawLessons() {
+  if (!AN || DATA.me === undefined || DATA.me === null) return;
+  $("learn").hidden = false;
+  $("learnText").innerHTML = lessons().map((x) => `<button class="les" data-go="${x.i}"><span class="gap">勝率 −${Math.round(100 * x.gap)}%</span>第 ${x.turn} 回合</button>`).join("") || "這場沒有比 AI選擇低 10% 以上的選擇。";
+  $("learnText").onclick = (event) => { const b = event.target.closest("[data-go]"); if (b) go(Number(b.dataset.go)); };
+}
+
+function drawCurve() {
+  if (!AN || !AN.curve.length) return;
+  $("curveBox").hidden = $("adv").hidden = false;
+  const W = 1000, H = 120, n = FRAMES.length - 1 || 1;
+  const x = (i) => (i / n) * W, y = (v) => H - 6 - v * (H - 12);
+  const curve = AN.curve.map(([i, r, lo, hi]) => (ME === 0 ? [i, r, lo, hi] : [i, 1 - r, 1 - hi, 1 - lo]));  // 資料是玩家 0 的勝率
+  const pts = curve.map(([i, r]) => `${x(i).toFixed(1)},${y(r).toFixed(1)}`).join(" ");
+  const band = curve.map(([i, , lo]) => `${x(i).toFixed(1)},${y(lo).toFixed(1)}`)
+    .concat(curve.slice().reverse().map(([i, , , hi]) => `${x(i).toFixed(1)},${y(hi).toFixed(1)}`)).join(" ");
+  let turns = "";
+  let last = -1;
+  FRAMES.forEach((frame, i) => {
+    if (frame.snap.turn !== last) {
+      last = frame.snap.turn;
+      if (last > 0) turns += `<line x1="${x(i)}" x2="${x(i)}" y1="0" y2="${H}" stroke="#dcd9ea"/>`;
+    }
+  });
+  const miss = FRAMES.map((_, i) => i).filter((i) => mistakeMark(i));
+  if (miss.length) $("missNote").textContent = `可能失誤 ${miss.length} 步`;
+  turns += miss.map((i) => `<line x1="${x(i)}" x2="${x(i)}" y1="${H - 26}" y2="${H}" stroke="#c2601a" stroke-width="4" vector-effect="non-scaling-stroke"/>`).join("");
+  $("curve").innerHTML = `${turns}
+    <line x1="0" x2="${W}" y1="${y(0.5)}" y2="${y(0.5)}" stroke="#a39dc2" stroke-dasharray="4 4"/>
+    <polygon points="${band}" fill="rgba(70,200,255,.16)"/>
+    <polyline points="${pts}" fill="none" stroke="#1d99c1" stroke-width="2" vector-effect="non-scaling-stroke"/>
+    <line id="cursor" x1="0" x2="0" y1="0" y2="${H}" stroke="#534b88" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
+  $("curve").onclick = (event) => {
+    const box = $("curve").getBoundingClientRect();
+    go(Math.round(((event.clientX - box.left) / box.width) * n));
+  };
+}
+
+function drawCursor() {
+  const c = document.getElementById("cursor");
+  if (!c) return;
+  const n = FRAMES.length - 1 || 1;
+  c.setAttribute("x1", (idx / n) * 1000);
+  c.setAttribute("x2", (idx / n) * 1000);
+  const pt = AN.curve.reduce((best, p) => (p[0] <= idx ? p : best), AN.curve[0]);
+  const v = pt && (ME === 0 ? pt.slice(1) : [1 - pt[1], 1 - pt[3], 1 - pt[2]]).map((t) => (t * 100).toFixed(0));
+  $("curveNow").textContent = v ? `${SIDES[ME]}約 ${v[0]}%` : "";
+  $("curveNow").title = v ? `範圍 ${v[1]}～${v[2]}%${AN.curve_ahead ? `。往後打 ${AN.curve_ahead} 回合才估，所以和選項的勝率不同` : ""}` : "";
+}
+
+
+function render(at = idx, over = null, was = null) {
+  if (typeof at !== "number") at = idx;
+  OVER = over;
+  drawn = over ? -1 : at;
+  const frame = FRAMES[at];
+  const prev = was || shownSnap(Math.max(0, at - 1));
+  const snap = over || shownSnap(at);
+  $("board").innerHTML = tableHtml(snap, at === 0 ? snap : prev, bottom());
+  const turnInfo = snap.turn > 0 ? `第 ${snap.turn} 回合・${SIDES[snap.turn_player]} 的回合・${STEP[snap.step] || snap.step}步驟` : "開局準備";
+  const who = frame.actor === null ? "" : `<span class="p${frame.actor}">${SIDES[frame.actor]}</span>：`;
+  const effects = snap.turn_effects.length ? `<div class="turninfo">這回合的效果：${snap.turn_effects.map((effect) => bold(escapeHtml(effectText(snap, effect)))).join("、")}</div>` : "";
+  $("mid").innerHTML = `
+    <div class="turninfo extra">${turnInfo}${snap.result ? `・<b>${resultText(snap.result)}</b>` : ""}</div>
+    <div class="action">${who}${bold(escapeHtml(frame.action))}</div>
+    ${frame.changes.length ? `<ul class="extra">${frame.changes.map((c) => `<li>${bold(escapeHtml(c))}</li>`).join("")}</ul>` : ""}
+    ${effects}`;
+  const adv = showTable();
+  if (AN) $("advText").innerHTML = adv ? adv : `<span class="turninfo">這一步沒有要分析的選擇。</span>`;
+  if (at !== shown) { shown = at; $("advText").scrollTop = $("mid").scrollTop = 0; }
+  drawCursor();
+  $("slider").value = idx;
+  $("pos").textContent = `第 ${idx} / ${FRAMES.length - 1} 步`;
+  document.querySelectorAll(".log .row").forEach((r) => r.classList.toggle("cur", Number(r.dataset.i) === idx));
+  logToCurrent();
+  if (!moving) paintMarks();
+}
+
+// 只捲紀錄自己那一格。不能用 scrollIntoView：它會連整頁一起捲
+function logToCurrent() {
+  const cur = document.querySelector(`.log .row[data-i="${idx}"]`), box = $("log");
+  if (!cur || !box.clientHeight) return;
+  const bounds = cur.getBoundingClientRect(), b = box.getBoundingClientRect();
+  if (bounds.top < b.top) box.scrollTop -= b.top - bounds.top;
+  else if (bounds.bottom > b.bottom) box.scrollTop += bounds.bottom - b.bottom;
+}
+
+// 這一步的 AI選擇和玩家選擇。fine：兩個差不多
+// 用對打時的提示（勝率模型）；只有沒有提示的紀錄（AI 對打）才用模擬的結果
+function marksAt(i) {
+  const decision = AN && AN.decisions[String(i)];
+  if (!decision) return null;
+  const advice = decision.advice, simRates = decision.options.map((option) => option.rate);
+  const mine = decision.options.findIndex((option) => JSON.stringify(option.action) === JSON.stringify(decision.chosen));
+  const sim = !advice, rates = sim ? simRates : advice.rates;  // 有勝率模型的推薦就只用它
+  const best = sim ? rates.indexOf(Math.max(...rates)) : advice.best;
+  const close = sim ? rates.map((r) => rates[best] - r < 0.05) : advice.close;
+  const order = mine >= 0 && mine !== best && onlyOrder(i, decision.options[best], rates[best], sim);
+  const unsure = !sim && unsureAt(decision, mine, best);
+  return { d: decision, rates, best, mine, sim, order, unsure, fine: mine >= 0 && (close[mine] || order || unsure) };
+}
+// 成員幾乎都同名：用等級、HP 和卡號說是哪一張，用位置說是場上哪一位
+const SHORT = { "オーロ・クロニー": "クロニー" };
+function cardId(number) {
+  const card = CARDS[number];
+  return card.type === "holomem" ? `${LEVEL[card.level]} ${SHORT[card.name] || card.name.split("・")[0]} HP${card.hp}（${baseNo(number)}）` : `「${card.name}」`;
+}
+function placeOfMember(snap, uid) {
+  for (const player of [0, 1]) {
+    const playerState = snap.players[player], k = playerState.back.findIndex((member) => member.uid === uid), member = k >= 0 ? playerState.back[k] : [playerState.center, playerState.collab].find((member) => member && member.uid === uid);
+    if (member) return { m: member, p: player, n: member.stack && member.stack[member.stack.length - 1], at: k >= 0 ? `後台第 ${k + 1} 位` : member === playerState.center ? "中心" : "聯動" };
+  }
+  return null;
+}
+// 選項怎麼寫：{text, cards: [用哪張, 用在誰身上]}
+function actionText(option, snap) {
+  const [kind, number, y, z] = option.action, me = table().me, card = CARDS[number] ? number : null;
+  const who = (u) => { const t = typeof u === "number" ? placeOfMember(snap, u) : null; return t && t.n && { ...t, name: `${t.p === me ? "" : "對手"}${t.at}的 ${cardId(t.n)}` }; };
+  const a = who(number), b = who(y), t = who(z), out = (text, ...cards) => ({ text, cards: cards.filter(Boolean) });
+  if (kind === "bloom" && b) return out(`Bloom：${b.at}的 ${LEVEL[CARDS[b.n].level]} → ${cardId(number)}`, b.n, number);
+  if (kind === "support") return b ? out(`把${cardId(number)}付給${b.name}`, number, b.n) : out(`用${cardId(number)}`, number);
+  if (kind === "place") return out(`上場：${cardId(number)}`, number);
+  if (kind === "collab" && a) return out(`聯動：${a.name}`, a.n);
+  if ((kind === "baton" || kind === "to_center") && a) return out(`${kind === "baton" ? "交棒，換到中心" : "補到中心"}：${a.name}`, a.n);
+  if (kind === "arts" && a && t) return out(`${a.at}用「${(CARDS[a.n].abilities.filter((v) => v.type === "arts")[y] || {}).name || "藝能"}」打${t.name}`, a.n, t.n);
+  if (kind === "send_cheer" && a) return out(`吶喊送給${a.name}`, a.n);
+  if (kind === "choose_holomem" && a) return out(`選${a.name}`, a.n);
+  if (kind === "choose_card" && card) return out(`選${cardId(number)}`, number);
+  if ((kind === "to_deck_bottom" || kind === "to_deck_top") && card) return out(`放到牌組${kind === "to_deck_top" ? "上面" : "底"}：${cardId(number)}`, number);
+  return out(DOCK[kind] || option.text, kind === "oshi_skill" ? snap.players[me].oshi : card);
+}
+// 標在卡桌上，和對打時一樣；桌上找不到的（從牌組選牌、結束步驟……）看右欄
+function paintMarks() {
+  boardAll(".hintlayer").forEach((el) => el.remove());
+  if (drawn !== idx) return;
+  const marks = marksAt(idx), who = DATA.me === table().me ? "玩家選擇" : "實際選的";
+  if (!marks) return;
+  const layer = document.createElement("div");
+  layer.className = "hintlayer";
+  const base = $("board").getBoundingClientRect();
+  const frame = (el, cls, text) => {
+    const bounds = el.getBoundingClientRect(), box = document.createElement("div");
+    box.className = `hintbox ${cls}`;
+    Object.assign(box.style, { left: `${bounds.left - base.left}px`, top: `${bounds.top - base.top}px`, width: `${bounds.width}px`, height: `${bounds.height}px` });
+    if (text) box.innerHTML = `<span>${text}</span>`;
+    layer.appendChild(box);
+  };
+  const mark = (i, cls, title) => {
+    const g = gesture(marks.d.options[i].action, marks.d);
+    const src = g && g.src ? srcEls(g.src)[0] : null, dst = g && g.dst ? dstEls(g.dst)[0] : null;
+    if (!g || (g.src ? !src : !dst)) return;
+    frame(src || dst, cls, `${title} ${Math.round(100 * marks.rates[i])}%`);
+    if (src && dst && g.dst !== "mat") frame(dst, `${cls} to`, "");
+  };
+  mark(marks.best, "best", "AI選擇");  // 兩個一樣時也都標：同一張卡上面黃、下面藍
+  if (marks.mine >= 0) mark(marks.mine, "mine", marks.unsure ? `${who} ?` : marks.fine ? `${who} ✓` : who);
+  $("board").appendChild(layer);
+}
+
+$("legend").innerHTML = legendHtml();
+if (DATA.me == null) $("log").closest(".foldbox").hidden = true;  // 看 AI 對打不放紀錄；自己的對局覆盤時點紀錄可以跳到那一步
+function buildLog() {
+  const out = [];
+  let lastTurn = -1;
+  FRAMES.forEach((frame, i) => {
+    const before = i > 0 ? FRAMES[i - 1].snap : frame.snap;
+    if (before.turn !== lastTurn) {
+      lastTurn = before.turn;
+      out.push(`<div class="turnhead">${lastTurn > 0 ? `第 ${lastTurn} 回合（${SIDES[before.turn_player]}）` : "開局準備"}</div>`);
+    }
+    const who = frame.actor === null ? "" : SIDES[frame.actor];
+    out.push(`<div class="row" data-i="${i}">${frame.pic ? whoHtml(frame.actor, FRAMES[0].snap.players[frame.actor].oshi) : `<span class="who p${frame.actor}">${who}</span>`}<span>${actionHtml(frame.pic, frame.actor, frame.action, frame.marks)}${mistakeMark(i - 1)}</span></div>`);
+  });
+  $("log").innerHTML = out.join("");
+}
+
+// 往後一步時播動畫；跳著看就直接到位
+function go(i) {
+  const from = idx;
+  idx = Math.max(0, Math.min(FRAMES.length - 1, i));
+  let done = Promise.resolve();
+  if (idx === from + 1 && ready) {
+    const putting = PUTTING[idx], raw = FRAMES[idx].raw || [], frame = putting && putting.f ? { ...FRAMES[idx], snap: { ...putting.f.snap, placed: putting.f.snap.placed.map((q) => (canSee(FRAMES[idx].actor) ? q : { ...q, card: null })) } } : FRAMES[idx];
+    if (drawn !== from) render(from);  // 上一步的動畫被打斷時，先把起點畫好
+    moving = true;
+    if (putting && !putting.f) { cancelAnimation(); render(); }  // 還在選順序：只標號碼
+    else if (putting && canSee(FRAMES[idx].actor)) {  // 最後一張也標上號碼，停一下再放
+      const start = { ...FRAMES[putting.start].snap, picked: { player: FRAMES[idx].actor, cards: putting.cards } };
+      cancelAnimation();
+      render(idx, start, start);
+      done = holdNumbers().then((ok) => ok && playFrame(start, frame, { kind: raw[0], card: null, args: raw.slice(1), actor: frame.actor }, (snap, was) => render(idx, snap === frame.snap ? null : snap, was)));
+    } else done = playFrame(putting ? FRAMES[putting.start].snap : FRAMES[from].snap, frame, { kind: raw[0], card: putting ? null : cardOf(frame), args: raw.slice(1), actor: frame.actor }, (snap, was) => render(idx, snap === frame.snap ? null : snap, was));
+  } else {
+    cancelAnimation();
+    moving = false;
+    render();
+  }
+  const here = idx;
+  done.then(() => { if (idx === here) { moving = false; paintMarks(); } });  // 動畫演完才標
+  history.replaceState(null, "", `#${idx}`);  // 網址記住目前第幾步，可以直接分享
+  return done;
+}
+function turnOf(i) { return FRAMES[i].snap.turn; }
+function prevTurn() {
+  let t = turnOf(idx), i = idx;
+  while (i > 0 && turnOf(i) === t) i--;
+  t = turnOf(i);
+  while (i > 0 && turnOf(i - 1) === t) i--;
+  go(i);
+}
+function nextTurn() {
+  const t = turnOf(idx);
+  let i = idx;
+  while (i < FRAMES.length - 1 && turnOf(i) === t) i++;
+  go(i);
+}
+function togglePlay() {
+  if (timer) { clearTimeout(timer); timer = null; $("play").textContent = "▶ 播放"; return; }
+  $("play").textContent = "⏸ 暫停";
+  const tick = async () => {
+    const mine = timer;
+    if (idx >= FRAMES.length - 1) { togglePlay(); return; }
+    await go(idx + 1);
+    if (timer === mine) timer = setTimeout(tick, ANIM.speed ? 350 / ANIM.speed : 700);  // 中途按暫停就不再排下一步
+  };
+  timer = setTimeout(tick, 50);
+}
+
+
+// 滑鼠指到桌上或說明裡的卡，左欄就放大顯示（和對打一樣）
+$("board").addEventListener("mouseover", (event) => {
+  const el = event.target.closest("[data-card]");
+  if (el && !moving && el.dataset.card !== "?") inspect(el.dataset.card, el.dataset.uid !== undefined ? Number(el.dataset.uid) : undefined);
+});
+document.addEventListener("click", (event) => {
+  const row = event.target.closest(".log .row");
+  if (row) go(Number(row.dataset.i));
+});
+document.addEventListener("keydown", (event) => {
+  if (event.target.tagName === "SELECT" || event.target.tagName === "INPUT") return;
+  const k = { ArrowRight: () => go(idx + 1), ArrowLeft: () => go(idx - 1), Home: () => go(0),
+              End: () => go(FRAMES.length - 1), PageUp: prevTurn, PageDown: nextTurn, " ": togglePlay }[event.key];
+  if (k) { event.preventDefault(); k(); }
+});
+$("first").onclick = () => go(0);
+$("last").onclick = () => go(FRAMES.length - 1);
+$("prev").onclick = () => go(idx - 1);
+$("next").onclick = () => go(idx + 1);
+$("prevTurn").onclick = prevTurn;
+$("nextTurn").onclick = nextTurn;
+$("play").onclick = togglePlay;
+$("slider").max = FRAMES.length - 1;
+$("slider").oninput = (event) => go(Number(event.target.value));
+$("view").onchange = () => { cancelAnimation(); render(); };
+$("meta").textContent = resultText(DATA.result) || "未結束";
+buildLog();
+wireFolds(() => { logToCurrent(); paintMarks(); });
+addEventListener("resize", () => paintMarks());
+if (AN) document.body.classList.add("review");  // 有分析的才精簡右欄（theme.css）
+$("advText").addEventListener("toggle", (event) => { const key = event.target.dataset.more; if (key) OPENED[event.target.open ? "add" : "delete"](key); }, true);
+drawCurve();
+drawLessons();
+$("animBox").innerHTML = animSpeedSelect();
+// 和對戰一樣用寬版畫面（theme.css 最後一段）：標題列和勝率曲線收進右欄；窄的視窗放回原位
+function layout() {
+  const wide = matchMedia("(min-width: 1101px) and (min-aspect-ratio: 4/3)").matches, head = document.querySelector("header"), curve = $("curveBox");
+  ANIM.wide = wide;
+  document.body.classList.add("wide", "replay");
+  if (wide) { document.querySelector(".side").prepend(head, document.querySelector(".controls")); $("learn").before(curve); }
+  else { document.body.prepend(head); $("learn").after(document.querySelector(".controls")); document.querySelector("section.board").prepend(curve); }
+}
+layout();
+addEventListener("resize", layout);
+const autoplay = location.hash === "#auto";  // 看 AI 對打：打開就播（go 會改網址，要先記下來）
+go(Number(location.hash.slice(1)) || 0);
+if (autoplay) { $("meta").textContent = `${FRAMES.length - 1} 步`; togglePlay(); }  // 先不說誰贏
+ready = true;
+</script>
+</body>
+</html>

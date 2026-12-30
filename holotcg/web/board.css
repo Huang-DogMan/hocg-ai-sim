@@ -1,0 +1,324 @@
+/* 每一步都會重畫：不讓瀏覽器自己捲頁面去對齊（捲動錨定），不然輪到自己時畫面會往下滑 */
+html { overflow-anchor: none; }
+:root {
+  --bg: #e9e6e0; --panel: #ffffff; --ink: #222; --muted: #6f6f6f; --line: #d6d1c8;
+  --accent: #2f6fb3; --hit: #d64545; --new: #2e9e5b;
+  --c-white: #e4e4e4; --c-green: #3fa34d; --c-red: #d64545; --c-blue: #3b7dd8;
+  --c-purple: #8e5cc7; --c-yellow: #e0b52a; --c-colorless: #a3a3a3;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "Noto Sans TC", "Microsoft JhengHei", "Hiragino Sans", sans-serif;
+       background: var(--bg); color: var(--ink); font-size: 14px; }
+header { display: flex; gap: 16px; align-items: center; padding: 6px 16px; background: var(--panel);
+         border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+header h1 { font-size: 17px; margin: 0; }
+header .meta { color: var(--muted); }
+header label { margin-left: auto; }
+/* 三欄：左邊看卡片，中間卡桌，右邊說明和紀錄。視窗窄時左欄移到右欄下面，再窄就全部直排。對打和覆盤共用 */
+main { --left: clamp(250px, 17vw, 330px); --right: clamp(340px, 24vw, 470px); --mid: auto; --sides: calc(var(--left) + var(--right) + 50px); display: grid; grid-template-columns: var(--left) var(--mid) var(--right); justify-content: center; gap: 12px; padding: 8px; align-items: start; }
+.board { min-width: 0; }
+main .inspect { max-height: calc(100vh - 20px - var(--hd, 50px)); }
+@media (min-width: 1351px) { main .side { height: calc(100vh - 18px - var(--hd, 50px)); } }
+@media (min-width: 901px) {
+  main .side .midbar { flex: 0 1 auto; max-height: 75vh; overflow-y: auto; }
+  main .foldbox.logbox { flex: none; } main .foldbox.logbox.open { flex: 1 1 0; min-height: 150px; } main .logbox .log { flex: 1; height: auto; min-height: 0; }
+}
+@media (max-width: 1350px) {
+  main { --right: clamp(340px, 30vw, 400px); --sides: calc(var(--right) + 20px); grid-template-columns: var(--mid) var(--right); }
+  main .board { grid-column: 1; grid-row: 1 / span 2; }
+  main .side { grid-column: 2; grid-row: 1; }
+  main .inspect { grid-column: 2; grid-row: 2; }
+}
+/* 說明變長變短時，下面的卡片說明和整頁高度都不動 */
+@media (min-width: 901px) and (max-width: 1350px) {
+  main .side { height: 350px; } main .side:has(.logbox.open) { height: 520px; } main .side .midbar { max-height: 300px; }
+  main .inspect { min-height: calc(100vh - 20px - var(--hd, 50px)); box-sizing: border-box; }
+}
+@media (max-width: 900px) {
+  main { --sides: 0px; grid-template-columns: minmax(0, 1fr); }
+  main .board, main .side, main .inspect { grid-column: 1; grid-row: auto; }
+  main .inspect { order: 3; }
+}
+/* 螢幕夠寬時，兩側的字也放大 */
+@media (min-width: 1600px) { main .inspect, main .midbar .turninfo, main .log, main .foldbar, main .advice { font-size: 15px; line-height: 1.55; } main .midbar, main .midbar .action { font-size: 16px; } main .midbar .prompt { font-size: 18px; } main table.opts { font-size: 14px; } }
+/* 可以收合的區塊（board.js 的 wireFolds） */
+.foldbox { display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; min-width: 0; }
+.foldbox[hidden], .btn[hidden] { display: none; }
+.foldbar { flex: none; border: 0; background: none; text-align: left; font: inherit; font-size: 13px; font-weight: 600; padding: 7px 10px; cursor: pointer; color: var(--ink); }
+.foldbar::before { content: "▸ "; } .open > .foldbar::before { content: "▾ "; }
+.foldbox > :not(.foldbar) { border: 0; } .foldbox:not(.open) > :not(.foldbar) { display: none; }
+
+/* ---------------- 卡桌 ----------------
+   --H 是舞台上一張卡的高度，依視窗高度和寬度算，讓整張桌子剛好放進一個畫面。
+   每人的場地照官方膠墊的長寬 600×300 mm（2:1，官網商品頁）。卡片比實物大一點，不然看不清楚：照實物比例卡高只有場地高的 88/300。
+   直向約 6.38 張卡高：雙方場地各 2.79、自己的手牌（.8）；對手的手牌和名稱放在場地裡面空的那一條。
+   牌組、應援牌組、存檔區、生命、Holo 能量都和場上的卡一樣大（不然不一致）。
+   橫向約 5.6 張卡高：後台最多 5 位（5 × .7156）加左右兩欄（各 1，生命和 Holo 能量橫放）。--sides 是側欄佔掉的寬度。 */
+.table { --H: min(max(var(--minH, 74px), (100vh - 112px - var(--hd, 50px) - var(--extra, 0px)) / 6.38), (100vw - var(--sides, 440px) - 80px) / 5.6);
+         width: fit-content; margin: 0 auto; border-radius: 14px; padding: 6px 10px; color: #fff;
+         display: flex; flex-direction: column; gap: 5px; box-shadow: inset 0 0 0 2px rgba(255,255,255,.25);
+         background: radial-gradient(ellipse 60% 40% at 50% 50%, rgba(255,255,255,.28), transparent 70%),
+                     linear-gradient(125deg, #5f6fc4 0%, #7c83cf 28%, #a08fd0 55%, #7f7fca 75%, #4f8fc8 100%); }
+.side-info { display: flex; gap: 10px; align-items: center; font-size: 12px; line-height: 18px; flex-wrap: wrap; }
+.side-info .pname { font-weight: 700; font-size: 13px; padding: 0 8px; border-radius: 10px; background: rgba(0,0,0,.35); }
+.side-info.active .pname { background: #f2c94c; color: #222; }
+.flags span { display: inline-block; font-size: 11px; padding: 0 6px; margin-right: 3px; border-radius: 3px;
+              background: rgba(0,0,0,.2); color: rgba(255,255,255,.7); }
+.flags span.on { background: #f2c94c; color: #3a2c00; }
+
+.mat { --W: calc(var(--H) * 5.578 + 40px); width: var(--W); height: calc(var(--W) / 2); margin: 0 auto; box-sizing: border-box; align-content: space-between;
+       display: grid; gap: 0 8px; align-items: center; justify-content: center;
+       grid-template-columns: var(--H) calc(var(--H) * 3.578 + 24px) var(--H); }
+.mat.mine { grid-template-areas: "left front right" "left back right" "left info right"; }
+.mat.theirs { grid-template-areas: "right info left" "right back left" "right front left"; }
+.mat .side-info, .mat .infos { grid-area: info; } .mat .side-info { justify-content: center; gap: 2px 8px; } .infos .hand { width: 100%; margin-bottom: 3px; }
+.a-left, .a-right { display: flex; flex-direction: column; gap: 5px; align-items: center; align-self: stretch; justify-content: space-between; }
+.a-left { grid-area: left; } .a-right { grid-area: right; }
+.mat.theirs .a-left, .mat.theirs .a-right { flex-direction: column-reverse; }
+.a-front { grid-area: front; } .a-back { grid-area: back; }
+.lane { --ch: var(--H); display: flex; gap: 6px; justify-content: center; align-items: center; height: var(--H); }
+.a-front.lane { gap: calc(var(--H) * .24); }
+.slot { position: relative; flex: none; }
+.slot .lbl { position: absolute; right: calc(100% + 3px); top: 50%; transform: translateY(-50%); writing-mode: vertical-rl;
+             font-size: 12px; letter-spacing: 2px; color: rgba(255,255,255,.9); text-shadow: 0 1px 2px rgba(0,0,0,.5); }
+.empty { width: calc(var(--ch) * .7156); height: var(--ch); border: 2px solid rgba(255,255,255,.6); border-radius: 7px;
+         background: rgba(255,255,255,.16); display: flex; flex-direction: column; align-items: center; justify-content: center;
+         text-align: center; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
+.empty b { font-size: calc(var(--ch) * .11); }
+.empty i { font-style: normal; font-size: max(9px, calc(var(--ch) * .07)); opacity: .85; }
+.empty.land { width: var(--ch); height: calc(var(--ch) * .7156); }
+.backzone { border-radius: 8px; background: rgba(255,255,255,.1); }
+.none { color: rgba(255,255,255,.75); font-size: 13px; }
+
+.card { width: calc(var(--ch) * .7156); height: var(--ch); font-size: calc(var(--ch) * .085); border-radius: calc(var(--ch) * .05);
+        background: #fbfaf7; color: #222; position: relative;
+        overflow: hidden; cursor: pointer; box-shadow: 0 2px 4px rgba(0,0,0,.35); flex: none; }
+.card .band { height: 1.8em; display: flex; justify-content: space-between; align-items: center; padding: 0 .4em;
+              font-weight: 700; color: #fff; text-shadow: 0 1px 1px rgba(0,0,0,.35); }
+.card .nm { font-weight: 600; line-height: 1.2; padding: .2em .4em 0; max-height: 2.7em; overflow: hidden; }
+.card .hpbar { height: 5px; background: #e2e2e2; margin: 2px 4px; border-radius: 2px; }
+.card .hpbar div { height: 100%; background: var(--new); border-radius: 2px; }
+.card .hpbar div.low { background: var(--hit); }
+.card .hpt { padding: 0 .4em; color: #555; }
+.card .ch { display: flex; flex-wrap: wrap; gap: 2px; padding: 2px 4px; }
+.card .dmg { position: absolute; right: 3px; bottom: 3px; background: var(--hit); color: #fff; font-size: 1.15em;
+             font-weight: 700; border-radius: 9px; padding: 0 5px; }
+.card .stk { position: absolute; left: 3px; bottom: 3px; background: rgba(0,0,0,.65); color: #fff;
+             border-radius: 9px; padding: 0 5px; }
+.card.stacked { box-shadow: 3px 3px 0 #cfcac0, 5px 5px 0 #b9b3a8, 0 2px 4px rgba(0,0,0,.35); }
+.card.rested { transform: rotate(90deg) scale(.8); }
+.card.hit { outline: 3px solid var(--hit); }
+.card.new { outline: 3px solid #7fe0a6; }
+/* 沒下載官方圖時畫的卡背；有的話 card_images.table_css() 會換成官方的圖 */
+.card.back { background: radial-gradient(circle, #8d8152 0 14%, transparent 15%), repeating-linear-gradient(60deg, #17140a 0 6px, #221d0f 6px 12px);
+             border: 3px solid #8d8152; cursor: default; }
+.card.back.cheer { background: radial-gradient(circle, #fff 0 14%, transparent 15%), linear-gradient(125deg, #8fb6e6, #bba9dc 35%, #f0c9e2 60%, #a9dcef);
+                   border-color: #fff; }
+.card.land { width: var(--ch); height: calc(var(--ch) * .7156); }
+.card.oshi { border: 3px solid #f2c94c; }
+.card.oshi .life { position: absolute; right: 4px; bottom: 3px; font-weight: 700; }
+.dot { width: 1.25em; height: 1.25em; border-radius: 50%; border: 1px solid rgba(0,0,0,.35); display: inline-block; }
+
+.pile { --ch: var(--H); position: relative; flex: none; cursor: pointer; }
+.pile .count, .lifepile .count { position: absolute; left: 50%; bottom: 5px; transform: translateX(-50%); background: rgba(0,0,0,.75);
+               color: #fff; font-weight: 700; font-size: 12px; padding: 1px 7px; border-radius: 10px; white-space: nowrap; }
+.lifepile { --ch: var(--H); --step: calc(var(--H) * .09); position: relative; width: var(--ch); flex: none;
+            height: calc(var(--ch) * .7156 + var(--n) * var(--step)); }
+.lifepile .card { position: absolute; left: 0; top: calc(var(--i) * var(--step)); }
+.lifepile .card .dot { margin: 2px 0 0 4px; width: 9px; height: 9px; display: block; }
+
+/* 手牌：張數多時互相重疊，指到的那張浮上來 */
+.hand { display: flex; justify-content: center; align-items: center; width: calc(var(--H) * 5.578 + 40px); margin: 0 auto; }
+.hand.mine { --ch: calc(var(--H) * .8); height: calc(var(--H) * .8); }
+.hand.theirs { --ch: calc(var(--H) * .3); height: calc(var(--H) * .3); }
+.hc { flex: 0 1 calc(var(--ch) * .7156 + 5px); min-width: 0; }
+.hc:last-child { flex-shrink: 0; }
+.hand.theirs .card { border-width: 2px; }
+.hand.mine .hc { position: relative; } .hand.mine .hc.front { z-index: 4; } .hand.mine .hc:hover { z-index: 7; }
+.hc > .hintbox { pointer-events: none; transition: transform .12s; } .hc > .hintbox span { z-index: 6; } .hand.mine .hc:hover > .hintbox { transform: translateY(-8px); }
+.hand.mine .hc:hover .card { transform: translateY(-8px); box-shadow: 0 0 0 3px #fff, 0 6px 12px rgba(0,0,0,.5); }
+.centerline { display: flex; justify-content: center; align-items: center; gap: 6px; padding: 2px 0;
+              border-top: 1px solid rgba(255,255,255,.4); border-bottom: 1px solid rgba(255,255,255,.4); font-size: 12px; flex-wrap: wrap; }
+.centerline .turn { font-weight: 700; margin-right: 8px; }
+.centerline .st { padding: 1px 8px; border-radius: 10px; background: rgba(0,0,0,.2); color: rgba(255,255,255,.8); }
+.centerline .st.on { background: #f2c94c; color: #222; font-weight: 700; }
+.centerline .res { font-weight: 700; color: #f2c94c; font-size: 14px; }
+
+/* ---------------- 側欄 ---------------- */
+.side { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.panel, .midbar, .controls, .inspect, .log, .curve { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px; }
+.midbar .turninfo { color: var(--muted); font-size: 13px; }
+.midbar .action { font-size: 15px; font-weight: 600; margin: 4px 0; }
+.midbar ul { margin: 4px 0 0 18px; padding: 0; color: #555; }
+.controls .btns { display: flex; gap: 4px; flex-wrap: wrap; }
+.controls button { padding: 5px 9px; border: 1px solid var(--line); border-radius: 5px; background: #faf9f6;
+                   cursor: pointer; font-size: 13px; }
+.controls button:hover { background: #eef3fa; }
+.controls input[type=range] { width: 100%; margin-top: 8px; }
+.controls .pos { color: var(--muted); font-size: 12px; margin-top: 4px; }
+.log { padding: 6px; height: 40vh; overflow-y: auto; font-size: 13px; }
+.log .row { padding: 3px 6px; border-radius: 4px; cursor: pointer; display: flex; gap: 6px; }
+.log .row:hover { background: #f3f1ec; }
+.log .row.cur { background: #e3edf8; }
+.log .row .who { font-weight: 700; width: 24px; flex: none; }
+.log .turnhead { font-size: 12px; color: var(--muted); padding: 6px 6px 2px; border-top: 1px solid var(--line); }
+.inspect { font-size: 13px; white-space: pre-wrap; min-height: 60px; max-height: 32vh; overflow-y: auto; }
+.inspect .t { font-weight: 700; font-size: 14px; }
+.ab { white-space: pre-wrap; margin-top: 6px; border: 1px solid var(--line); border-left: 5px solid var(--abc, #888); border-radius: 5px; padding: 5px 8px; }
+.ab .abl { display: inline-block; background: var(--abc, #888); color: #fff; font-weight: 700; padding: 0 7px; border-radius: 4px; }
+.ab .abj { color: var(--muted); font-size: 11px; margin-left: 6px; }
+.tm { font-weight: 700; }
+.ab .abn { font-weight: 700; margin-top: 3px; }
+.ab .cost { margin-top: 2px; } .ab .cost .dot { width: 12px; height: 12px; vertical-align: -1px; margin-right: 2px; }
+.ab .abt { margin-top: 3px; line-height: 1.5; }
+.ab-gift { --abc: #2b8a4b; } .ab-collab { --abc: #c73a3a; } .ab-bloom { --abc: #2768b5; } .ab-arts { --abc: #4a4a4a; }
+.ab-oshi { --abc: #9a6b00; } .ab-text { --abc: #6b4fa0; } .ab-extra { --abc: #a04a1c; }
+.chips { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 6px; white-space: normal; }
+.chip { font-size: 12px; padding: 2px 6px; border-radius: 4px; background: #f1efe9; border-left: 4px solid #ccc;
+        cursor: pointer; white-space: nowrap; }
+.p0 { color: #2f6fb3; } .p1 { color: #b3552f; }
+.curve { padding: 8px 10px; }
+.curve svg { width: 100%; height: 110px; display: block; cursor: pointer; }
+.curve .legend { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; }
+table.opts { border-collapse: collapse; width: 100%; margin-top: 8px; font-size: 12.5px; }
+table.opts th, table.opts td { padding: 3px 5px; border-bottom: 1px solid var(--line); text-align: left; }
+table.opts th { color: var(--muted); font-weight: 500; }
+table.opts td.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+table.opts tr.chosen td { background: #e3edf8; }
+table.opts tr.best td:first-child { font-weight: 700; }
+.bar { display: inline-block; height: 8px; background: var(--accent); border-radius: 2px; vertical-align: middle; }
+.tag { font-size: 11px; padding: 0 5px; border-radius: 3px; background: #fde9c8; color: #8a5a00; margin-left: 4px; }
+
+/* ---------------- 卡圖 ---------------- */
+.card.pic { background-size: cover; background-position: center; background-color: #ddd; }
+.card.pic.oshi { border: 0; box-shadow: 0 0 0 3px #f2c94c, 0 2px 4px rgba(0,0,0,.35); }
+.card.pic .stk { top: 3px; bottom: auto; }
+.card.pic .dmg { top: 3px; bottom: auto; right: 3px; }
+.card.pic .ov { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,.62); color: #fff; padding: 2px 3px 3px; }
+.card.pic .ov .hpt { color: #fff; padding: 0 1px; }
+.card.pic .ov .hpbar { margin: 1px 1px; background: rgba(255,255,255,.3); }
+.card.pic .ov .ch { padding: 1px; }
+.inspect .big { width: 100%; max-width: 260px; aspect-ratio: 400 / 559; background-size: contain; background-repeat: no-repeat;
+                margin: 0 auto 8px; border-radius: 8px; }
+.imgtoggle { font-size: 13px; color: var(--muted); }
+header label.imgtoggle { margin-left: 8px; }
+
+/* ---------------- 動畫（animate.js） ---------------- */
+.fly { position: fixed; z-index: 1000; pointer-events: none; }
+.fly .card { box-shadow: 0 6px 14px rgba(0,0,0,.5); }
+.fly-dmg { position: fixed; z-index: 1001; pointer-events: none; color: #fff; font-weight: 900; font-size: 30px;
+           text-shadow: 0 0 4px #b00, 0 0 8px #b00, 0 2px 2px #000; }
+.animating .card.new, .animating .card.hit { outline: 0; }
+.fly-down { font-size: 34px; background: rgba(160,0,0,.85); padding: 2px 16px; border-radius: 8px; white-space: nowrap; }
+.fly-ring { border: 5px solid #ff4d4d; border-radius: 12px; box-shadow: 0 0 18px 4px #ff4d4d, inset 0 0 14px 2px #ff4d4d; }
+.fly-beam { height: 26px; border-radius: 13px; transform-origin: 0 50%;
+            background: linear-gradient(transparent, #fff 38% 62%, transparent), linear-gradient(90deg, transparent, var(--ac) 25%); box-shadow: 0 0 26px 9px var(--ac); }
+/* 攻擊的蓄力、斬擊、衝擊波、碎片（burst） */
+.fly-mote { width: 12px; height: 12px; border-radius: 50%; background: #fff; box-shadow: 0 0 10px 5px var(--ac); }
+.fly-aura { border-radius: 14px; box-shadow: 0 0 34px 14px var(--ac), inset 0 0 26px 8px var(--ac); }
+.fly-wave { width: 120px; height: 120px; border-radius: 50%; border: 9px solid #fff; box-shadow: 0 0 22px 7px var(--ac), inset 0 0 22px 7px var(--ac); box-sizing: border-box; }
+.fly-rays { width: 300px; height: 300px; border-radius: 50%; background: repeating-conic-gradient(#fff 0 5deg, var(--ac) 7deg 9deg, transparent 12deg 30deg); -webkit-mask: radial-gradient(circle, #000 8%, transparent 68%); mask: radial-gradient(circle, #000 8%, transparent 68%); }
+.fly-slash { width: 250px; height: 16px; background: #fff; clip-path: polygon(0 50%, 50% 0, 100% 50%, 50% 100%); filter: drop-shadow(0 0 8px var(--ac)) drop-shadow(0 0 14px var(--ac)); }
+.fly-shard { width: 15px; height: 22px; clip-path: polygon(50% 0, 100% 60%, 40% 100%, 0 40%); background: linear-gradient(135deg, #fff, var(--ac)); }
+.fly-art { background: rgba(20,20,40,.92); border: 2px solid var(--ac); border-radius: 12px; padding: 8px 18px 10px; color: #fff; text-align: center; white-space: nowrap; z-index: 1002; }
+.fly-art b { display: block; font-size: 19px; margin-bottom: 4px; }
+.fly-art .sum { display: flex; gap: 12px; align-items: flex-start; justify-content: center; }
+.fly-art i { font: 900 28px/1.1 sans-serif; } .fly-art small { display: block; font: 700 13px/1.3 sans-serif; }
+.fly-art .plus { color: #ffd23f; } .fly-art .adv { color: #ffb84d; } .fly-art .adv small { border-left: 8px solid var(--cc); padding-left: 5px; } .fly-art .total { color: #ff6b7d; font-size: 38px; line-height: .9; }
+/* 其他特效：光柱和花瓣（Bloom）、連線（聯動）、布條（換回合）、橫幅（推し技能） */
+.fly-pillar { background: linear-gradient(to top, #fff, var(--ac) 45%, transparent); -webkit-mask: linear-gradient(90deg, transparent, #000 30% 70%, transparent); mask: linear-gradient(90deg, transparent, #000 30% 70%, transparent); transform-origin: 50% 100%; }
+.fly-petal { width: 15px; height: 21px; border-radius: 100% 0 100% 0; background: linear-gradient(135deg, #fff, var(--ac) 75%); }
+.fly-flash { background: #fff; border-radius: 6px; z-index: 1001; }
+.fly-danger { box-shadow: inset 0 0 90px 24px rgba(255,30,70,.75); border-radius: 16px; }
+.fly-life { color: #ffe3e8; font-size: 34px; text-shadow: 0 0 4px #d0113a, 0 0 10px #d0113a, 0 2px 2px #000; white-space: nowrap; }
+.fly-ribbon { box-sizing: border-box; padding: 12px 0; text-align: center; color: #fff; background: linear-gradient(90deg, transparent, rgba(40,34,78,.95) 22% 78%, transparent); border-block: 3px solid; border-image: linear-gradient(90deg, transparent, var(--ac) 25% 75%, transparent) 1; }
+.fly-ribbon b { font-size: 34px; letter-spacing: .12em; } .fly-ribbon span { display: block; font-size: 15px; opacity: .85; }
+.fly-cutin { height: 170px; background: linear-gradient(90deg, rgba(30,25,62,.96), var(--ac) 50%, rgba(30,25,62,.96)); border-block: 5px solid #fff; } .fly-cutin.sp { height: 230px; border-color: #f2c94c; }
+.fly-cutset { --ch: 210px !important; display: flex; align-items: center; gap: 22px; color: #fff; white-space: nowrap; text-shadow: 0 0 6px #1b1638, 0 0 12px #1b1638, 0 2px 3px #000; } .fly-cutset .card { transform: rotate(-4deg); } .fly-cutset span { font-size: 17px; font-weight: 700; } .fly-cutset b { display: block; font-size: 32px; }
+/* 效果發動的顏色：Bloom 藍、聯動紅、贈禮綠，其他紫 */
+:root, .fx-other { --fx: #c86bff; --fxbg: rgba(52,16,84,.95); } .fx-bloom { --fx: #3fa0ff; --fxbg: rgba(10,38,86,.95); } .fx-collab { --fx: #ff4b4b; --fxbg: rgba(92,14,20,.95); } .fx-gift { --fx: #35d873; --fxbg: rgba(8,66,34,.95); }
+.fly-fx { box-sizing: border-box; border: 5px solid var(--fx); border-radius: 12px; box-shadow: 0 0 26px 8px var(--fx), inset 0 0 22px 4px var(--fx); }
+.fly-fxname { z-index: 1003; display: flex; align-items: center; gap: 10px; --ch: 110px !important; background: var(--fxbg); border: 2px solid var(--fx); border-radius: 10px;
+              padding: 6px 14px; color: #fff; white-space: nowrap; text-align: left; box-shadow: 0 6px 18px rgba(0,0,0,.5); }
+.fly-fxname b { display: block; font-size: 17px; } .fly-fxname span { font-size: 14px; color: #fff; }
+.fly-fx.idle { border-color: #bbb; box-shadow: 0 0 12px 3px #999; } .fly-fxname.idle { background: rgba(50,50,55,.95); border-color: #aaa; } .fly-fxname.idle span { color: #ddd; }
+#board .card.source { animation: sourceglow 1s ease-in-out 6 alternate-reverse both; }
+@keyframes sourceglow { from { box-shadow: 0 0 0 3px var(--fx); } to { box-shadow: 0 0 0 5px var(--fx), 0 0 24px 10px var(--fx); } }
+.card .ap { display: inline-block; background: #ffd23f; color: #3a2400; font-weight: 800; border-radius: 4px; padding: 0 .4em; margin: 1px; }
+.fly-heal { color: #eafff0; text-shadow: 0 0 4px #087a33, 0 0 8px #087a33, 0 2px 2px #000; white-space: nowrap; }
+.fly-plus { color: #fff6d0; text-shadow: 0 0 4px #b37a00, 0 0 8px #b37a00, 0 2px 2px #000; white-space: nowrap; }
+.cheerbox { position: relative; flex: none; }
+.held { --ch: var(--H); position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%); z-index: 6; }
+/* 使用中的支援卡：推し旁邊的空位。沒有卡時只佔位置，動畫要知道飛到哪裡 */
+.mat { position: relative; }
+.used { --ch: calc(var(--H) * .74); position: absolute; right: calc(50% - var(--H) * 1.789 - 8px); top: calc(var(--H) * .5); width: calc(var(--ch) * .7156); height: var(--ch); transform: translateY(-50%); z-index: 7; pointer-events: none; }
+.mat.theirs .used { right: auto; left: calc(50% - var(--H) * 1.789 - 8px); top: auto; bottom: calc(var(--H) * .5); transform: translateY(50%); }
+.used .card { position: absolute; inset: 0; pointer-events: auto; box-shadow: 0 0 0 3px #ffd84d, 0 8px 18px rgba(0,0,0,.6); }
+.used b { position: absolute; left: 50%; bottom: 5px; transform: translateX(-50%); white-space: nowrap; font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 9px; background: #ffd84d; color: #2a2000; }
+.held .card { box-shadow: 0 0 0 3px #fff, 0 8px 18px rgba(0,0,0,.6); }
+.inspect .note { margin: 6px 0; padding: 6px 8px; background: #fff6d6; border-left: 3px solid #e0b52a; border-radius: 3px; color: #3a2f00; }
+
+/* ---------------- 標在桌上的勝率和推薦 ---------------- */
+#board, .centerline { position: relative; }
+.hintlayer { position: absolute; inset: 0; pointer-events: none; z-index: 30; }
+.hintbox { position: absolute; border-radius: 8px; box-sizing: border-box; }
+.hintbox span { position: absolute; top: -9px; left: 50%; transform: translateX(-50%); background: rgba(20,22,40,.9); color: #fff; border: 1px solid rgba(255,255,255,.75); font-size: 17px; font-weight: 800; line-height: 1; padding: 4px 8px; border-radius: 12px; }
+.hintbox.best { outline: 5px solid #ffe100; outline-offset: 1px; box-shadow: 0 0 20px 8px rgba(255,225,0,.75); z-index: 1; }
+.hintbox.best span { background: #ffe100; color: #2a2000; }
+.hintbox.best span { font-size: 19px; top: -13px; box-shadow: 0 1px 4px rgba(0,0,0,.5); }
+
+/* 附著卡：壓在成員卡下面，每張往右錯開 22% 卡寬 */
+.mw { --peek: calc(var(--ch) * .7156 * .22); position: relative; isolation: isolate; flex: none;
+      margin-right: calc(var(--k) * var(--peek)); }
+.mw > .card { z-index: 1; }
+.mw > .under { position: absolute; top: 0; left: calc(var(--j) * var(--peek)); z-index: 0; }
+.mw > .under .card { box-shadow: 0 2px 4px rgba(0,0,0,.45); outline: 1px solid rgba(255,255,255,.55); }
+.mw > .under .card:hover { outline: 2px solid #fff; }
+/* 休息中：底下的卡跟著成員卡一起橫放（以成員卡的中心轉），露出的一截轉到下面 */
+.mw > .under { transform-origin: calc(var(--ch) * .7156 / 2 - var(--j) * var(--peek)) calc(var(--ch) / 2); }  /* 轉的時候以成員卡的中心為準（動畫也用） */
+.mw.rested > .under { transform: rotate(90deg) scale(.8); }
+/* 擲骰子的動畫 */
+.fly-die { position: fixed; z-index: 60; pointer-events: none; display: flex; gap: 6px; padding: 6px 10px; border-radius: 10px; background: #fff; color: #222;
+           box-shadow: 0 3px 12px rgba(0,0,0,.5); font-size: 15px; align-items: center; }
+.fly-die span { font-size: 40px; line-height: 1; } .fly-die b { font-size: 20px; margin: 0 4px 0 -2px; }
+.fly-die.done { outline: 3px solid #e6c700; }
+
+/* 存檔區的視窗：攤開所有的卡。要蓋過所有動畫特效（.fly，最高 1006），長按說明和轉直提示再疊上去 */
+#zonepop { position: fixed; inset: 0; z-index: 1100; background: rgba(4,8,20,.8); padding: 24px; display: flex; gap: 12px; justify-content: center; }
+.zbox { flex: 1; max-width: 1150px; display: flex; flex-direction: column; min-height: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; }
+.zhead { display: flex; gap: 8px; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+.zhead button { font: inherit; font-weight: 700; padding: 6px 14px; border-radius: 9px; border: 1px solid var(--line); background: transparent; color: var(--ink); cursor: pointer; }
+.zhead button.on { background: var(--accent); border-color: var(--accent); color: #fff; } .zhead .zclose { margin-left: auto; }
+.zcards { --ch: 190px; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 10px; padding: 18px; overflow-y: auto; } .zcards p { color: var(--muted); }
+#zonepop .inspect { width: 300px; flex: none; max-height: none; overflow-y: auto; }
+@media (max-width: 900px) { #zonepop { flex-direction: column; padding: 8px; } .zcards { --ch: 130px; } #zonepop .inspect { width: auto; max-height: 35vh; } }
+
+/* 放回牌組頂或底的說明、開局自動重抽的提示 */
+.looking { --ch: calc(var(--H) * .95); position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 20; padding: 8px 16px 14px; border-radius: 14px; background: rgba(12,18,38,.93); border: 1px solid rgba(255,255,255,.35); color: #fff; text-align: center; pointer-events: auto; }
+.looking b { display: block; font-size: 14px; margin-bottom: 8px; white-space: nowrap; } .looking > div { display: flex; gap: 10px; justify-content: center; }
+.pickno { position: relative; }
+.slot > .vacant { position: absolute; left: 0; top: 0; z-index: 0; }
+.fly-where { z-index: 1003; background: rgba(12,18,38,.94); border: 2px solid #ffd84d; color: #fff; font-weight: 700; font-size: 15px; padding: 4px 12px; border-radius: 9px; white-space: nowrap; }
+.fly-notice { z-index: 1004; background: rgba(12,18,38,.96); border: 2px solid #ffd84d; border-radius: 16px; color: #fff; padding: 18px 26px 20px; text-align: center; box-shadow: 0 16px 50px rgba(0,0,0,.6); }
+.fly-notice b { display: block; font-size: 24px; } .fly-notice span { display: block; font-size: 15px; margin-top: 4px; opacity: .9; }
+.fly-notice .cards { --ch: 150px !important; display: flex; gap: 8px; justify-content: center; margin-top: 14px; }
+.looking .gone, .titem.gone .hole { width: calc(var(--ch) * .7156); height: var(--ch); box-sizing: border-box; border: 2px dashed rgba(255,255,255,.22); border-radius: calc(var(--ch) * .05); }
+.was-face { position: absolute !important; left: 0; top: 0; z-index: 2; }  /* Bloom 的卡飛到之前，先留著原本的卡面 */
+.fly-cover { z-index: 1002; }
+.fly-deck .card { box-shadow: 0 0 0 3px #ffd84d, 0 0 22px 8px rgba(255,216,77,.75); }
+/* 選的順序：視窗、手牌、飛的時候都用這一種，大小跟著卡片，蓋在卡片正中間（不然太小、跑版、不明顯）。黃是推薦、藍是玩家選擇，所以用桃紅 */
+.fly-num { position: relative; }
+.titem .no, .pickno .no, .fly-num .no { --d: calc(var(--ch) * .4); position: absolute; left: 50%; top: calc(var(--ch) / 2 + var(--pad, 0px)); transform: translate(-50%, -50%); z-index: 3; box-sizing: border-box; width: var(--d); height: var(--d);
+  display: flex; align-items: center; justify-content: center; border-radius: 50%; border: 3px solid #fff; background: #e0007a; color: #fff; font: 900 calc(var(--d) * .62)/1 sans-serif; box-shadow: 0 2px 10px rgba(0,0,0,.75); pointer-events: none; }
+.fly-num.pack .no { --d: calc(var(--ch) * .25); top: calc(var(--ch) * .86); }  /* 疊成一疊時只露出下緣，號碼放那裡 */
+.titem { --pad: 4px; } .puts .titem { --pad: 0px; }
+/* 猜拳 */
+.fly-janken { z-index: 1004; background: rgba(40,34,78,.96); border: 2px solid rgba(255,255,255,.55); border-radius: 18px; color: #fff; padding: 16px 34px 18px; text-align: center; box-shadow: 0 16px 50px rgba(0,0,0,.6); }
+.fly-janken .jt { font-size: 22px; letter-spacing: .2em; } .fly-janken .jr { font-size: 21px; font-weight: 800; margin-top: 12px; white-space: nowrap; }
+.jk { display: flex; align-items: center; justify-content: center; gap: 26px; margin-top: 10px; } .jk > i { font-style: normal; font-weight: 800; opacity: .7; }
+.js { --ch: 130px !important; width: 150px; display: flex; flex-direction: column; align-items: center; transition: opacity .2s, transform .2s; } .js .card { box-shadow: 0 0 0 4px var(--ac); border-radius: 7px; }
+.jask { margin-top: 14px; } .jask > b { display: block; font-size: 18px; margin-bottom: 8px; } .jask > div { display: flex; gap: 12px; justify-content: center; }
+.jask button { pointer-events: auto; cursor: pointer; font-size: 15px; font-weight: 700; color: #fff; background: rgba(255,255,255,.12); border: 2px solid rgba(255,255,255,.6); border-radius: 14px; padding: 6px 18px 8px; }
+.jask button:hover, .jask button:focus-visible { background: rgba(56,189,237,.4); border-color: #fff; } .jask button i { display: block; font-style: normal; font-size: 46px; line-height: 1.2; font-family: "Segoe UI Emoji", "Noto Color Emoji", sans-serif; }
+.jh { font-size: 74px; line-height: 1.25; font-family: "Segoe UI Emoji", "Noto Color Emoji", sans-serif; } .js span { font-weight: 700; }
+.js.won { transform: scale(1.1); } .js.won .jh { filter: drop-shadow(0 0 14px var(--ac)) drop-shadow(0 0 4px #fff); } .js.lost { opacity: .4; }

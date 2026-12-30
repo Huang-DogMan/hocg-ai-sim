@@ -1,0 +1,7 @@
+這些音效都是 CC0（公眾領域），可以自由使用、修改，不必標示來源。2026-12-26 從 OpenGameArt 下載，只改了檔名。
+https://creativecommons.org/publicdomain/zero/1.0/
+
+slide、place、tuck、shuffle、dice：Kenney「Casino Audio」 https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips
+bloom、collab、effect、turn、oshi、win、lose、life、heal：Kenney「Interface Sounds」 https://opengameart.org/content/interface-sounds
+charge：Kenney「50 RPG sound effects」 https://opengameart.org/content/50-rpg-sound-effects
+hit、heavy、down：「100 CC0 SFX」 https://opengameart.org/content/100-cc0-sfx
