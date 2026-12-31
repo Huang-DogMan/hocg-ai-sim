@@ -453,6 +453,10 @@ function initLobby() {
 const hintOptions = () => HINT_MODES.map(([key, label]) => `<option value="${key}" ${hintMode === key ? "selected" : ""}>${label}</option>`).join("");
 function setHint(mode) {
   hintMode = mode; localStorage.setItem("hintMode", mode); hint = null; $("hintmode").value = mode;
+  if (mode === "off") {  // 正在算的停掉。舊的答案也不留：馬上又打開時要重新問，不然會等到停掉的那一次
+    ANSWER = { key: "", wait: null };
+    fetch("/api/hint", { method: "POST", body: JSON.stringify({ stop: true }) }).catch(() => {});
+  }
   if (!PLAY && !busy) render();
 }
 function showLobby(on) {

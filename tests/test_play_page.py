@@ -31,6 +31,24 @@ process.on("exit", () => console.log(JSON.stringify({ seen, left: replies.length
 
 
 @unittest.skipUnless(NODE, "沒有安裝 node")
+class HintOffTest(unittest.TestCase):
+    """關掉提示：正在算的要停。馬上又打開時重新問，不能等到已經停掉的那一次（不然這一步都沒有提示）。"""
+
+    def test_turning_hints_off_stops_the_running_one(self):
+        s = PAGE.read_text(encoding="utf-8")
+        ask, switch = s[s.index("function askAnswer()"):s.index("async function askHint()")], s[s.index("function setHint(mode)"):s.index("function showLobby(on)")]
+        js = """const sent = [], fetch = async (path, { body }) => { const b = JSON.parse(body); sent.push(b.stop ? "stop" : "ask"); return b.stop ? {} : new Promise(() => {}); };
+          const STATE = { game: { log: [1] } }, hintKey = () => "k", render = () => {}, localStorage = { setItem() {} }, el = {}, $ = () => el;
+          let ANSWER = { key: "", wait: null }, HELPERS = null, hintMode = "show", hint = null, PLAY = null, busy = false;
+          """ + ask + switch + """
+          askAnswer(); setHint("think"); askAnswer();
+          setHint("off"); setHint("show"); askAnswer();
+          console.log(sent.join(" "));"""
+        out = subprocess.run([NODE, "-e", js], capture_output=True, encoding="utf-8", timeout=30)
+        self.assertEqual((out.returncode, out.stdout.strip()), (0, "ask stop ask"), out.stderr)
+
+
+@unittest.skipUnless(NODE, "沒有安裝 node")
 class PollTest(unittest.TestCase):
     def run_poll(self, replies):
         s = PAGE.read_text(encoding="utf-8")
