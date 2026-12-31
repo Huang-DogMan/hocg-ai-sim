@@ -87,9 +87,18 @@
   body.wide.sheet:not(.replay) .zoombar { display: flex; align-items: center; gap: 8px; position: fixed; z-index: 1111; inset: auto 0 0; height: 64px; padding: 0 12px; box-sizing: border-box; background: var(--panel); border-top: 1px solid var(--line); } .zoombar button { flex: 1; min-height: 46px; font-size: 17px; } .zoombar span { min-width: 56px; text-align: center; font-weight: 700; color: var(--ink); } .zoombar.one :is(span, [data-turn]) { display: none; }
 
   /* 大廳：雙方牌組和 AI 提示放得進一個畫面 */
-  #topbar { padding: 6px 12px; } body.lobby #menubtn { top: 5px; } #lobby { padding: 8px 12px 90px; } .pages { gap: 0; margin-bottom: 10px; } .pages button { flex: 1 1 auto; font-size: 15px; padding: 10px 4px; white-space: nowrap; } #lobby h2 { font-size: 15px; }
+  #topbar { padding: 6px 12px; } body.lobby #menubtn { top: 5px; } body:has(#lobby.picking) #menubtn { display: none; } #lobby { padding: 8px 12px 90px; } .pages { gap: 0; margin-bottom: 10px; } .pages button { flex: 1 1 auto; font-size: 15px; padding: 10px 4px; white-space: nowrap; } #lobby h2 { font-size: 15px; }
   .seats { gap: 10px; margin-bottom: 14px; } .seats > i { display: none; } .seat { --ch: 90px; padding: 10px; gap: 8px 12px; border-left: 5px solid var(--tc); } .seat h3 { margin: 0; font-size: 17px; } .seat .acts { display: flex; gap: 7px; width: 100%; } .seat .acts .btn { flex: 1; min-height: 44px; padding: 0 4px; font-size: 13.5px; white-space: nowrap; }
   .seat .skillbtn { display: inline-flex; } .seat .skillbtn[aria-pressed=true] { background: var(--sel); } .seat:not(.open) .skills { display: none; }
   .levels.three { grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 6px; } .levels.three .level { min-height: 44px; padding: 4px; text-align: center; } .levels.three .level b { display: block; font-size: 15px; } .levels.three .level span { display: none; } .hintwhy { display: block; margin: 0 0 14px; font-size: 13.5px; color: var(--muted); }
   .startrow { position: fixed; inset: auto 0 0; z-index: 10; margin: 0; padding: 10px 12px; flex-wrap: nowrap; } .startrow .spacer { display: none; } .startrow .btn { min-height: 48px; white-space: nowrap; } .startrow .go { flex: 1; }
+}
+
+/* DECK LOG 連結：觸控螢幕沒有滑鼠提示，所以把網站的名字寫出來。左右各多一點，手指才點得準 */
+@media (hover: none), (max-width: 700px) and (orientation: portrait) {
+  .dlog { display: inline-flex; align-items: center; min-height: 44px; box-sizing: border-box; padding-right: 12px; font-size: 13.5px; }
+  .dlog::before { content: "DECK LOG "; white-space: pre; }
+  .seat .dlog { margin: -4px 0 -8px; }
+  .brow .dlog { flex-direction: column; justify-content: center; align-items: flex-start; width: 76px; padding: 0; font-size: 12.5px; line-height: 1.3; }
+  .brow button { min-height: 44px; } .brows.paged { min-height: 512px; }
 }

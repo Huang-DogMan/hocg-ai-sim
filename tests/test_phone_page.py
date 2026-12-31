@@ -79,6 +79,13 @@ class PhoneStyleTest(unittest.TestCase):
     def test_the_script_uses_the_same_condition_as_the_styles(self):
         self.assertIn('matchMedia("(max-width: 700px) and (orientation: portrait)")', read(WEB / "phone.js"))
 
+    def test_deck_links_say_where_they_go(self):
+        """手機沒有滑鼠提示；DECK LOG 的條款不接受看不出來的連結，所以網站的名字要寫在畫面上，也要夠大才點得到。"""
+        rule = part(read(WEB / "phone.css"), "@media (hover: none), (max-width: 700px) and (orientation: portrait)", "\n}")
+        self.assertRegex(rule, r'\.dlog::before \{ content: "DECK LOG')
+        self.assertRegex(rule, r"\.dlog \{[^}]*min-height: 44px")
+        self.assertNotIn("text-decoration", rule)  # 底線留著
+
     def test_zoomed_card_covers_the_archive_window(self):
         level = lambda css, rule: int(re.search(re.escape(rule) + r" \{[^}]*?z-index: (\d+)", css)[1])
         self.assertGreater(level(read(WEB / "phone.css"), "body.wide.sheet:not(.replay) main > .inspect"), level(read(WEB / "board.css"), "#zonepop"))
