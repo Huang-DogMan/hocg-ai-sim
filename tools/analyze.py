@@ -1,4 +1,4 @@
-"""覆盤分析：替一場對局算勝率曲線和每個選擇的勝率，輸出含分析的回放畫面。
+"""覆盤分析：替一場對局算勝率曲線和每個選擇的勝率，輸出含分析的重播畫面。
 
 用法：python -I tools/analyze.py replays/xxx.json [--rollouts 32] [--curve 48] [--players 0,1] [--jobs N]
 - --rollouts：每個選項模擬幾場（0 = 不分析選擇）

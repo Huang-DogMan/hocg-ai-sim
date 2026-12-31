@@ -83,7 +83,7 @@ class Server:
         threading.Thread(target=lambda: [card_images.small(card_art.files()[face]) for face in used], daemon=True).start()
 
     def watch(self, body: dict) -> str:
-        """看 AI 對打：雙方都是 AI，打完做成回放。不算對局紀錄，只留最近一場。"""
+        """看 AI 對打：雙方都是 AI，打完做成重播。不算對局紀錄，只留最近一場。"""
         ai_name, seed = "policy" if has_model() else "rule", random.randrange(10**6)
         decks = [deck(str(body[deck_key]), int(body.get(oshi_key) or 0)) for deck_key, oshi_key in (("deck", "oshi"), ("ai_deck", "ai_oshi"))]
         rec = record(play_game(*decks, [make_ai(ai_name, seed + 1), make_ai(ai_name, seed + 2)], seed), *decks)
@@ -109,7 +109,7 @@ class Server:
         return path, rec
 
     def delete(self, name: str) -> None:
-        """刪除一場打完的對局，連同回放和覆盤。"""
+        """刪除一場打完的對局，連同重播和覆盤。"""
         path = REPLAYS / Path(name).name
         if not backup.NAME.fullmatch(path.name) or not path.is_file():
             raise ValueError("找不到這場對局的紀錄")
@@ -174,7 +174,7 @@ class Server:
         if not BROWSER:
             for name in got["added"]:
                 rec = json.loads((REPLAYS / name).read_text(encoding="utf-8"))
-                write_html(rec, (REPLAYS / name).with_suffix(".html"), title=f"對局回放：{' 對 '.join(shown_names(rec))}")
+                write_html(rec, (REPLAYS / name).with_suffix(".html"), title=f"對局重播：{' 對 '.join(shown_names(rec))}")
             for name in got["reviews"]:
                 analysis_path = (REPLAYS / name).with_suffix(".analysis.json")
                 rec = json.loads((REPLAYS / name).read_text(encoding="utf-8"))

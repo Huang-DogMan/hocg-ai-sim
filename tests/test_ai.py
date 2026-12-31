@@ -1,4 +1,4 @@
-"""規則式 AI 與回放。"""
+"""規則式 AI 與重播。"""
 
 import unittest
 
@@ -104,7 +104,7 @@ class TestReplay(unittest.TestCase):
         return state, record(state, d0, d1)
 
     def test_frames_follow_record(self):
-        """回放的每一格對應紀錄的每個選擇；最後一格就是對局結果。"""
+        """重播的每一格對應紀錄的每個選擇；最後一格就是對局結果。"""
         state, rec = self._game()
         data = build_replay(rec)
         self.assertEqual(len(data["frames"]), len(rec["actions"]) + 1)

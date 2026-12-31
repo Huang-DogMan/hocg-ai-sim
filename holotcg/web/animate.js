@@ -1,4 +1,4 @@
-// 兩格場面之間的動畫：比較前後場面，推算哪張卡從哪一區到哪一區，再讓卡片飛過去。回放和對打共用。
+// 兩格場面之間的動畫：比較前後場面，推算哪張卡從哪一區到哪一區，再讓卡片飛過去。重播和對打共用。
 // 呼叫 animateStep(前, 後, 重畫函式, 這一步的資料)。
 // 只看送到畫面的場面資料；遮住的卡（"?"）用卡背飛，不會洩漏對手的手牌。
 
@@ -9,7 +9,7 @@ const ANIM = {
   stay: [],  // 停在畫面上等下一段動畫的卡：打出去、還沒離開的支援卡
   attack: null,  // 宣告了、還沒打中的藝能：{args, turn, tally}
   soft: false,  // 正在放的是裝飾用的特效（softly）
-  pickHand: false,  // 猜拳時讓人選出什麼（對戰頁設定；回放不問）
+  pickHand: false,  // 猜拳時讓人選出什麼（對戰頁設定；重播不問）
   panel: null,  // 寫著傷害算式的那塊牌子
   settle: [],  // 動畫中暫時顯示舊數字的地方：中斷時改成新的
 };
@@ -20,7 +20,7 @@ const BEAT = 480, WIDE_TIME = 1.15;  // 寬版的卡飛得比較遠，一拍久�
 const TEMPO = { go: 1, show: 2, effect: 2.5, banner: 3, big: 4 };
 const beats = (k) => (k * BEAT * (ANIM.wide ? WIDE_TIME : 1)) / (ANIM.speed || 1);
 
-// 音效：檔案和授權在 web/sounds/，由 play_server 提供，瀏覽器版放在網站的 sounds/（window.ROOT）；直接開檔案的回放沒有聲音。
+// 音效：檔案和授權在 web/sounds/，由 play_server 提供，瀏覽器版放在網站的 sounds/（window.ROOT）；直接開檔案的重播沒有聲音。
 // 每種：[檔名（好幾個就隨機挑）, 音量, 最多放幾毫秒]。提示音的檔案比卡片聲大很多，所以音量調低，聽起來才差不多
 const SFX = {
   slide: [["slide2", "slide3"], 0.8], place: [["place2"], 1], tuck: [["tuck2"], 0.9], shuffle: [["shuffle"], 1, 1300], dice: [["dice"], 1],

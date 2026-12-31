@@ -1,7 +1,7 @@
 """人和 AI 對打的一場對局（不含網頁，網頁在 app.py）。
 
 - 人只看得到自己的資訊：送到畫面的場面先遮掉對手手牌、雙方生命和牌組內容、對手背面朝上的成員。
-- 對局紀錄和 AI 對打用同一種格式（engine.record），每個選擇之後都自動存檔，打完也輸出回放畫面。
+- 對局紀錄和 AI 對打用同一種格式（engine.record），每個選擇之後都自動存檔，打完也輸出重播畫面。
 """
 
 from __future__ import annotations
@@ -458,7 +458,7 @@ class HumanGame:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self.path.write_text(json.dumps(self.record(), ensure_ascii=False), encoding="utf-8")
         if self.st.over:
-            write_html(self.record(), self.path.with_suffix(".html"), title=f"對局回放：{' 對 '.join(self.names)}")
+            write_html(self.record(), self.path.with_suffix(".html"), title=f"對局重播：{' 對 '.join(self.names)}")
 
     def view(self) -> dict:
         state = self.st

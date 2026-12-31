@@ -2,7 +2,7 @@
 
 用法：python -I tools/play_server.py [--port 8770]
 然後用瀏覽器開 http://127.0.0.1:8770/
-- 每個選擇之後對局紀錄自動存到 replays/human_*.json；打完會輸出回放畫面。
+- 每個選擇之後對局紀錄自動存到 replays/human_*.json；打完會輸出重播畫面。
 - 輪到你時自動顯示每個選項的估計勝率（「AI 提示」可以關掉）。
 - 伺服器重開後要接著打：加上 --resume replays/human_xxx.json。
 - 打完可以按「分析這場」，在背景算勝率曲線和你每個選擇的勝率（tools/analyze.py 同一套）；大廳也能補分析以前的對局。

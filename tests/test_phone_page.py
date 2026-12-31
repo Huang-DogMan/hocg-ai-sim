@@ -74,7 +74,7 @@ class TurnPageTest(unittest.TestCase):
 
 class PhoneStyleTest(unittest.TestCase):
     def test_only_a_phone_held_upright_and_only_the_game(self):
-        """手機樣式不能影響桌機和回放：全部包在直向的條件裡，對戰的規則都排除回放。"""
+        """手機樣式不能影響桌機和重播：全部包在直向的條件裡，對戰的規則都排除重播。"""
         css = re.sub(r"/\*.*?\*/", "", read(WEB / "phone.css"), flags=re.S)
         start = "@media (max-width: 700px) and (orientation: portrait) {"
         outside, inside = css.split(start)

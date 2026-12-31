@@ -588,7 +588,7 @@ function gameLinks(record) {
   if (an.record === record.record && an.status === "running") return progressHtml();
   if (record.review) return link(record.review, "看覆盤");
   const fail = an.record === record.record && an.status === "error" ? `<span class="err">分析沒有完成</span>` : "";
-  return `${fail}${STATE.setup.analyze ? `<button class="btn" data-do="analyze" data-rec="${escapeHtml(record.record)}" ${an.status === "running" ? `disabled title="正在分析另一場"` : ""}>分析</button> ` : ""}${record.replay ? link(record.replay, "看回放") : ""}`;
+  return `${fail}${STATE.setup.analyze ? `<button class="btn" data-do="analyze" data-rec="${escapeHtml(record.record)}" ${an.status === "running" ? `disabled title="正在分析另一場"` : ""}>分析</button> ` : ""}${record.replay ? link(record.replay, "看重播") : ""}`;
 }
 const percentDone = () => { const [k, n] = (STATE.analysis.progress.match(/\d+/g) || [0, 1]).map(Number); return Math.round((100 * k) / (n || 1)); };
 const progressHtml = () => `<div class="progress" title="AI 正在重看這場，約 ${STATE.setup.minutes} 分鐘${typeof SITE === "undefined" ? "" : "，先不要關掉這個分頁"}"><div class="anbar" style="width:${percentDone()}%"></div></div>`;
@@ -722,7 +722,7 @@ async function abandonGame() {
   try { STATE = await ask("/api/abandon"); hint = THINK = null; render(); } catch (error) { alert(error.message); }
 }
 async function deleteGame(record) {
-  if (busy || !confirm("要刪除這場對局嗎？回放和覆盤會一起刪掉，不能復原。")) return;
+  if (busy || !confirm("要刪除這場對局嗎？重播和覆盤會一起刪掉，不能復原。")) return;
   try { STATE = await ask("/api/delete", { record }); await askHistory(); } catch (error) { alert(error.message); }
 }
 
@@ -736,7 +736,7 @@ async function watchGame() {
   } catch (error) { if (newTab) newTab.close(); alert(error.message); }
 }
 
-// 打完：結果、回放和分析放在托盤
+// 打完：結果、重播和分析放在托盤
 function resultHtml() {
   const game = STATE.game, other = STATE.analysis.status === "running" && STATE.analysis.record !== game.record;  // 正在分析以前的某一場
   const an = STATE.analysis.record === game.record ? STATE.analysis : { status: null, progress: "" }, draw = game.result[0] === "draw", won = !draw && game.result[1] === game.me;
@@ -747,7 +747,7 @@ function resultHtml() {
   const cta = !STATE.setup.analyze || an.status === "running" ? "" : an.status === "done" ? `<a class="btn main" href="${file(an.file)}" target="_blank">打開覆盤</a>` : `<button class="btn main" id="analyze" ${other ? `disabled title="正在分析另一場，好了再按"` : ""}>分析這場</button>`;
   return `<div class="outcome ${won ? "w" : "l"}">${draw ? "平手" : won ? "你贏了！" : game.resigned ? "你投降了" : "你輸了"}</div>
     <div class="tabout">第 ${game.snap.turn} 回合結束・剩餘生命 你 ${game.snap.players[game.me].life.length}：${game.snap.players[1 - game.me].life.length} 對手</div>${learn}
-    <div class="acts">${cta}<button class="btn" id="again">${game.match ? "再打一場模擬賽" : "同樣設定再打一場"}</button><button class="btn" id="lobbyBtn">回大廳</button><a class="btn" href="${file(game.replay)}" target="_blank">看回放</a></div>`;
+    <div class="acts">${cta}<button class="btn" id="again">${game.match ? "再打一場模擬賽" : "同樣設定再打一場"}</button><button class="btn" id="lobbyBtn">回大廳</button><a class="btn" href="${file(game.replay)}" target="_blank">看重播</a></div>`;
 }
 
 // AI 欄的勝率：推薦的選項有幾成勝率。輪到對手時留著上一次的

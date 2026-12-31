@@ -1,4 +1,4 @@
-// 場面的畫法：回放、覆盤和對打畫面共用。頁面要先定義 CARDS、NAMES、viewer()、currentSnap()。
+// 場面的畫法：重播、覆盤和對打畫面共用。頁面要先定義 CARDS、NAMES、viewer()、currentSnap()。
 // 版面照官方卡桌：靠中線一排是聯動・中心・推し，外側一排是後台；左邊生命・應援牌組，右邊 Holo 能量・牌組・存檔區。
 // 對手那一側上下左右都反過來，像坐在對面。卡片大小由 board.css 的 --ch（卡片高度）決定。
 // data-z 標出每個區域，動畫（animate.js）靠它找起點和終點。
@@ -10,7 +10,7 @@ const COLOR_ZH = { white: "白", green: "綠", red: "紅", blue: "藍", purple: 
 
 const $ = (id) => document.getElementById(id);
 const escapeHtml = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-// 術語加粗：給寫好的 HTML 用，標籤、屬性和「」裡的名稱不動。中文是介面的字，日文是卡片原文
+// 術語用粗體：給寫好的 HTML 用，標籤、屬性和「」裡的名稱不動。中文是介面的字，日文是卡片原文
 const TERMS = /(<[^>]*>|「[^」]*」)|SP 推し技能|推し技能|舞台技能|聯動效果|Bloom 效果|應援牌組|特殊傷害|藝能|聯動|吶喊|交棒|存檔區|Holo 能量|贈禮|中心|後台|成員|舞台|支援卡|SP推しスキル|推しスキル|ステージスキル|コラボエフェクト|ブルームエフェクト|エールステップ|メインステップ|パフォーマンスステップ|リセットステップ|手札ステップ|エールデッキ|特殊ダメージ|アーツ|コラボ|エール|バトンタッチ|アーカイブ|ホロパワー|ギフト|センター|バック|ホロメン|ステージ|サポートカード|Bloom|Debut|LIMITED/g;
 const bold = (html) => html.replace(TERMS, (found, skip) => skip || `<strong class="tm">${found}</strong>`);
 const colorVar = (c) => `var(--c-${c || "colorless"})`;
@@ -182,7 +182,7 @@ function matHtml(snap, player, prev, mine) {
 }
 
 // 正在看的牌組上面幾張：攤在桌子中央。對手看的只看得到張數
-// 正在排放回牌組的順序（回放用）：選過的標 1、2、3……。cards 是這一區的卡，回傳每張的號碼
+// 正在排放回牌組的順序（重播用）：選過的標 1、2、3……。cards 是這一區的卡，回傳每張的號碼
 function pickNos(snap, player, cards) {
   const left = snap.picked && snap.picked.player === player && canSee(player) ? snap.picked.cards.map((number, i) => [number, i + 1]) : [];
   return cards.map((cardNumber) => { let k = left.findIndex(([x]) => x === cardNumber); if (k < 0) k = left.findIndex(([number]) => baseNo(number) === cardNumber); return k < 0 ? "" : `<i class="no">${left.splice(k, 1)[0][1]}</i>`; });

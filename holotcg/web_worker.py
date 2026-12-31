@@ -42,7 +42,7 @@ def boot(root: str, run, shares: int, replays: str, art: list, css: str = "", re
 
 
 def replay(name: str) -> str:
-    """一場的回放畫面。只存紀錄，畫面要看的時候才做。"""
+    """一場的重播畫面。只存紀錄，畫面要看的時候才做。"""
     page_path = app.REPLAYS / Path(unquote(name)).name
     if page_path.suffix != ".html":
         raise ValueError("找不到這場對局")
@@ -52,7 +52,7 @@ def replay(name: str) -> str:
         if not record_path.is_file() or not analysis_path.is_file():  # 不是覆盤時，兩個是同一個檔
             raise ValueError("找不到這場對局")
         rec = json.loads(record_path.read_text(encoding="utf-8"))
-        app.write_html(rec, page_path, title=app.review_title(rec) if review else f"對局回放：{' 對 '.join(app.shown_names(rec))}",
+        app.write_html(rec, page_path, title=app.review_title(rec) if review else f"對局重播：{' 對 '.join(app.shown_names(rec))}",
                        analysis=json.loads(analysis_path.read_text(encoding="utf-8")) if review else None)
     return page_path.read_text(encoding="utf-8")
 

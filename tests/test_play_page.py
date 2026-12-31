@@ -91,7 +91,7 @@ class ReplaySettingsTest(unittest.TestCase):
     PAGE = (PAGE.parent / "replay_template.html").read_text(encoding="utf-8")
 
     def test_settings_start_open(self):
-        """回放右上角的動畫、音效：一開始就展開。"""
+        """重播右上角的動畫、音效：一開始就展開。"""
         self.assertRegex(self.PAGE, r'<details class="more" open><summary id="setname">')
 
     def test_no_viewpoint_choice_when_both_sides_are_ai(self):
@@ -297,12 +297,12 @@ class ScrollTest(unittest.TestCase):
         self.assertGreater(turn, max(archive, deck, sheet))  # 手機橫放時，轉直的提示蓋住全部
 
     def test_replay_table_is_the_same_size_as_the_game(self):
-        """回放的卡桌不另外限制寬度，不然大螢幕上卡片會超出桌子（不然格子沒對準）。"""
+        """重播的卡桌不另外限制寬度，不然大螢幕上卡片會超出桌子（不然格子沒對準）。"""
         page = (PAGE.parent / "replay_template.html").read_text(encoding="utf-8")
         self.assertNotRegex(page.split("__THEME_CSS__")[0], r"--mid:|\.table\s*\{")
 
     def test_replay_puts_cards_back_together(self):
-        """回放裡照順序放回牌組：還沒選完的只標順序，最後一步才一起放。"""
+        """重播裡照順序放回牌組：還沒選完的只標順序，最後一步才一起放。"""
         page = (PAGE.parent / "replay_template.html").read_text(encoding="utf-8")
         anim = (PAGE.parent / "web" / "animate.js").read_text(encoding="utf-8")
         code = page[page.index("const cardOf ="):page.index("// 勝率模型說 i")]

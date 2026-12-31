@@ -1,6 +1,6 @@
-"""把對局紀錄轉成回放資料，並寫成可以直接用瀏覽器開的 HTML。
+"""把對局紀錄轉成重播資料，並寫成可以直接用瀏覽器開的 HTML。
 
-回放資料是「每一步之後的完整場面」：第 0 格是開局前，第 i 格是第 i 個選擇之後。
+重播資料是「每一步之後的完整場面」：第 0 格是開局前，第 i 格是第 i 個選擇之後。
 每一格附上這一步的動作說明，以及和上一格相比的變化（傷害、擊倒、生命、吶喊）。
 有下載卡圖時附上縮小的卡圖（只給本機的畫面用）。
 """
@@ -621,7 +621,7 @@ def build_replay(rec: dict, images: bool = True, analysis: dict | None = None) -
     }
 
 
-def write_html(rec: dict, path: str | Path, title: str = "對局回放", analysis: dict | None = None,
+def write_html(rec: dict, path: str | Path, title: str = "對局重播", analysis: dict | None = None,
                images: bool = True) -> Path:
     """analysis 是 holotcg.analysis.analyze_record 的結果；有的話畫面會顯示勝率曲線和每個選項的勝率。"""
     data = build_replay(rec, images, analysis)

@@ -68,7 +68,7 @@ const SITE = (() => {
   const real = window.fetch.bind(window);
   window.fetch = async (url, opts = {}) => (typeof url === "string" && url.startsWith("/api/")
     ? new Response(await ask(url, opts.body), { headers: { "Content-Type": "application/json" } }) : real(url, opts));
-  // 回放：做好的網頁放進新分頁。要先在點下去的當下開好分頁（w），不然會被擋
+  // 重播：做好的網頁放進新分頁。要先在點下去的當下開好分頁（w），不然會被擋
   async function show(w, url) {
     const [path, hash] = url.split("#"), got = JSON.parse(await ask(path));
     if (got.error) throw new Error(got.error);

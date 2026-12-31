@@ -49,7 +49,7 @@ AUTO_ALONE = ("skip", "no", "no_response", "setup_no_center")
 
 def _must_ask_anyway(state: GameState, kind: str, player: int, only: Action) -> bool:
     """只有一個選項時，要不要停下來等人選。"""
-    if kind == "mulligan":  # 強制重抽也要留在紀錄裡，不然對手和回放看不到有重抽（Q120 不公開的是手牌內容）
+    if kind == "mulligan":  # 強制重抽也要留在紀錄裡，不然對手和重播看不到有重抽（Q120 不公開的是手牌內容）
         return True
     if player not in state.manual_steps:
         return False

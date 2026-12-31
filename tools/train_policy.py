@@ -13,7 +13,7 @@
 - 每 --eval-every 輪和大約 100 輪前的自己打 --eval-games 場（分數最高的選項，不抽籤），記在 log.jsonl：
   eval_typical 用每種推し有代表性的那副，eval_exam 用沒練過的考試牌組，*_by 是各種牌的勝率。越練越強時會高於 0.5；接近 0.5 就是沒再進步。
 - 輸出：policy.npz（最新）、snap_*.npz（過去的自己）、ckpt.pt（接著練用）、log.jsonl。
-- 程序用較低的優先權跑，電腦還是可以用。--normal：用一般優先權，電腦沒人用的時候比較快。
+- 行程用較低的優先權跑，電腦還是可以用。--normal：用一般優先權，電腦沒人用的時候比較快。
 """
 
 from __future__ import annotations

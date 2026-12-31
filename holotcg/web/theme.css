@@ -77,7 +77,7 @@ body.review #mid .extra, body.review #slider { display: none; } #learnText:has(.
 .log .act .artname { display: none; }  /* 招式名稱在滑鼠提示；選項表要分得出是哪一招，所以留著 */
 .log .row .who.face { width: 32px; height: 32px; border-radius: 50%; border: 3px solid var(--link); background-size: 170%; background-position: 50% 12%; box-sizing: border-box; } .log .row .who.face.side1 { border-color: #d9743f; }
 .legend { padding: 2px 12px 8px; font-size: 13px; } .legend summary { cursor: pointer; color: var(--link); } .legend div { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 4px 10px; margin-top: 6px; } .legend div > span { display: flex; align-items: center; gap: 7px; }
-/* 圖示放在和頭像一樣大的圓底裡，線條加粗，和卡圖放在一起才不會太單薄；卡片下面的小字不佔高度，圖示才對得到卡片正中間（不然不協調） */
+/* 圖示放在和頭像一樣大的圓底裡，線條畫粗一點，和卡圖放在一起才不會太單薄；卡片下面的小字不佔高度，圖示才對得到卡片正中間（不然不協調） */
 .act > .ico { width: 32px; height: 32px; border-radius: 50%; align-items: center; justify-content: center; color: #fff; background: #6f68a3; box-shadow: 0 1px 3px rgba(40,34,90,.35); } .act > .ico svg { width: 20px; height: 20px; stroke-width: 2.4; }
 .act > .ico-bloom { background: #2768b5; } .act > .ico-link, .act > .ico-sword { background: #c73a3a; } .act > .ico-gift { background: #2b8a4b; } .act > .ico-star { background: var(--goldink); } .act > .ico-cheer { background: #1d86ae; }
 .act > i { font-size: 18px; } .act .mk { line-height: 24px; border-radius: 12px; font-size: 13px; } .act .card { border-radius: 4px; box-shadow: 0 1px 4px rgba(40,34,90,.4); }
@@ -179,7 +179,7 @@ body.lobby main, body:not(.lobby) #lobby, body.lobby .ingame { display: none; }
 @media (max-width: 900px) { .seat .acts { grid-row: auto; } .levels.three { grid-template-columns: 1fr; } }
 @media (max-width: 700px) { .picker { grid-template-columns: minmax(0, 1fr); } .poshi { position: static; max-height: none; } .picker .tiles { grid-template-columns: 1fr 1fr; } .dhead { flex-direction: column; } .dhead > [data-card] { align-self: center; } .pickhead .sub { display: none; } }
 
-/* 對戰時沒有上面那一排，工具在右欄最上面（回放和覆盤照舊） */
+/* 對戰時沒有上面那一排，工具在右欄最上面（重播和覆盤照舊） */
 .navtools { display: flex; align-items: center; gap: 12px; } body:not(.lobby) #topbar { display: none; } body:not(.lobby):has(#topbar) { --hd: 0px; }
 #sidetools .navtools { flex-wrap: wrap; gap: 6px 8px; padding: 7px 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; } #sidetools .btn { padding: 4px 12px; font-size: 13px; } #sidetools select { background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 7px; padding: 3px 6px; font-size: 13px; } #sidetools { flex: none; } body.lobby #sidetools { display: none; }
 @media (min-width: 901px) and (max-width: 1350px) { body:has(#topbar) main .side { height: 420px; } }
@@ -208,7 +208,7 @@ body.lobby main, body:not(.lobby) #lobby, body.lobby .ingame { display: none; }
 @media (max-height: 960px) { main .inspect .big { width: min(62%, 190px); height: auto; aspect-ratio: .7156; margin-inline: auto; } }  /* 卡圖小一點，效果說明不用捲就看得到 */
 @media (prefers-reduced-motion: reduce) { .meter .track div { transition: none; } }
 
-/* ---------------- 對戰和回放的寬版畫面 ----------------
+/* ---------------- 對戰和重播的寬版畫面 ----------------
    場地鋪滿整個視窗，說明浮在兩側，手牌只露上半截，牌堆的位置照官方場地。視窗窄或直的時候照原本的三欄。
    直向：雙方各 2.72 張卡高（Holo 能量橫放、牌組、存檔區上下疊；中間是兩排成員，剩下的 .7 給手牌）；橫向：中間 3.58 ＋ 兩邊各 1 ＋ 名牌各 .7。 */
 @media (min-width: 1101px) and (min-aspect-ratio: 4/3) {
@@ -247,7 +247,7 @@ body.lobby main, body:not(.lobby) #lobby, body.lobby .ingame { display: none; }
   body.wide main > .side { right: 12px; width: var(--rw); height: calc(100vh - 20px); min-height: 0; gap: 8px; pointer-events: none; } body.wide main > .side > * { pointer-events: auto; }
   body.wide main > .inspect, body.wide main > .side { color-scheme: dark; scrollbar-width: thin; --panel: rgba(24,21,54,.8); --ink: #f4f2ff; --muted: #bdb7de; --line: rgba(255,255,255,.2); --soft: rgba(255,255,255,.09); --sel: rgba(56,189,237,.25); --link: #7fd6f5; --goldink: #f0d590; --accent: #a79df0; color: var(--ink); }
   body.wide main .midbar { max-height: none; } body.wide .side .p0 { color: #8fc6ff; } body.wide .side .p1 { color: #ffab80; } body.wide #hintnote { color: #ffcf8a; } body.wide main > .inspect .note { background: rgba(240,213,144,.13); color: #f7e9c4; }
-  /* 回放、看 AI 對打、覆盤：右欄從上到下是標題列、操作、說明、曲線 */
+  /* 重播、看 AI 對打、覆盤：右欄從上到下是標題列、操作、說明、曲線 */
   body.wide.replay main > .side { height: calc(100vh - 20px); }
   body.wide.replay .side header { position: static; display: flex; flex-wrap: wrap; gap: 6px 10px; min-height: 0; padding: 9px 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; color: var(--ink); box-shadow: none; }
   body.wide.replay .side header h1 { font-size: 15px; width: 100%; color: var(--ink); } body.wide.replay .side header label { margin: 0; font-size: 13px; } body.wide.replay #animBox { display: flex; gap: 10px; }

@@ -420,7 +420,7 @@ class TestHumanGame(unittest.TestCase):
         self.assertGreater(found, 0)
 
     def test_game_is_recorded_and_replayable(self):
-        """自己打的對局自動存檔，格式和 AI 對打一樣，可以重現，打完有回放畫面。"""
+        """自己打的對局自動存檔，格式和 AI 對打一樣，可以重現，打完有重播畫面。"""
         g = HumanGame(human_seat=1, ai="rule", seed=4, save_dir=self.dir.name)
         play_out(g)
         rec = json.loads(g.path.read_text(encoding="utf-8"))

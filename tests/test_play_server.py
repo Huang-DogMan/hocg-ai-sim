@@ -119,7 +119,7 @@ class AnalyzeLaterTest(unittest.TestCase):
         self.assertEqual(dict(s.game.decks[0].main), d["main"])
 
     def test_watching_two_ais_is_not_a_game_of_mine(self):
-        """看 AI 對打：做成回放，不算對局紀錄。"""
+        """看 AI 對打：做成重播，不算對局紀錄。"""
         s = app.Server()
         keys = list(s.options()["decks"])
         with mock.patch.object(app, "has_model", lambda: False):
