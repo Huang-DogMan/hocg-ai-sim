@@ -296,7 +296,7 @@ function deckBody(deck, oshi) {
   const cards = `<div class="dtools"><span class="sum">指著或點卡片，看完整效果</span><span class="seg">${[["1", "附說明"], ["0", "只看圖"]].map(([k, t]) => `<button data-dt="${k}" aria-pressed="${DTEXT === (k === "1")}">${t}</button>`).join("")}</span></div>
     ${gs.map((group) => part(group.t, group.why, group.l)).join("")}${part("吶喊", "放在應援牌組", Object.entries(deck.cheer))}`;
   return `<div class="dhead" style="--tc:${cardColor(oshi)}"><div data-card="${faceOf(deck, oshi)}">${cardFace(faceOf(deck, oshi))}</div><div class="dinfo"><h2>${escapeHtml(card.name)} ${colorTags(card)}<span class="ctag">生命 ${card.life}</span></h2>
-      ${deck.title ? `<div class="sum">${escapeHtml(deck.title)}・${deck.date ? placeOf(deck) : ""}${deck.code ? `・DeckLog ${deck.code}` : ""}</div>` : ""}${skillRows(oshi)}
+      ${deck.title ? `<div class="sum">${escapeHtml(deck.title)}・${deck.date ? placeOf(deck) : ""}</div>` : ""}<div>${deckLogLink(deck)}</div>${skillRows(oshi)}
       <div class="mix">${gs.map((group) => `<span class="m-${group.k}" style="flex-grow:${countOf(group.l)}"><b>${countOf(group.l)}</b>${group.t}</span>`).join("")}</div></div></div>
     ${cards}`;
 }
@@ -457,6 +457,8 @@ function deckTile(key, side) {
   return `<button class="tile ${on ? "on" : ""}" aria-pressed="${on}" data-pick="${side}" data-k="${key}" style="--tc:${cardColor(number)}">${cardFace(faceOf(deckOf(key), number))}<span class="tt"><b>${escapeHtml(deckName(key))}</b><small>${1 + Object.keys(VARIANTS[key] || {}).length} 副・入賞 ${(100 * STATE.setup.decks[key].share).toFixed(1)}%</small></span></button>`;
 }
 const placeOf = (deck) => `${deck.rank === 1 ? "冠軍" : `第 ${deck.rank} 名`}・${deck.date}`;
+// 只寫代碼。DECK LOG 不接受看不出來的連結，所以要有底線，提示和螢幕閱讀器也要說是 DECK LOG
+const deckLogLink = (deck) => (deck.decklog ? `<a class="dlog" href="${escapeHtml(deck.decklog)}" target="_blank" rel="noopener noreferrer" title="在新分頁開啟 DECK LOG" aria-label="在新分頁開啟 DECK LOG：${escapeHtml(deck.code)}">${escapeHtml(deck.code)}</a>` : "");
 // 大廳那副在最前面，其他照名次排（代碼全是數字的，JavaScript 會自動排到前面，所以要自己排）
 function familyOf(b) {
   const rows = VARIANTS[b] || {}, keys = [b, ...Object.keys(rows).sort((x, y) => rows[x].rank - rows[y].rank || rows[x].diff - rows[y].diff)];
@@ -478,7 +480,7 @@ function foundLists(side) {
 function listsHtml(side) {
   const list = foundLists(side), pages = Math.ceil(list.length / FEW), page = FIND.page ?? Math.max(0, Math.floor(list.indexOf(SEL[side]) / FEW)), shown = list.slice(page * FEW, (page + 1) * FEW), wins = list.filter((key) => deckOf(key).rank === 1).length;
   const row = (key) => { const deck = deckOf(key), on = SEL[side] === key;
-    return `<button class="brow ${on ? "on" : ""}" aria-pressed="${on}" data-list="${side}" data-k="${key}"><span class="brank ${deck.rank === 1 ? "win" : ""}">${deck.rank === 1 ? "冠軍" : `第 ${deck.rank} 名`}</span><b>${escapeHtml(deck.title)}</b><small>${deck.date}${deck.last === deck.date ? "" : `<br>最近 ${deck.last.slice(5)}`}</small><small>${deck.code}</small></button>`; };
+    return `<div class="brow ${on ? "on" : ""}"><button aria-pressed="${on}" data-list="${side}" data-k="${key}"><span class="brank ${deck.rank === 1 ? "win" : ""}">${deck.rank === 1 ? "冠軍" : `第 ${deck.rank} 名`}</span><b>${escapeHtml(deck.title)}</b><small class="bdate">${deck.date}${deck.last === deck.date ? "" : `<br>最近 ${deck.last.slice(5)}`}</small></button>${deckLogLink(deck)}</div>`; };  // 按鈕裡不能放連結，所以排在按鈕旁邊
   if (!list.length) return `<div class="lhead">牌組</div><p class="sub">沒有符合的牌組。</p>`;
   const pager = pages < 2 ? "" : `<nav class="pager" aria-label="牌組分頁">${Array.from({ length: pages }, (_, i) => `<button data-turn="${i}" aria-label="第 ${i + 1} 頁" ${i === page ? 'aria-current="page"' : ""}>${i + 1}</button>`).join("")}</nav>`;
   return `<div class="lhead">牌組 <small>${list.length} 副${wins ? `・冠軍 ${wins} 副` : ""}</small>${pager}</div><div class="brows${pager && " paged"}">${shown.map(row).join("")}</div>`;
@@ -501,7 +503,7 @@ const PAGES = [["play", "指定對戰"], ["match", "模擬賽"], ["games", "對�
 function seatHtml(side) {
   const mine = side === "deck", deck = deckOf(SEL[side]), number = oshiOf(SEL[side], SEL[mine ? "oshi" : "ai_oshi"]);
   return `<div class="seat" style="--tc:${cardColor(number)}"><div class="sc">${cardFace(faceOf(deck, number))}</div>
-    <div class="si"><small>${mine ? "你的牌組" : "對手的牌組"}</small><h3>${escapeHtml(deckName(baseOf(SEL[side])))} ${colorTags(CARDS[number])}</h3><span class="sub">${deck.title ? escapeHtml(deck.title) : ""}${deck.date ? `・${placeOf(deck)}` : ""}</span>${skillRows(number)}</div>
+    <div class="si"><small>${mine ? "你的牌組" : "對手的牌組"}</small><h3>${escapeHtml(deckName(baseOf(SEL[side])))} ${colorTags(CARDS[number])}</h3><span class="sub">${deck.title ? escapeHtml(deck.title) : ""}${deck.date ? `・${placeOf(deck)}` : ""}</span><div>${deckLogLink(deck)}</div>${skillRows(number)}</div>
     <div class="acts"><button class="btn" data-do="${mine ? "deck" : "foe"}">牌組內容</button><button class="btn swap" data-do="pick" data-side="${side}">換牌組</button></div></div>`;
 }
 // 換牌組：左邊選推し，中間選牌組、看內容，右邊看單張效果

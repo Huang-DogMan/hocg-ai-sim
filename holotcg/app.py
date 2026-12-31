@@ -50,7 +50,7 @@ class Server:
             decks[key] = {"name": card_db()[deck_info["oshi_choices"][0]].name, "oshi": deck_info["oshi_choices"], "main": deck_info["main"], "cheer": deck_info["cheer"], "share": share.get(group, 0) / prizes["total"]}
         lists = training_decks()
         for key, deck_info in decks.items():
-            deck_info["code"], deck_info["cheer"] = code_of(lists[key]), same_cheers(deck_info["cheer"])
+            deck_info["code"], deck_info["decklog"], deck_info["cheer"] = code_of(lists[key]), lists[key]["decklog"], same_cheers(deck_info["cheer"])
             deck_info.update(results()[deck_info["code"]])  # rank、date、event
             deck_info["title"], deck_info["art"] = list_title(lists[key]), card_art.deck_art(deck_info["code"])
         model = has_model()  # 沒有模型時才用人寫規則的 AI，也沒有提示和覆盤分析
@@ -317,7 +317,7 @@ def variants() -> dict[str, dict]:
             difference = max((base_cards - other_cards).total(), (other_cards - base_cards).total())
             if difference:  # 和大廳那副完全一樣的不列
                 rows[key] = {"name": other["name"], "oshi": other["oshi_choices"], "main": other["main"], "cheer": cheer, "diff": difference,
-                             "code": code_of(other), **results()[code_of(other)], "title": list_title(other), "art": card_art.deck_art(code_of(other))}
+                             "code": code_of(other), "decklog": other["decklog"], **results()[code_of(other)], "title": list_title(other), "art": card_art.deck_art(code_of(other))}
         out[base_key] = dict(sorted(rows.items(), key=lambda row: (row[1]["rank"], row[1]["diff"])))
     return out
 
