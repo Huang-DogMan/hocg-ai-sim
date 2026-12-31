@@ -54,6 +54,15 @@ class VerbTest(unittest.TestCase):
 
 @unittest.skipUnless(NODE, "沒有安裝 node")
 class TurnPageTest(unittest.TestCase):
+    def test_a_card_opens_over_the_window_it_is_in(self):
+        """牌組視窗、換牌組、對戰的桌子各有自己的說明區：放大要開在同一層，不能開到視窗後面。"""
+        js = part(read(WEB / "phone.js"), "const zoomBox =", "\n") + """
+          const inside = (...names) => ({ closest: (want) => (names.includes(want) ? {} : null) });
+          console.log(JSON.stringify([zoomBox(inside("#deckpop", "#board")), zoomBox(inside("#lobby")), zoomBox(inside("#board")), zoomBox(null)]));"""
+        out = subprocess.run([NODE, "-e", js], capture_output=True, encoding="utf-8", timeout=30)
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertEqual(json.loads(out.stdout), ["deckinspect", "pickinspect", "inspect", "inspect"])
+
     def test_pages_go_round_and_find_the_right_copy(self):
         """放大的卡可以左右翻：同名的卡用第幾張分，翻到最後一張接回第一張。"""
         js = part(read(WEB / "phone.js"), "const nextOf =", "\n") + """
@@ -78,6 +87,15 @@ class PhoneStyleTest(unittest.TestCase):
 
     def test_the_script_uses_the_same_condition_as_the_styles(self):
         self.assertIn('matchMedia("(max-width: 700px) and (orientation: portrait)")', read(WEB / "phone.js"))
+
+    def test_deck_window_is_one_page(self):
+        """牌組視窗占滿畫面，只有一個地方能捲；分頁和「關閉」一直留在最上面。桌機的左右兩塊不變。"""
+        css = read(WEB / "phone.css")
+        self.assertRegex(css, r"#deckpop \{[^}]*padding: 0;")
+        self.assertRegex(css, r"#deckpop > \.inspect:not\(\.zoomed\)[^{]*\{ display: none; \}")
+        self.assertRegex(css, r"#deckpop \.tabs \{[^}]*position: sticky; top: 0;")
+        level = lambda text, rule: int(re.search(re.escape(rule) + r" \{[^}]*?z-index: (\d+)", text)[1])
+        self.assertGreater(level(css, ".inspect.zoomed"), level(read(HOLOTCG / "play_template.html"), "#deckpop"))
 
     def test_deck_links_say_where_they_go(self):
         """手機沒有滑鼠提示；DECK LOG 的條款不接受看不出來的連結，所以網站的名字要寫在畫面上，也要夠大才點得到。"""

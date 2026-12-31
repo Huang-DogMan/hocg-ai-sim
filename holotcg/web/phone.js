@@ -47,7 +47,7 @@ function phoneTip() {
 }
 
 // ---- 讀卡區
-const READ = { key: "", el: null, list: [], at: 0, handX: 0 };  // key: 換了選擇就回到「現在要做什麼」；el: 最後點的卡；list、at: 放大時左右翻的卡
+const READ = { key: "", el: null, list: [], at: 0, box: "inspect", handX: 0 };  // key: 換了選擇就回到「現在要做什麼」；el: 最後點的卡；list、at: 放大時左右翻的卡
 const setReading = (on) => document.body.classList.toggle("reading", on);
 // 每次重畫桌子、選起或放下卡片之後（mouse.js 的 paintMouse）
 function paintPhone() {
@@ -89,13 +89,22 @@ function placePhoneTray(el) {
 }
 
 // ---- 放大
+const outer = (el) => { const up = el.parentElement && el.parentElement.closest("[data-card]"); return up ? outer(up) : el; };  // 牌組裡一格和格子裡的卡圖都有卡號：一格只算一張
 const nextOf = (n, i, d) => (i + d + n) % n;
+const zoomBox = (el) => (!el ? "inspect" : el.closest("#deckpop") ? "deckinspect" : el.closest("#lobby") ? "pickinspect" : "inspect");  // 卡片在哪個視窗，就用那個視窗的說明區
+function closeZoom() {
+  document.body.classList.remove("sheet", "deckzoom");
+  document.querySelectorAll(".inspect.zoomed").forEach((el) => el.classList.remove("zoomed"));
+}
 function openZoom(el = READ.el) {  // 翻的是同一區的卡：手牌、視窗裡的卡、同一邊場上的成員
-  const zone = el && el.closest(".hand, .tcards, .zcards, .mat");
-  READ.list = zone ? [...zone.querySelectorAll("[data-card]")].filter((x) => x.dataset.card !== "?" && !x.closest(".pile, .used, .held")) : [];
+  const zone = el && el.closest(".hand, .tcards, .zcards, .mat, .deckview");
+  if (zone && zone.matches(".deckview")) el = outer(el);
+  READ.list = zone ? [...zone.querySelectorAll("[data-card]")].filter((x) => x.dataset.card !== "?" && !x.closest(".pile, .used, .held") && !(zone.matches(".deckview") && outer(x) !== x)) : [];
   if (el && !READ.list.includes(el)) READ.list = [el];
   READ.at = Math.max(0, READ.list.indexOf(el));
-  document.body.classList.add("sheet");
+  READ.box = zoomBox(el);
+  if (READ.box === "inspect") document.body.classList.add("sheet");
+  else { document.body.classList.add("deckzoom"); $(READ.box).classList.add("zoomed"); }
   turnZoom(0);
 }
 function turnZoom(d) {
@@ -104,20 +113,25 @@ function turnZoom(d) {
   if (!list.length) return;
   READ.at = nextOf(list.length, READ.at, d);
   const { card, uid } = list[READ.at].dataset;
-  INSPECT = "inspect";
+  INSPECT = READ.box;
   inspect(card, uid === undefined ? undefined : Number(uid));
   INSPECT = keep;
-  $("inspect").scrollTop = 0;
+  $(READ.box).scrollTop = 0;
   bar.querySelector("span").textContent = `${READ.at + 1}／${list.length}`;
 }
 document.querySelector(".zoom").addEventListener("click", (event) => { if (event.target.closest("[data-zoom]")) openZoom(); else setReading(false); });
 document.querySelector(".zoombar").addEventListener("click", (event) => {
   const b = event.target.closest("button");
   if (b && b.dataset.turn) turnZoom(Number(b.dataset.turn));
-  else if (b) document.body.classList.remove("sheet");
+  else if (b) closeZoom();
+});
+// 牌組內容（視窗和換牌組）：點卡片就放大。關掉後清單沒有重畫，還在原本的位置
+document.addEventListener("click", (event) => {
+  const el = PHONE.matches && !event.target.closest("button, a") && event.target.closest(".deckview [data-card]");
+  if (el) openZoom(el);
 });
 
 // ---- 選單
 $("menubtn").addEventListener("click", () => document.body.classList.add("menu"));
 $("phonemenu").addEventListener("click", (event) => { if (event.target.id === "phonemenu" || event.target.closest("button")) document.body.classList.remove("menu"); });
-PHONE.addEventListener("change", () => { document.body.classList.remove("menu", "sheet"); render(); });
+PHONE.addEventListener("change", () => { document.body.classList.remove("menu"); closeZoom(); render(); });

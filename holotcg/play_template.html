@@ -336,7 +336,7 @@ function openDeck(on, tab = 0) {
 }
 $("deckpop").addEventListener("click", (event) => { const alt = event.target.closest("[data-alt]"); if (alt) { event.stopPropagation(); switchArt(alt); return; } if (deckClick(event, $("deckbody"), drawDeck)) return; if (event.target.id === "deckpop" || event.target.id === "deckclose") openDeck(false); });
 $("deckpop").addEventListener("mouseover", (event) => { const el = event.target.closest("[data-card]"); if (el) inspect(el.dataset.card); });
-addEventListener("keydown", (event) => { if (event.key === "Escape") openDeck(false); });
+addEventListener("keydown", (event) => { if (event.key !== "Escape") return; if (document.body.classList.contains("deckzoom")) closeZoom(); else openDeck(false); });
 
 async function post(path, body) {
   let seen = STATE.game;

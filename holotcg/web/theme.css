@@ -286,7 +286,7 @@ body.lobby main, body:not(.lobby) #lobby, body.lobby .ingame { display: none; }
   /* 動畫的視窗縮小 */
   .fly-janken { padding: 12px 14px 14px; } .js { --ch: 92px !important; width: 104px; } .jk { gap: 12px; } .jh { font-size: 52px; } .fly-janken .jr { font-size: 16px; } .jask > div { gap: 8px; } .jask button { padding: 5px 12px 7px; } .jask button i { font-size: 36px; }
   .fly-notice { width: 88vw; box-sizing: border-box; padding: 14px; } .fly-notice b { font-size: 18px; } .fly-notice .cards { --ch: 84px !important; flex-wrap: wrap; }
-  .fly-ribbon b { font-size: 25px; } .fly-cutset { --ch: 120px !important; gap: 12px; white-space: normal; } .fly-art { white-space: normal; padding: 6px 10px 8px; } .fly-art i { font-size: 21px; } .fly-art .total { font-size: 27px; }
+  .fly-ribbon b { font-size: 25px; } .fly-cutset { --ch: 120px !important; gap: 12px; white-space: normal; } .fly-art { white-space: normal; padding: 6px 10px 8px; box-sizing: border-box; max-width: 40vw; } .fly-art b { font-size: 16px; line-height: 1.35; } .fly-art .sum { flex-wrap: wrap; gap: 2px 8px; } .fly-art i { font-size: 21px; } .fly-art .total { font-size: 27px; }
 }
 @media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
   body.wide:not(.replay) #turnphone { display: grid; place-content: center; text-align: center; position: fixed; inset: 0; z-index: 1120; background: var(--deep, #28224e); color: #fff; font-size: 20px; font-weight: 700; }

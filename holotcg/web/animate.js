@@ -988,6 +988,7 @@ function showArtsPanel(tally, a, b, color, dur) {
   div.style.left = `${edge}px`;
   div.style.top = `${y}px`;
   div.style.translate = right ? "0 -50%" : "-100% -50%";
+  if (innerWidth <= 700) Object.assign(div.style, { left: right ? "auto" : "6px", right: right ? "6px" : "auto", translate: "0 -50%" });  // 手機旁邊放不下：貼著畫面邊緣，算式變長時往內長
   const parts = [`<i>${tally.base}</i>`];
   if (tally.bonus) parts.push(`<i class="plus">${withSign(tally.bonus)}<small>加成</small></i>`);
   if (tally.adv) parts.push(`<i class="adv" style="--cc:${colorVar(tally.adv[0])}">+${tally.adv[1]}<small>剋屬　對${COLOR_ZH[tally.adv[0]]}色</small></i>`);
