@@ -13,28 +13,44 @@ const SITE = (() => {
   ring.animate([{ transform: "rotate(0)" }, { transform: "rotate(360deg)" }], { duration: 900, iterations: Infinity });
   cover.append(ring);
   document.documentElement.append(cover);
-  const fail = (why) => {
-    dead = why;
-    cover.replaceChildren(Object.assign(document.createElement("div"), { textContent: "打不開" }), Object.assign(document.createElement("small"), { textContent: `${why}。請重新整理，或換新版的瀏覽器再試。`, style: "font-weight:400" }));
+  const make = (tag, props) => Object.assign(document.createElement(tag), props);
+  const say = (text, ...more) => {
+    cover.replaceChildren(make("div", { textContent: "打不開", role: "alert" }), make("small", { textContent: text, style: "font-weight:400" }), ...more);
     if (!cover.isConnected) document.documentElement.append(cover);
+  };
+  const fail = (why) => {  // 再試也沒用，或已經開始用了才壞掉
+    dead = why;
+    say(`${why}。請重新整理，或換新版的瀏覽器再試。`);
     for (const w of waiting.values()) w.reject(new Error(why));
     waiting.clear();
   };
+  function offer(why) {  // 還沒打開過：按了就重新載入，不用重新整理。網頁問到一半的事留著，打開後再回答
+    const button = make("button", { type: "button", textContent: "再試一次", style: "min-height:44px;padding:8px 24px;border:0;border-radius:10px;background:#0f6fb0;color:#fff;font:inherit;cursor:pointer" });
+    button.onclick = () => {
+      button.onclick = null;  // 連按兩下只算一次
+      tries = 0;
+      cover.replaceChildren(ring);
+      start();
+    };
+    console.warn(why);  // 原因多半是英文，玩家看不懂
+    say("有檔案沒有載入成功。請確認網路，再試一次。一直不行的話，換新版的瀏覽器試試。", button);
+    button.focus();
+  }
   // 網路斷一下就可能少抓到一個檔案。要換新的 Worker 才會重新抓，問到一半的事再問一次。開始用之後才壞掉就不重開，對局在那個 Worker 裡
   function start() {
     const mine = worker = new Worker(`${window.ROOT}game.mjs`, { type: "module" });
-    const lost = (why) => {
+    const lost = (why, final) => {  // final：瀏覽器看不懂程式，再試也一樣
       if (mine !== worker) return;
       if (opened) { fail(why); return; }
       mine.terminate();
       worker = null;
-      if (tries < RETRY.length) setTimeout(start, RETRY[tries++]); else fail(why);
+      if (final) fail(why); else if (tries < RETRY.length) setTimeout(start, RETRY[tries++]); else offer(why);
     };
-    mine.onerror = (e) => lost(e.message || "程式沒有載入成功");
+    mine.onerror = (e) => lost(e.message || "程式沒有載入成功", /SyntaxError/.test(e.message));
     mine.onmessage = ({ data }) => {
       if (mine !== worker) return;
       if (data.ready) { opened = true; cover.remove(); return; }
-      if (data.failed) { lost(data.failed); return; }
+      if (data.failed) { lost(data.failed, data.final); return; }
       const w = waiting.get(data.id);
       waiting.delete(data.id);
       if (!w) return;
