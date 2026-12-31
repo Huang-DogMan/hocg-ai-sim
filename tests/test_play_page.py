@@ -176,7 +176,7 @@ const places = {}, place = (key) => (places[key] ||= [new El(key, key.startsWith
 const srcEls = place, dstEls = place, isSrc = (key) => key.startsWith("h:"), mouseReady = () => true;
 const all = () => Object.values(places).flat();
 const boardAll = (css) => css.startsWith(".hintlayer") ? [...board.kids, ...all().flatMap((el) => (el.slot ? el.slot.kids : []))] : css.startsWith(".tray") ? all().filter((el) => css.split(", ").some((x) => el.names.has(x.split(" ")[1].slice(1)))) : [];
-const innerWidth = 999, innerHeight = 999, closeMenu = () => {}, whyOf = () => "", bold = (x) => x, escapeHtml = (x) => x;
+const PHONE = { matches: false }, innerWidth = 999, innerHeight = 999, closeMenu = () => {}, whyOf = () => "", bold = (x) => x, escapeHtml = (x) => x;
 const MOUSE = { picked: null, moves: %s };
 let hint = %s, first = null;
 const revealed = () => (first === null ? null : { body: { i: first } });
@@ -262,7 +262,7 @@ class ScrollTest(unittest.TestCase):
         self.assertIn(".centerline:has(#takebest) .st { display: none; }", wide)
         self.assertIn(".centerline:has(#takebest) .dock { position: static; transform: none; }", wide)
         phone = (PAGE.parent / "web" / "phone.css").read_text(encoding="utf-8")
-        self.assertIn(":is(.dock, .verbs) { position: fixed; z-index: 12; inset: auto 0 0;", phone)  # 手機的按鈕在讀卡區下面，和回合、步驟分開
+        self.assertIn(":is(.dock, .verbs) { position: fixed; z-index: 12; inset: auto 0 0;", phone)  # 手機的按鈕在最下面一條，和回合、步驟分開
 
     def test_windows_cover_the_effects_on_the_table(self):
         """看存檔區、牌組或長按的說明時，桌上的動畫特效不能畫在視窗上面。"""

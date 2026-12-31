@@ -557,12 +557,12 @@ async function showcase(number, from, dur, rest = null, stay = ANIM.stay) {
 // 存檔區先照 n 張、最上面是 card 畫（重畫後已經是最後的樣子，卡還沒飛到之前要先顯示原本的）
 function showArchive(player, card, n) {
   const el = zoneEl(`archive-${player}`);
-  if (el) el.innerHTML = n ? `${cardFace(card)}<span class="count">存檔區 ${n}</span>` : emptySlot("存檔區");
+  if (el) el.innerHTML = n ? `${cardFace(card)}${countHtml("存檔區", n)}` : emptySlot("存檔區");
 }
 
 function showHolo(player, n) {
   const el = zoneEl(`holo-${player}`);
-  if (el) el.innerHTML = n ? `${backCard("land")}<span class="count">Holo 能量 ${n}</span>` : emptySlot("Holo 能量", "land");
+  if (el) el.innerHTML = n ? `${backCard("land")}${countHtml("Holo 能量", n)}` : emptySlot("Holo 能量", "land");
 }
 
 // 效果發動：來源的卡發光（顏色看效果種類，effectClass）、光圈擴散兩次，旁邊寫是哪張卡的什麼效果。idle 是條件不符、什麼都沒發生，用灰色。

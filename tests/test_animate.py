@@ -31,7 +31,7 @@ const el = () => ({ getBoundingClientRect: () => ({ left: 0, top: 0, width: 10, 
 const ctx = vm.createContext({ console, setTimeout, Promise, Map, Set, Math, JSON, Number, Array,
   localStorage: { getItem: () => "1", setItem() {} }, matchMedia: () => ({ matches: false }), innerHeight: 900,
   document: { createElement: () => el(), body: { appendChild() {} }, addEventListener() {}, querySelectorAll: () => [], querySelector: () => el() },
-  $: () => el(), cardFace: () => "", backCard: () => "", emptySlot: () => "", STEPS: ["reset", "hand", "cheer", "main", "performance", "end"] });
+  $: () => el(), cardFace: () => "", backCard: () => "", emptySlot: () => "", countHtml: () => "", STEPS: ["reset", "hand", "cheer", "main", "performance", "end"] });
 const data = JSON.parse(fs.readFileSync(process.argv[3], "utf8"));
 ctx.CARDS = data.cards; ctx.baseNo = (n) => String(n).split("__")[0];
 Object.assign(ctx, { SIDES: ["我方", "敵方"], escapeHtml: (x) => x, colorVar: (c) => c, cardColor: () => "red", COLOR_ZH: {}, innerWidth: 1600, canSee: () => true, withSign: (n) => `+${n}`, artsTotal: (m) => (m.arts_plus || 0) + Math.max(0, ...(m.text_plus || [])) });

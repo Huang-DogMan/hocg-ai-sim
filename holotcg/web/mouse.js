@@ -186,7 +186,7 @@ function placeTray() {
   for (let h = 220; h >= 56; h -= 6) if (put(low, h)) return;
 }
 function addDock(buttons) {
-  const line = PHONE.matches ? $("board") : boardAll(".centerline")[0];  // 手機的按鈕放在讀卡區下面
+  const line = PHONE.matches ? $("board") : boardAll(".centerline")[0];  // 手機的按鈕放在最下面一條
   if (!line || !buttons.length) return;
   let el = line.querySelector(".dock");
   if (!el) { el = document.createElement("div"); el.className = "dock"; line.appendChild(el); }
