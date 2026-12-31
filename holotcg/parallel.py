@@ -31,16 +31,37 @@ def merge(parts: list, options: int, samples_per_option: int) -> tuple[list, lis
     return win_rates, paths
 
 
-async def finish(steps, run, share_count: int):
-    """和 advice.finish 一樣，但每批模擬分成 share_count 份給 run（送出一段 bytes、等 bytes 回來）。不能分的（find_win）交給一個。"""
+async def finish(steps, run, share_count: int, share_size: int | None = None, moved_on=None):
+    """和 advice.finish 一樣，但每批模擬分成 share_count 份給 run（送出一段 bytes、等 bytes 回來）。不能分的（find_win）交給一個。
+    share_size（手機）：切得更小，每份最多大約這麼多次模擬，同時還是只送 share_count 份。
+    moved_on()：人已經往下走了嗎。是的話剩下的不再送，回傳 None。"""
+    moved_on = moved_on or (lambda: False)
+
     async def call(work):
         return pickle.loads(await run(pickle.dumps(work)))
+
+    async def shares(job, count: int) -> list:
+        parts, waiting = [None] * count, iter(range(count))
+
+        async def send():
+            for part_index in waiting:
+                if moved_on():
+                    return
+                parts[part_index] = await call(partial(evaluate_share, job, (part_index, count)))
+        await asyncio.gather(*(send() for _ in range(share_count)))
+        return parts
 
     try:
         job = next(steps)
         while True:
+            if moved_on():
+                steps.close()
+                return None
             if job.kind == "evaluate":
-                parts = await asyncio.gather(*(call(partial(evaluate_share, job, (part_index, share_count))) for part_index in range(share_count)))
+                count = max(share_count, -(-len(job.options) * job.samples_per_option // share_size)) if share_size else share_count
+                parts = await shares(job, count)
+                if None in parts:  # 送到一半，人已經往下走了
+                    continue
                 got, paths = merge(parts, len(job.options), job.samples_per_option)
                 if job.extra_args.get("paths") is not None:
                     job.extra_args["paths"] += paths

@@ -5,6 +5,7 @@ import http.client
 import threading
 import asyncio
 import json
+import pickle
 import shutil
 import subprocess
 import sys
@@ -104,6 +105,45 @@ class ParallelTest(unittest.TestCase):
                         self.assertAlmostEqual(x, y, delta=1e-4)
             apply(state, Action.from_json(ai.choose(observe(state, p))))
         self.assertGreater(near, 0)
+
+
+class StopHintTest(unittest.TestCase):
+    """手機只有一個 Worker：提示切成小份一份一份送，人已經往下走就不再送，下一個提示才不用等。"""
+
+    def run_steps(self, share_count, share_size, stop_after=None, rounds=2, options=3, samples=40):
+        sent, busy, most = [], [0], [0]
+
+        async def run(data):
+            busy[0] += 1
+            most[0] = max(most[0], busy[0])
+            k, n = pickle.loads(data).args[1]
+            sent.append((k, n))
+            await asyncio.sleep(0)
+            busy[0] -= 1
+            return pickle.dumps(([[float(j) for j in range(options * samples) if j % n == k and j % options == i] for i in range(options)], None))
+        done = []
+
+        def steps():
+            for _ in range(rounds):
+                done.append((yield advice.Job("evaluate", None, 0, 1, list(range(options)), samples)))
+            return "ok"
+        got = asyncio.run(parallel.finish(steps(), run, share_count, share_size, stop_after and (lambda: len(sent) >= stop_after)))
+        return got, sent, most[0], done
+
+    def test_small_shares_go_one_at_a_time_and_give_the_same_rates(self):
+        got, sent, most, done = self.run_steps(1, 32)
+        self.assertEqual((got, sent, most), ("ok", [(k, 4) for k in range(4)] * 2, 1))
+        self.assertEqual(done[0], [[float(j) for j in range(i, 120, 3)] for i in range(3)])
+
+    def test_desktop_shares_are_as_before(self):
+        """桌機：每個 Worker 一份，一次全部送出。"""
+        self.assertEqual(self.run_steps(6, None)[1:3], ([(k, 6) for k in range(6)] * 2, 6))
+
+    def test_nothing_more_is_sent_once_the_player_moved_on(self):
+        for count, size, stop, sent in ((1, 32, 1, 1), (1, 32, 4, 4), (6, None, 6, 6), (2, 10, 3, 4)):
+            got = self.run_steps(count, size, stop)
+            self.assertIsNone(got[0])
+            self.assertLessEqual(len(got[1]), sent)
 
 
 @unittest.skipUnless(shutil.which("node"), "沒有安裝 node")
@@ -296,8 +336,8 @@ class WorkerTest(unittest.TestCase):
         self.review, self.stopped = here, []
         self.boot()
 
-    def boot(self):
-        web_worker.boot("http://x/", here, 3, str(self.dir), ["hBP01-104"], review=lambda: (self.review, lambda: self.stopped.append(1), 2))
+    def boot(self, **more):
+        web_worker.boot("http://x/", here, 3, str(self.dir), ["hBP01-104"], review=lambda: (self.review, lambda: self.stopped.append(1), 2), **more)
 
     def ask(self, path, **body):
         return json.loads(asyncio.run(web_worker.request(path, json.dumps(body))))
@@ -415,6 +455,46 @@ class WorkerTest(unittest.TestCase):
             return json.loads(await hint)
         self.assertEqual(asyncio.run(both()), {"hint": None})
         self.assertIsNone(app.SERVER.game.answer)
+
+    def test_every_way_of_moving_on_stops_the_hint(self):
+        """出牌、投降、放棄、開新的一場、重選、關掉提示：正在算的提示都要停，沒送出的不送。之後照樣算得出新的提示。"""
+        sent = []
+
+        async def slow(data):
+            sent.append(1)
+            for _ in range(5):
+                await asyncio.sleep(0)
+            return await here(data)
+
+        async def both(n, path, body):
+            hint = asyncio.create_task(web_worker.request("/api/hint", json.dumps({"n": n})))
+            while not sent:
+                await asyncio.sleep(0)
+            await web_worker.request(path, json.dumps(body))
+            return json.loads(await hint)
+        a, b = list(training_decks())[:2]
+        for path, body in (("/api/act", {"i": 0}), ("/api/resign", {}), ("/api/abandon", {}), ("/api/new", {"deck": a, "ai_deck": b, "ai": "policy"}), ("/api/redo", {}), ("/api/hint", {"stop": True})):
+            with self.subTest(path), mock.patch.object(web_worker, "RUN", slow), mock.patch.object(web_worker, "SHARES", 1), mock.patch.object(web_worker, "SHARE_SIZE", 32):
+                g = self.start()
+                if path == "/api/redo":  # 重選之後步數一樣，場面是另一份
+                    app.SERVER.game.redo = lambda game=app.SERVER.game: setattr(game, "st", game.st.copy())
+                sent.clear()
+                self.assertIsNone(asyncio.run(both(len(g["log"]), path, body))["hint"])
+                self.assertEqual(len(sent), 1)
+        g = self.start()
+        self.assertTrue(self.ask("/api/hint", n=len(g["log"]))["hint"]["rates"])
+
+    def test_the_local_server_accepts_the_stop_request_too(self):
+        self.start()
+        self.assertEqual(app.SERVER.post("/api/hint", {"stop": True}), {"hint": None})
+
+    def test_phones_may_use_fewer_simulations(self):
+        g = self.start()
+        for samples in (256, 128):
+            self.boot(samples=samples)
+            with mock.patch.object(app.SERVER.game, "advise_steps", side_effect=lambda n: iter(())) as steps:
+                self.ask("/api/hint", n=len(g["log"]))
+            self.assertEqual(steps.call_args.args, (samples,))
 
     def test_errors_come_back_as_text(self):
         self.assertIn("還沒開始", self.ask("/api/act", i=0)["error"])

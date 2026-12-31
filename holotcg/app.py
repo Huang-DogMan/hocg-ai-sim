@@ -183,11 +183,13 @@ class Server:
 
     def hint_steps(self, body: dict):
         """眼前選擇的提示，一步一步算（advice.finish 或 parallel.finish）。沒有提示時是 None。"""
+        if body.get("stop"):  # 關掉提示：瀏覽器版會停下正在算的（web_worker.answer），這裡沒有事要做
+            return None
         if not self.game:
             raise ValueError("還沒開始對局")
         # 自動提示可能在人選完之後才輪到處理：已經不是同一個選擇就不算
         stale = "n" in body and body["n"] != len(self.game.log)
-        return None if stale or not has_model() or self.game.match else self.game.advise_steps()
+        return None if stale or not has_model() or self.game.match else self.game.advise_steps(HINT_SAMPLES)
 
     def why(self, body: dict):
         """推薦的和玩家選擇差在哪：回傳計算用的函式（要算幾秒）。已經不是同一個選擇就是 None。"""
@@ -228,6 +230,7 @@ class Server:
         return self.state()
 
 SERVER = Server()
+HINT_SAMPLES = 256  # 一次提示模擬幾次。瀏覽器版在手機上比較少（web_worker.boot）
 
 
 def review_title(rec: dict) -> str:

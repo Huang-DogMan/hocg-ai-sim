@@ -6,6 +6,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import numpy as np
 from helpers import small_net
@@ -81,6 +82,17 @@ class EncodeTest(unittest.TestCase):
 
 
 class NetTest(unittest.TestCase):
+    def test_the_browser_multiplication_gives_the_same_numbers(self):
+        """瀏覽器裡換一種乘法（_dot）只是比較快：整欄是 0、全部是 0、只有一列，結果都要一樣。"""
+        rng = np.random.default_rng(3)
+        x, weights = np.maximum(rng.normal(size=(40, 90)), 0).astype(np.float32), rng.normal(size=(90, 30)).astype(np.float32)
+        x[:, ::3] = 0
+        with mock.patch.object(policy, "SLOW_DOT", True):
+            for some in (x, x[:1], x[:0], np.zeros_like(x)):
+                got = policy._dot(some, weights)
+                self.assertEqual((got.shape, got.dtype), ((len(some), 30), np.float32))
+                np.testing.assert_allclose(got, some @ weights, atol=1e-5)
+
     def test_save_load_and_new_cards(self):
         """存檔再讀回來結果相同；舊檔少了幾格（之後加新卡）時，其他格照名字搬。"""
         net = small_net()

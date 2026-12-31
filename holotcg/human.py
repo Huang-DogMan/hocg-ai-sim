@@ -407,19 +407,24 @@ class HumanGame:
         """眼前每個選項的估計勝率。對打時只標勝率；理由留到覆盤再說明。"""
         return finish(self.advise_steps(samples))
 
+    def moved_on(self):
+        """回傳一個函式：從現在起，人是不是已經往下走了（出牌、投降、重選）。重選之後步數可能一樣，場面不同。"""
+        step_count, live = len(self.log), self.st
+        return lambda: len(self.log) != step_count or self.st is not live
+
     def advise_steps(self, samples: int = 256):
         """advise 的內容，一步一步算（advice.advise_steps）。瀏覽器版算到一半可以先出牌，那樣就回傳 None，不記答案。"""
         if self.st.over or self.st.pending.player != self.me:
             raise ValueError("現在不是你的選擇")
         if self.match:
             raise ValueError("模擬賽沒有提示")
-        state, step_count, win, live = self.st.copy(), len(self.log), None, self.st
+        state, step_count, win, moved_on = self.st.copy(), len(self.log), None, self.moved_on()
         if near_end(state, self.me):
             if not self.asked or self.asked[0] != step_count:  # 同一步再問一次，答案要相同
                 self.asked = (step_count, self.win[1] if self.win[0] == state.turn else [])
             win = self.asked[1]
         advice = yield from advise_steps(state, self.me, self.seed * 1000 + step_count, samples, win=win)
-        if len(self.log) != step_count or self.st is not live:  # 重選之後步數可能一樣，場面不同
+        if moved_on():
             return None
         self.answer = (step_count, advice)
         if win is not None:
