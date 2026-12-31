@@ -170,6 +170,13 @@ class PhoneStyleTest(unittest.TestCase):
         self.assertIn(".tbig", css)
         self.assertNotRegex(css, r"\.inspect \.big \{[^}]*position: fixed")
 
+    def test_the_picked_card_is_in_one_place(self):
+        """上面只講這次的選擇，下面只講選著的那張：圖在左、說明在右，中間的高度都給能選的卡。"""
+        css = read(WEB / "phone.css")
+        self.assertRegex(css, r"\.tray\.cards > \.tbig \{[^}]*position: absolute; inset: auto auto 0 0;")
+        self.assertRegex(css, r"\.tray\.cards \.tabout:not\(\.all\) \{[^}]*-webkit-line-clamp: 3")
+        self.assertNotIn("--big", css)
+
     def test_the_rate_is_under_the_card(self):
         self.assertRegex(read(WEB / "phone.css"), r"\.tcards > \.titem \.pct \{ position: static;")
 

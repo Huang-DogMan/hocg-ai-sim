@@ -81,13 +81,14 @@ function showFirst() {
   pick(move.src, el);
   return true;
 }
-// 選牌視窗左上的大圖：選著的那張。比較時是玩家選的，動畫中是剛才看的
+// 選牌視窗下面那一塊，選著的卡：左邊的圖，右邊的說明一起換。選著的那張。比較時是玩家選的，動畫中是剛才看的
 function drawBig() {
   const big = boardAll(".tray.cards > .tbig")[0];
   if (!big) return;
   const at = (css) => MOUSE.tray.querySelector(`:scope > .tcards ${css} [data-card]`), kept = READ.face && at(`.titem:has([data-card="${READ.face}"])`), el = at(".titem.picked") || at(".titem.mine") || kept || at(".titem");
   const face = el ? el.dataset.card : "";
   if (big.dataset.face === face) return;
+  if (CARDS[face]) { inspect(face); setReading(true); }
   big.dataset.face = face;
   big.innerHTML = face ? cardFace(face) : "";
   big.querySelectorAll("[data-card]").forEach((x) => x.removeAttribute("data-card"));  // 不是能選的卡
@@ -96,6 +97,8 @@ $("board").addEventListener("scroll", (event) => { if (event.target.matches(".ha
 document.addEventListener("pointerdown", (event) => { const el = event.target.closest("#board [data-card], #zonepop [data-card]"); if (el) READ.el = el; READ.live = !!el && mouseOn() && !!(MOUSE.picked || el.closest(".can-pick, .can-drop, .hc:has(.can-pick)")); }, true);
 document.addEventListener("click", (event) => {
   if (!PHONE.matches || LOBBY) return;
+  const about = event.target.closest(".tray.cards .tabout");
+  if (about) { about.classList.toggle("all"); placePhoneTray(MOUSE.tray); return; }  // 效果原文太長：點一下看全文
   if (event.target.closest(".tbig")) openZoom();
   else if (event.target.closest('[data-zone="archive"]')) setReading(false);
   else if (event.target.closest("#board .tray [data-card], #zonepop [data-card]")) setReading(true);
@@ -128,7 +131,7 @@ function mergeSame(el, cards) {
   }
   items.forEach((x) => { if (!kept.has(x)) x.remove(); });
 }
-// 托盤：一排 3 到 6 張，挑卡片最大的排法，擺不下才捲。要點成員的（half）只蓋住對手場地
+// 托盤：一排 2 到 6 張，挑卡片最大的排法，擺不下才捲。要點成員的（half）只蓋住對手場地
 function placePhoneTray(el) {
   const half = MOUSE.moves.some((m) => m.src && m.src.startsWith("t:")) || (!mouseOn() && el.classList.contains("half"));
   const cards = el.querySelector(":scope > .tcards"), btns = el.querySelector(".tbtns"), acts = el.querySelector(".acts");
@@ -138,16 +141,16 @@ function placePhoneTray(el) {
   el.classList.toggle("half", half);
   el.classList.toggle("small", !n && !el.querySelector(".outcome"));  // 只有按鈕的（要不要重抽……）：自己的場地和手牌要看得到
   el.classList.toggle("cards", !half && n > 0);  // 選牌：左上放大圖
-  if (el.matches(".cards") && !el.querySelector(".tbig")) el.insertAdjacentHTML("afterbegin", `<div class="tbig"></div>`);
+  if (el.matches(".cards") && !el.querySelector(".tbig")) { el.insertAdjacentHTML("beforeend", `<div class="tbig"></div>`); el.querySelector(".tfold").textContent = "看場面"; }
   el.style.height = half ? `${boardAll(".mat.theirs")[0].getBoundingClientRect().bottom - 40}px` : "";
   if (!n || !cards) return;
-  const room = el.clientHeight - cards.offsetTop - (btns ? btns.offsetHeight + 8 : 0) - 12;
+  const room = el.clientHeight - parseFloat(getComputedStyle(el).paddingBottom) - cards.offsetTop - (btns ? btns.offsetHeight + 8 : 0) - 6;
   el.style.setProperty("--tch", `${trayCard(n, innerWidth - 20, room - 10)}px`);
   cards.style.maxHeight = el.classList.contains("cards") ? `${room}px` : "";  // 擺不下時只捲小圖，大圖和按鈕不動
 }
 function trayCard(n, width, height) {
-  const fit = (cols) => Math.min(150, (width / cols - 14) / 0.7156, height / Math.ceil(n / cols) - 40);
-  return Math.max(56, ...[3, 4, 5, 6].map(fit));
+  const fit = (cols) => Math.min(190, (width / cols - 14) / 0.7156, height / Math.ceil(n / cols) - 40);
+  return Math.max(56, ...[2, 3, 4, 5, 6].map(fit));
 }
 
 // 最下面一條的字：第一行是現在要做什麼，第二行是勝率和怎麼操作。只放第一句，點一下看完整的
