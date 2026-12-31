@@ -169,7 +169,7 @@ def _review():
     t = site_js.review()
     return _sender(t.run), t.stop, t.n
 _info = json.loads(site_js.info)
-web_worker.boot(${JSON.stringify(ROOT)}, _sender(site_js.run), ${hints.n}, ${JSON.stringify(DIR)}, _info["art"], _info["css"], _review)
+web_worker.boot(${JSON.stringify(ROOT)}, _sender(site_js.run), ${hints.n}, ${JSON.stringify(DIR)}, _info["art"], _info["css"], _review${PHONE ? ", samples=128, share_size=32" : ""})  # 手機只有一個 Worker：模擬少一點，切成小份才能中途停
 `);
   const mod = py.pyimport("holotcg.web_worker");
   postMessage({ ready: true });

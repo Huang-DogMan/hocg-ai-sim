@@ -13,6 +13,7 @@
 
 from __future__ import annotations
 
+import sys
 from functools import lru_cache
 from pathlib import Path
 
@@ -319,6 +320,18 @@ def _relu(x: np.ndarray) -> np.ndarray:
     return np.maximum(x, 0.0, out=x)
 
 
+SLOW_DOT = sys.platform == "emscripten"  # 瀏覽器裡的 numpy 沒有矩陣函式庫，直接相乘很慢
+
+
+def _dot(x: np.ndarray, weights: np.ndarray) -> np.ndarray:
+    """x @ weights。沒有矩陣函式庫時先拿掉整欄都是 0 的（relu 之後約一半），權重照欄排，記憶體才會連續讀：快約 8 倍。
+    加的順序不變，所以結果每一位都一樣。有函式庫的電腦照舊。"""
+    if not SLOW_DOT:
+        return x @ weights
+    live = np.flatnonzero(x.any(axis=0))
+    return x[:, live] @ np.asfortranarray(weights[live])
+
+
 SIZES = {"g": 256, "m": 128, "h1": 512, "h2": 256, "o": 128}
 
 
@@ -371,8 +384,8 @@ class PolicyNet:
             first = np.flatnonzero(np.r_[True, key[1:] != key[:-1]])  # 成員依位置排好，同位置的連在一起
             pooled[key[first]] = np.add.reduceat(member_out, first, axis=0)
         joined = np.concatenate([_relu(_bag(weights["g"], batch["g_i"], batch["g_v"], batch["g_n"])), pooled.reshape(size, -1)], axis=1)
-        hidden = _relu(_relu(joined @ weights["l1"] + weights["l1b"]) @ weights["l2"] + weights["l2b"])
-        win = 1.0 / (1.0 + np.exp(-(hidden @ weights["v"] + weights["vb"])[:, 0]))
+        hidden = _relu(_dot(_relu(_dot(joined, weights["l1"]) + weights["l1b"]), weights["l2"]) + weights["l2b"])
+        win = 1.0 / (1.0 + np.exp(-(_dot(hidden, weights["v"]) + weights["vb"])[:, 0]))
         state = np.repeat(np.arange(size), batch["s_o"])
         base = group_starts(batch["s_m"])[state]
         option_out = _bag(weights["o"], batch["o_i"], batch["o_v"], batch["o_n"])
@@ -380,9 +393,9 @@ class PolicyNet:
             local = batch[f"o_{end}"]
             has = np.flatnonzero(local >= 0)
             if len(has):
-                option_out[has] += member_out[base[has] + local[has]] @ weights[end]
-        option_hidden = _relu((hidden @ weights["a"])[state] + _relu(option_out) @ weights["b"] + weights["ab"])
-        return (option_hidden @ weights["c"])[:, 0], win
+                option_out[has] += _dot(member_out[base[has] + local[has]], weights[end])
+        option_hidden = _relu(_dot(hidden, weights["a"])[state] + _dot(_relu(option_out), weights["b"]) + weights["ab"])
+        return _dot(option_hidden, weights["c"])[:, 0], win
 
 
 def log_softmax(logits: np.ndarray, counts: np.ndarray) -> np.ndarray:

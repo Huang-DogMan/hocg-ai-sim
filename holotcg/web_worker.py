@@ -18,16 +18,18 @@ from . import app, card_art, card_images, parallel
 from .analysis import analyze_frame, assemble, recheck_steps
 from .human import HumanGame
 
-RUN, SHARES = None, 1  # 把工作送給別的 Worker 的函式、分成幾份
+RUN, SHARES, SHARE_SIZE = None, 1, None  # 把工作送給別的 Worker 的函式、同時送幾份、一份最多幾次模擬（None：剛好分成 SHARES 份）
+STOPS = 0  # 玩家關掉提示幾次：正在算的不用再算
 REVIEW = None  # 分析覆盤用的另一組 Worker：開幾個 → (送工作的函式, 關掉的函式, 幾個)。和提示分開，分析時照樣能打
 TASKS: set = set()  # 正在分析的工作：要留著，不然會被回收
 ROLLOUTS, CURVE = 32, 48  # 和本機版相同
 
 
-def boot(root: str, run, shares: int, replays: str, art: list, css: str = "", review=None) -> None:
-    """root：網站的網址。art：網站上有的卡圖。沒打完的最近一場接著打（重新整理或關掉分頁之後）。"""
-    global RUN, SHARES, REVIEW
-    RUN, SHARES, REVIEW = run, shares, review
+def boot(root: str, run, shares: int, replays: str, art: list, css: str = "", review=None, samples: int = 256, share_size: int | None = None) -> None:
+    """root：網站的網址。art：網站上有的卡圖。沒打完的最近一場接著打（重新整理或關掉分頁之後）。
+    samples、share_size：一次提示模擬幾次、一份最多幾次（手機用比較小的）。"""
+    global RUN, SHARES, SHARE_SIZE, REVIEW
+    RUN, SHARES, SHARE_SIZE, REVIEW, app.HINT_SAMPLES = run, shares, share_size, review, samples
     app.BROWSER, app.REPLAYS = True, Path(replays)
     card_art.ONLINE = set(art)
     card_images.art_uri = lambda key: f"{root}art/{quote(key)}.webp" if key in card_art.ONLINE else None
@@ -90,7 +92,18 @@ async def analyze(path: Path, rec: dict) -> None:
         stop()
 
 
+async def hint(body: dict) -> dict:
+    """眼前選擇的提示。人往下走了、開了別場或關掉提示，就不再算。"""
+    server, stops = app.SERVER, STOPS
+    steps = server.hint_steps(body)
+    if not steps:
+        return {"hint": None}
+    game, played = server.game, server.game.moved_on()
+    return {"hint": await parallel.finish(steps, RUN, SHARES, SHARE_SIZE, lambda: server.game is not game or played() or stops != STOPS)}
+
+
 async def answer(path: str, body: dict):
+    global STOPS
     server = app.SERVER
     if path == "/api/state":
         return server.state()
@@ -99,8 +112,10 @@ async def answer(path: str, body: dict):
     if path.startswith("/replays/"):
         return {"html": replay(path[len("/replays/"):])}
     if path == "/api/hint":
-        steps = server.hint_steps(body)
-        return {"hint": steps and await parallel.finish(steps, RUN, SHARES)}
+        if body.get("stop"):
+            STOPS += 1
+            return {"hint": None}
+        return await hint(body)
     if path == "/api/why":
         work = server.why(body)
         return {"diff": work and pickle.loads(await RUN(pickle.dumps(work)))}

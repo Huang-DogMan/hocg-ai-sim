@@ -18,12 +18,13 @@ import numpy as np
 from .engine import apply
 from .outcome import score
 from .play import MAX_TURNS
-from .policy import PolicyNet, encode, pack, pick
+from .policy import SLOW_DOT, PolicyNet, encode, pack, pick
 from .state import GameState
 from .view import observe
 
 MAX_STEPS = 5000  # 防呆
 WIDTH = 256  # 一批最多幾個場面
+BATCH = 64 if SLOW_DOT else WIDTH  # 瀏覽器裡一批太大反而慢。分幾批答案都一樣（find_win 的亂數跟著批次走，所以不改）
 WANDER = 2.0  # 找致勝走法時有多敢試（1 是照網路自己的機率）
 
 
@@ -119,8 +120,8 @@ def evaluate(net: PolicyNet, sampler, player: int, options: list, samples_per_op
             sim_state.rng = random.Random(sim_seed)
             jobs.append((option_index, option, sim_state))
     win_rates: list[list[float]] = [[] for _ in options]
-    for batch_start in range(0, len(jobs), WIDTH):
-        batch = jobs[batch_start:batch_start + WIDTH]
+    for batch_start in range(0, len(jobs), BATCH):
+        batch = jobs[batch_start:batch_start + BATCH]
         sim_states = [sim_state for _, _, sim_state in batch]
         note = None
         if paths is not None:
@@ -275,8 +276,8 @@ def compare(net: PolicyNet, sampler, player: int, option_a, option_b, games: int
             seen[id(sim_state)].add((0 if option.kind == "arts" else 1, ("這回合" if sim_state.turn == start_turn else "下個回合") + text))
 
     jobs = [(sample_index, option, sim_state) for side in sides for sample_index, (option, sim_state) in enumerate(side)]
-    for batch_start in range(0, len(jobs), WIDTH):
-        batch = jobs[batch_start:batch_start + WIDTH]
+    for batch_start in range(0, len(jobs), BATCH):
+        batch = jobs[batch_start:batch_start + BATCH]
         _start_and_play(net, batch, False, note, [plans[job_index // games] for job_index in range(batch_start, batch_start + len(batch))])
         for _ in range(2):  # 對手的回合、自己的下個回合
             play_on(net, [sim_state for _, _, sim_state in batch if not sim_state.over], note=note)
