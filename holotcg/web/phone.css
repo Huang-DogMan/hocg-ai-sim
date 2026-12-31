@@ -1,0 +1,95 @@
+/* 手機直著拿的對戰畫面和大廳（只有對打網頁用，回放照 theme.css）。
+   由上到下：回合和選單 → 對手場地 → 自己場地 → 手牌 → 讀卡區。點卡片，效果寫在讀卡區，桌子不會被蓋住。
+   --R 是讀卡區的高度。--k 決定自己後排和手牌的大小：高度要放下四排成員和手牌，寬度要放下 5 位後台；
+   --f 是自己前排的高度（左右各留 76px 寫牌堆的張數），--o 決定對手的卡，用掉剩下的高度。 */
+#menubtn, #phonemenu, .zoom, .zoombar, .verbs, .skillbtn, .hintwhy { display: none; }
+@media (max-width: 700px) and (orientation: portrait) {
+  body { --R: max(150px, 27svh, min(178px, 100svh - 470px)); --k: min((100svh - 44px - var(--R) - 48px) / 4.24, (100vw - 34px) / 3.24); --f: min(var(--k), (100vw - 184px) / 2.147); --o: min((100svh - 44px - var(--R) - 50px - var(--f) - var(--k) * 1.82) / 1.42, (100vw - 124px) / 2.36); }
+  body.wide:not(.replay) { overflow: hidden; overscroll-behavior: none; background: #2b2654; } body.wide:not(.replay)::before { display: none; }
+  body.wide:not(.replay) main { display: block; padding: 0; } body.wide:not(.replay) main .side { display: contents; }
+  body.wide:not(.replay) .table { --H: var(--k); position: fixed; inset: 0 0 var(--R); width: auto; margin: 0; padding: 0 6px; border-radius: 0; box-shadow: none; gap: 6px; justify-content: flex-start; background-size: cover; background-position: center; }
+
+  /* 最上面：回合、步驟、自己這回合用掉了什麼、選單 */
+  body.wide:not(.replay) .centerline { order: -1; flex: none; height: 44px; min-height: 0; margin: 0 -6px; padding: 0 48px 0 12px; box-sizing: border-box; justify-content: flex-start; gap: 8px; border: 0; background: rgba(30,26,70,.78); }
+  body.wide:not(.replay) .centerline .turn { font-size: 15px; margin: 0; } body.wide:not(.replay) .centerline .st { font-size: 13px; }
+  body.wide:not(.replay) .mine .side-info { position: fixed; z-index: 3; top: 0; right: 48px; height: 44px; align-items: center; } body.wide:not(.replay) .mine .side-info > :not(.flags) { display: none; }
+  body.wide:not(.replay) .mine .flags { display: flex; flex-direction: column; flex-wrap: wrap; height: 40px; gap: 2px 3px; justify-content: center; align-content: flex-end; align-items: flex-end; } body.wide:not(.replay) .flags span { margin: 0; padding: 0 4px; font-size: 10.5px; line-height: 17px; white-space: nowrap; }
+  #menubtn { display: grid; place-content: center; position: fixed; z-index: 20; top: 0; right: 2px; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--ink); } #menubtn svg { width: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; } body.wide:not(.replay) #menubtn { color: #fff; }
+  body.picking #menubtn { display: none; }
+  body.menu #phonemenu { display: flex; align-items: flex-end; position: fixed; inset: 0; z-index: 1105; background: rgba(10,10,30,.5); }
+  #phonemenu .navtools { flex: 1; flex-direction: column; align-items: stretch; gap: 8px; max-height: 88svh; overflow-y: auto; padding: 16px 16px 24px; border-radius: 18px 18px 0 0; background: var(--panel); }
+  #phonemenu .btn { min-height: 48px; font-size: 16px; } #phonemenu #resign { order: 9; border-color: var(--hit); color: var(--hit); } #phonemenu #animBox { display: grid; gap: 8px; }
+  #phonemenu label:not([hidden]) { display: flex; justify-content: space-between; align-items: center; min-height: 48px; margin: 0; font-size: 16px; color: var(--ink); } #phonemenu select { min-width: 150px; height: 44px; padding: 0 10px; font-size: 16px; color: var(--ink); background: var(--soft); border: 1px solid var(--line); border-radius: 10px; }
+  body.lobby #phonemenu .ingame, body.match #phonemenu #hintbox { display: none; }
+
+  /* 場地：前排左右放牌堆的張數，後排獨占一行 */
+  body.wide:not(.replay) .mat { flex: none; margin: auto 0; gap: 6px 5px; align-content: start; }
+  body.wide:not(.replay) .mat.mine { grid-template: "left front right" auto "back back back" auto / minmax(0, 1fr) auto minmax(0, 1fr); }
+  body.wide:not(.replay) .mat.theirs { grid-template: "info back ." auto "right front left" auto / minmax(0, 1fr) auto minmax(0, 1fr); }
+  body.wide:not(.replay) .lane { gap: 5px; height: var(--ch); } body.wide:not(.replay) .mine .a-front { --ch: var(--f); } body.wide:not(.replay) .mine .a-back { --ch: calc(var(--k) * .9); gap: 4px; padding: 3px 0; border-radius: 8px; background: rgba(20,26,60,.35); }
+  body.wide:not(.replay) .theirs .a-back { --ch: calc(var(--o) * .66); gap: 4px; border: 0; background: none; box-shadow: none; } body.wide:not(.replay) .theirs .a-front { --ch: calc(var(--o) * .76); } body.wide:not(.replay) .lane .card.stacked { box-shadow: 2px 2px 0 #cfcac0, 3px 3px 0 #b9b3a8; }
+  body.wide:not(.replay) .slot .lbl { display: none; } body.wide:not(.replay) .mw { --peek: 5px; margin-right: 0; }
+  body.wide:not(.replay) .empty b { font-size: 12px; } body.wide:not(.replay) .empty i { display: none; }
+  body.wide:not(.replay) .card.pic .hpt { font-size: 10.5px; line-height: 1.2; font-weight: 700; white-space: nowrap; letter-spacing: -.2px; } .hpt .hpl { display: none; } body.wide:not(.replay) .card.pic .ov { padding: 1px 2px 2px; } body.wide:not(.replay) .card.pic .ov .hpbar { height: 4px; }
+  body.wide:not(.replay) .lane .dot { width: 9px; height: 9px; border-color: rgba(255,255,255,.85); } body.wide:not(.replay) .lane :is(.stk, .dmg) { top: 2px; bottom: auto; padding: 0 4px; font-size: 10.5px; line-height: 15px; font-weight: 700; } body.wide:not(.replay) .lane .stk { left: 2px; } body.wide:not(.replay) .lane .dmg { right: 2px; }
+  body.wide:not(.replay) .lane .ap { font-size: 10px; line-height: 14px; padding: 0 3px; margin: 0; white-space: nowrap; }
+
+  /* 牌堆：只寫張數。卡還在原地（看不見），動畫才知道要飛到哪裡 */
+  body.wide:not(.replay) .mat :is(.a-left, .a-right) { --H: 40px; position: relative; display: flex; flex-direction: column; justify-content: center; align-items: stretch; gap: 2px; height: auto; padding: 2px 5px; border-radius: 9px; background: rgba(12,14,40,.5); }
+  body.wide:not(.replay) :is(.pile, .lifepile) { position: relative; display: flex; align-items: center; width: auto; height: 15px; }
+  body.wide:not(.replay) :is(.pile, .lifepile) .card { position: absolute; left: 50%; top: 50%; translate: -50% -50%; opacity: 0; }
+  body.wide:not(.replay) :is(.pile, .lifepile) .count { position: static; transform: none; padding: 0; background: none; font-size: 11.5px; line-height: 15px; } body.wide:not(.replay) .lifepile .count { font-size: 15px; }
+  body.wide:not(.replay) :is(.pile, .lifepile) .empty { width: auto; height: 15px; border: 0; box-shadow: none; background: none; flex-direction: row; justify-content: flex-start; } body.wide:not(.replay) :is(.pile, .lifepile) .empty b { font-size: 11.5px; color: #fff; } body.wide:not(.replay) :is(.pile, .lifepile) .empty b::after { content: " 0"; }
+  body.wide:not(.replay) .pile[data-zone=archive] { height: 32px; gap: 4px; } body.wide:not(.replay) .pile[data-zone=archive]::before { content: ""; position: absolute; z-index: 2; inset: -42px -5px -4px; }  /* 整塊都能點 */
+  body.wide:not(.replay) .pile[data-zone=archive] .card { --ch: 31px; position: relative; left: 0; top: 0; translate: none; opacity: 1; } body.wide:not(.replay) .pile[data-zone=archive] .count { white-space: normal; line-height: 15px; width: 3.2em; text-align: center; }
+  body.wide:not(.replay) .cheerbox .held { --ch: 84px; bottom: -4px; z-index: 9; }
+  body.wide:not(.replay) .used { --ch: calc(var(--k) * .8); right: 4px; top: calc(var(--k) * .5); } body.wide:not(.replay) .theirs .used { left: 4px; right: auto; bottom: calc(var(--k) * .38); }
+
+  /* 對手的手牌張數和用掉了什麼：後排左邊 */
+  body.wide:not(.replay) .infos { display: flex; flex-direction: column; justify-content: center; min-width: 0; } body.wide:not(.replay) .infos .hand { --ch: 14px; flex: none; width: 100%; height: 14px; margin: 0; justify-content: flex-start; } body.wide:not(.replay) .infos .hc { flex-basis: 8px; min-width: 0; } body.wide:not(.replay) .infos .card { border-width: 1px; } body.wide:not(.replay) .infos .none { display: none; }
+  body.wide:not(.replay) .theirs .side-info { flex-direction: column; align-items: flex-start; gap: 0; font-size: 11px; line-height: 13px; } body.wide:not(.replay) .theirs .pname { display: none; } body.wide:not(.replay) .theirs .flags { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; } body.wide:not(.replay) .theirs .flags span { padding: 0 2px; font-size: 9.5px; line-height: 11.5px; letter-spacing: -.3px; }
+
+  /* 手牌：每張至少露出 44px，太多張就左右滑 */
+  body.wide:not(.replay) .hand.mine { --ch: calc(var(--k) * .92); flex: none; width: auto; height: auto; margin: auto -6px; padding: 10px 6px 8px; justify-content: flex-start; overflow: auto hidden; scrollbar-width: none; }
+  body.wide:not(.replay) .hand.mine .hc { flex: 0 1 calc(var(--ch) * .7156 + 5px); min-width: 44px; } body.wide:not(.replay) .hand.mine .hc:first-child { margin-left: auto; } body.wide:not(.replay) .hand.mine .hc:last-child { margin-right: auto; flex-shrink: 0; }
+  body.wide:not(.replay) .hand.mine .hc:hover { z-index: auto; } body.wide:not(.replay) .hand.mine .hc:has(.picked) { z-index: 7; } body.wide:not(.replay) .hand.mine .hc:hover :is(.card:not(.can-pick):not(.picked)) { box-shadow: 0 2px 4px rgba(0,0,0,.35); } body.wide:not(.replay) .hand.mine .hc:hover > .hintbox, body.wide:not(.replay) .hand.mine .hc:hover .card { transform: none; }
+  #board .tray .can-pick { touch-action: pan-y; }  /* 卡很多時，手指要能上下捲。手牌的左右滑在 phone.js 的 swipeHand */
+  body.wide:not(.replay) .hintbox span { font-size: 14px; padding: 3px 6px; top: -8px; } body.wide:not(.replay) .hintbox.best { outline-width: 4px; } body.wide:not(.replay) .hintbox.best span { font-size: 15px; top: -9px; }
+
+  /* 讀卡區：平常寫現在要做什麼，點了卡就換成那張卡的效果 */
+  body.wide:not(.replay) #mid, body.wide:not(.replay) main > .inspect, body.wide:not(.replay) #zonepop > .inspect { display: block; position: fixed; z-index: 9; inset: auto 0 0; box-sizing: border-box; width: auto; height: var(--R); min-height: 0; max-height: none; margin: 0; padding: 0 14px 12px; overflow-y: auto; overscroll-behavior: contain; border: 0; border-radius: 16px 16px 0 0; background: var(--panel); box-shadow: 0 -4px 14px rgba(0,0,0,.35); font-size: 14px; line-height: 1.5; }
+  body.wide:not(.replay):not(.sheet):has(#board :is(.dock, .verbs)) main :is(#mid, .inspect) { bottom: 57px; height: calc(var(--R) - 57px); padding-bottom: 0; }
+  body.wide.reading:not(.replay) #mid, body.wide:not(.replay):not(.reading) main > .inspect { visibility: hidden; }
+  body.wide:not(.replay) #mid :is(.turninfo, .can, .track) { display: none; } body.wide:not(.replay) #mid .prompt { font-size: 16px; } #mid .meter { margin: 0 0 2px; } body.wide:not(.replay) #mid .meter .top { justify-content: flex-start; align-items: baseline; gap: 8px; font-size: 13px; } body.wide:not(.replay) #mid .meter .top b { font-size: 16px; line-height: 1.3; }
+  body.wide:not(.replay):has(#takebest) #mid :is(.meter, .prompt, .about, .waiting) { display: none; } body.wide:not(.replay) #mid .last { --ch: 38px; margin-top: 8px; padding: 6px 10px; } #mid .last > .lt { margin-bottom: 2px; } #mid .last > .lg { gap: 3px 8px; } #mid .last > .lg .act > .ico { width: 26px; height: 26px; } body.wide:not(.replay):has(#takebest) #mid .last { margin-top: 0; }  /* 停下來比較的時候，先看得到比較 */
+  body.wide:not(.replay) #mid { padding-top: 10px; } body.wide:not(.replay) .inspect .t { position: sticky; top: 0; z-index: 1; margin: 0 -14px; padding: 9px 118px 3px 14px; background: var(--panel); line-height: 24px; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } body.wide:not(.replay):not(.sheet) .inspect .big { display: none; }
+  body.wide.reading:not(.replay) .zoom { display: flex; position: fixed; z-index: 1101; right: 4px; bottom: calc(var(--R) - 44px); } body:has(#deckpop.on) .zoom { display: none !important; } .zoom button { min-width: 44px; height: 44px; padding: 0 8px; border: 0; background: none; color: var(--link); font: inherit; font-size: 15px; font-weight: 700; }
+  /* 讀卡區下面的按鈕 */
+  body.wide:not(.replay) :is(.dock, .verbs) { position: fixed; z-index: 12; inset: auto 0 0; transform: none; display: flex; justify-content: flex-end; align-items: center; gap: 8px; height: 58px; padding: 0 12px; box-sizing: border-box; background: var(--panel); } body.wide:not(.replay) #board:has(.verbs) .dock { display: none; }
+  body.wide:not(.replay) :is(.dock, .verbs) button { min-height: 44px; padding: 0 16px; border: 1px solid var(--accent); border-radius: 22px; background: var(--accent); color: #fff; font: inherit; font-size: 15px; font-weight: 700; white-space: nowrap; box-shadow: none; }
+  body.wide:not(.replay) .verbs button.lose { background: #d3283b; border-color: #d3283b; } body.wide:not(.replay) .verbs button.quiet { background: var(--panel); color: var(--ink); } .verbs span { margin-right: auto; color: var(--ink); font-size: 14px; font-weight: 700; line-height: 1.3; }
+  body.wide:not(.replay) :is(.dock, .verbs) button.near { box-shadow: 0 0 0 3px #ffe100; } body.wide:not(.replay) :is(.dock, .verbs) button.mine { box-shadow: 0 0 0 4px #39b6ff; } body.wide:not(.replay) :is(.dock, .verbs) button.best, body.wide:not(.replay) #takebest { background: #ffe100; border-color: #ffe100; color: #2a2000; } body.wide:not(.replay) #keepmine { background: #0f6fb0; border-color: #0f6fb0; } body.wide:not(.replay) .dock:has(#takebest) button { padding: 0 9px; font-size: 13.5px; }
+
+  /* 選牌、結果、存檔區：蓋在桌子的位置，讀卡區留著 */
+  body.wide:not(.replay) .tray { position: fixed; inset: 44px 0 var(--R); width: auto; padding: 8px 10px 12px; border: 0; border-radius: 0; background: #2b2654; box-shadow: none; } body.wide:not(.replay) .tray:is(.half, .small) { bottom: auto; border-bottom: 2px solid rgba(255,255,255,.5); }
+  body.wide:not(.replay) .tray .tfold { min-height: 44px; margin: 0 0 4px 8px; padding: 0 14px; font-size: 14px; } body.wide:not(.replay) .ttitle { text-align: left; font-size: 16px; line-height: 1.4; } body.wide:not(.replay) .tray:not(:has(.outcome)) .tabout { display: none; } body.wide:not(.replay) .ttitle small { display: block; }  /* 效果寫在讀卡區 */
+  body.wide:not(.replay) .tray .tcards { min-height: 0; gap: 14px 8px; padding: 14px 0 6px; } body.wide:not(.replay) .tray .titem { width: calc(var(--ch) * .7156 + 6px); padding: 3px; } body.wide:not(.replay) .titem .tname { display: none; } body.wide:not(.replay) .titem .pct { font-size: 14px; padding: 3px 6px; } body.wide:not(.replay) .titem.best { outline-width: 4px; } body.wide:not(.replay) #board .titem.picked { background: #fff; box-shadow: 0 0 0 5px #fff, 0 0 18px 8px rgba(255,255,255,.8) !important; z-index: 3; }
+  body.wide:not(.replay) .tray .tbtns { margin: 8px 0 0; padding: 6px 0 0; min-height: 0; bottom: -12px; clear: both; } body.wide:not(.replay) .tbtns button { min-height: 44px; white-space: normal; } body.wide:not(.replay) .tray .acts .btn { min-height: 44px; box-sizing: border-box; }
+  body.wide:not(.replay) .lossbar { display: none; }  /* 讀卡區和手牌上都寫了 */
+  body.wide:not(.replay) #movemenu { left: 10px !important; right: 10px; top: auto !important; bottom: 10px; max-width: none; max-height: 70svh; overflow-y: auto; border-radius: 14px; } body.wide:not(.replay) #movemenu button { min-height: 46px; font-size: 15px; }
+  body.wide:not(.replay) #zonepop { padding: 0 0 var(--R); background: rgba(4,8,20,.8); } body.wide:not(.replay) #zonepop > .inspect { z-index: 1100; } body.wide:not(.replay) #zonepop > .inspect:not(:has(.t)) { padding-top: 12px; }
+  body.wide:not(.replay) .zbox { border: 0; border-radius: 0; background: #2b2654; } body.wide:not(.replay) .zhead { flex: none; padding: 8px; gap: 6px; border: 0; } body.wide:not(.replay) .zhead button { flex: 1 1 auto; min-height: 44px; padding: 0 6px; font-size: 13px; color: #fff; border-color: rgba(255,255,255,.6); } body.wide:not(.replay) .zhead button.on { background: #fff; color: var(--ink); }
+  body.wide:not(.replay) .zcards { --ch: calc((100vw - 52px) / 5 / .7156); gap: 8px; padding: 8px 10px 14px; } body.wide:not(.replay) .zcards p { color: #fff; }
+
+  /* 放大：卡圖和完整效果占滿畫面，下面左右翻同一區的卡。長按卡片也會打開 */
+  body.wide.sheet:not(.replay) main > .inspect { visibility: visible; z-index: 1110; inset: 0 0 64px; height: auto; max-height: none; padding: 14px 16px; border: 0; border-radius: 0; box-shadow: none; font-size: 15px; line-height: 1.6; }
+  body.wide.sheet:not(.replay) main > .inspect .big { float: none; width: calc(min(45svh, 360px) * .7156); margin: 0 auto 10px; } body.wide.sheet:not(.replay) .inspect .t { position: static; margin: 0; padding: 0; font-size: 18px; white-space: normal; }
+  body.wide.sheet:not(.replay) .zoombar { display: flex; align-items: center; gap: 8px; position: fixed; z-index: 1111; inset: auto 0 0; height: 64px; padding: 0 12px; box-sizing: border-box; background: var(--panel); border-top: 1px solid var(--line); } .zoombar button { flex: 1; min-height: 46px; font-size: 17px; } .zoombar span { min-width: 56px; text-align: center; font-weight: 700; color: var(--ink); } .zoombar.one :is(span, [data-turn]) { display: none; }
+
+  /* 大廳：雙方牌組和 AI 提示放得進一個畫面 */
+  #topbar { padding: 6px 12px; } body.lobby #menubtn { top: 5px; } #lobby { padding: 8px 12px 90px; } .pages { gap: 0; margin-bottom: 10px; } .pages button { flex: 1 1 auto; font-size: 15px; padding: 10px 4px; white-space: nowrap; } #lobby h2 { font-size: 15px; }
+  .seats { gap: 10px; margin-bottom: 14px; } .seats > i { display: none; } .seat { --ch: 90px; padding: 10px; gap: 8px 12px; border-left: 5px solid var(--tc); } .seat h3 { margin: 0; font-size: 17px; } .seat .acts { display: flex; gap: 7px; width: 100%; } .seat .acts .btn { flex: 1; min-height: 44px; padding: 0 4px; font-size: 13.5px; white-space: nowrap; }
+  .seat .skillbtn { display: inline-flex; } .seat .skillbtn[aria-pressed=true] { background: var(--sel); } .seat:not(.open) .skills { display: none; }
+  .levels.three { grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 6px; } .levels.three .level { min-height: 44px; padding: 4px; text-align: center; } .levels.three .level b { display: block; font-size: 15px; } .levels.three .level span { display: none; } .hintwhy { display: block; margin: 0 0 14px; font-size: 13.5px; color: var(--muted); }
+  .startrow { position: fixed; inset: auto 0 0; z-index: 10; margin: 0; padding: 10px 12px; flex-wrap: nowrap; } .startrow .spacer { display: none; } .startrow .btn { min-height: 48px; white-space: nowrap; } .startrow .go { flex: 1; }
+}

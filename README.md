@@ -28,7 +28,7 @@
 
 **打開 [huang-dogman.github.io/hocg-ai-sim](https://huang-dogman.github.io/hocg-ai-sim/) 就能玩**，不用安裝任何東西。
 
-第一次打開要下載約 20 MB，請稍等一下。建議用電腦版的 Chrome 或 Edge，手機目前不適合。
+第一次打開要下載約 20 MB，請稍等一下。建議用電腦版的 Chrome 或 Edge；手機請直著拿。
 
 ## 功能
 

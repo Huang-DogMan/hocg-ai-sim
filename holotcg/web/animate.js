@@ -868,7 +868,7 @@ async function floatText(rect, text, cls, dur, delay = 0) {
 function showDamage(el, member, damage) {
   const left = Math.max(0, member.hp - damage), bar = el.querySelector(".hpbar div"), text = el.querySelector(".hpt");
   if (bar) bar.style.width = `${(left / member.hp) * 100}%`;
-  if (text) text.textContent = `HP ${left}/${member.hp}`;
+  if (text) text.innerHTML = hpText(left, member.hp);
   const tag = el.querySelector(".dmg");
   if (tag) { tag.textContent = `-${damage}`; tag.style.visibility = damage ? "" : "hidden"; }
 }

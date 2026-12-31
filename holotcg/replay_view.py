@@ -34,6 +34,7 @@ def page(template: Path, images: bool = True, **values: str) -> str:
     js = "\n".join((WEB / name).read_text(encoding="utf-8") for name in ("board.js", "gesture.js", "animate.js"))
     html = html.replace("__BOARD_JS__", js)
     html = html.replace("__MOUSE_JS__", (WEB / "mouse.js").read_text(encoding="utf-8"))  # 只有對打畫面用
+    html = html.replace("__PHONE_CSS__", (WEB / "phone.css").read_text(encoding="utf-8")).replace("__PHONE_JS__", (WEB / "phone.js").read_text(encoding="utf-8"))
     for placeholder, value in values.items():
         html = html.replace(f"__{placeholder}__", value)
     return html

@@ -76,6 +76,7 @@ body.match #hintbox { display: none; }
 .error { color: var(--hit); white-space: pre-wrap; }
 .tray.many .tcards { gap: 14px 6px; } .tray.many .titem { width: max(74px, calc(var(--ch) * .7156 + 10px)); padding: 2px; --pad: 2px; } .tray.many .tname { font-size: 11px; line-height: 1.2; max-height: 2.4em; overflow: hidden; } .tray.many .tname i { display: none; }
 __THEME_CSS__
+__PHONE_CSS__
 </style>
 </head>
 <body>
@@ -92,6 +93,10 @@ __THEME_CSS__
   </div>
 </header>
 <div id="lobby"></div>
+<button id="menubtn" aria-label="選單"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+<div id="phonemenu"></div>
+<div class="zoom"><button data-zoom>放大</button><button aria-label="收起卡片說明">✕</button></div>
+<div class="zoombar"><button class="btn" data-turn="-1" aria-label="上一張">‹</button><span></span><button class="btn" data-turn="1" aria-label="下一張">›</button><button class="btn main">關閉</button></div>
 <div id="turnphone">請把手機轉直<br>橫著放不下整張桌子</div>
 <main>
   <div class="inspect" id="inspect">指著或點卡片看詳細資料；點存檔區看裡面的卡。</div>
@@ -197,6 +202,7 @@ function showHint() {
   if (note) note.textContent = THINK && THINK.wait ? "估算勝率中…" : hintNow() === "show" && !hint ? "估算勝率中，可以直接選。" : "";  // 算好就只看桌上的數字和黃框，不寫評語
   drawMeter();
   paintHints();
+  paintPhone();
 }
 // ---- 看牌組：開打前直接攤在卡桌的位置；對戰中按「看牌組」用視窗看
 let deckTab = 0;  // 0 自己的，1 對手的，2 收錄卡片
@@ -500,11 +506,12 @@ function matchesHtml() {
 let PAGE = "play", PICK = null;  // PICK：正在換哪一邊的牌組（"deck"、"ai_deck"）
 const WEB = typeof SITE !== "undefined";  // 瀏覽器版（tools/build_site.py）
 const PAGES = [["play", "指定對戰"], ["match", "模擬賽"], ["games", "對局紀錄"], ...(WEB ? [["about", "說明"]] : [])];
+const SKILLS = {};  // 手機：推し技能平常收起來，點了才打開
 function seatHtml(side) {
   const mine = side === "deck", deck = deckOf(SEL[side]), number = oshiOf(SEL[side], SEL[mine ? "oshi" : "ai_oshi"]);
-  return `<div class="seat" style="--tc:${cardColor(number)}"><div class="sc">${cardFace(faceOf(deck, number))}</div>
+  return `<div class="seat ${SKILLS[side] ? "open" : ""}" style="--tc:${cardColor(number)}"><div class="sc">${cardFace(faceOf(deck, number))}</div>
     <div class="si"><small>${mine ? "你的牌組" : "對手的牌組"}</small><h3>${escapeHtml(deckName(baseOf(SEL[side])))} ${colorTags(CARDS[number])}</h3><span class="sub">${deck.title ? escapeHtml(deck.title) : ""}${deck.date ? `・${placeOf(deck)}` : ""}</span><div>${deckLogLink(deck)}</div>${skillRows(number)}</div>
-    <div class="acts"><button class="btn" data-do="${mine ? "deck" : "foe"}">牌組內容</button><button class="btn swap" data-do="pick" data-side="${side}">換牌組</button></div></div>`;
+    <div class="acts"><button class="btn skillbtn" data-do="skills" data-side="${side}" aria-pressed="${!!SKILLS[side]}">推し技能</button><button class="btn" data-do="${mine ? "deck" : "foe"}">牌組內容</button><button class="btn swap" data-do="pick" data-side="${side}">換牌組</button></div></div>`;
 }
 // 換牌組：左邊選推し，中間選牌組、看內容，右邊看單張效果
 function pickPage() {
@@ -537,7 +544,7 @@ function playPage() {
   const level = ([k, t, why]) => `<button class="level" aria-pressed="${SEL.ai === k}" data-pick="ai" data-k="${k}"><b>${t}</b><span>${why}</span></button>`;
   return `<div class="seats">${seatHtml("deck")}<i>VS</i>${seatHtml("ai_deck")}</div>
     ${levels.length > 1 ? `<h2>對手</h2><div class="levels">${levels.map(level).join("")}</div>` : ""}
-    ${setup.model ? `<h2>AI 提示 <small>對戰中隨時可以換</small></h2><div class="levels three">${HINT_MODES.map(([key, label]) => `<button class="level" aria-pressed="${hintMode === key}" data-hintset="${key}"><b>${label}</b><span>${HINT_WHY[key]}</span></button>`).join("")}</div>${hintLegend(hintMode)}` : ""}
+    ${setup.model ? `<h2>AI 提示 <small>對戰中隨時可以換</small></h2><div class="levels three">${HINT_MODES.map(([key, label]) => `<button class="level" aria-pressed="${hintMode === key}" data-hintset="${key}"><b>${label}</b><span>${HINT_WHY[key]}</span></button>`).join("")}</div><p class="hintwhy">${HINT_WHY[hintMode]}</p>${hintLegend(hintMode)}` : ""}
     <div class="startrow"><span class="spacer"></span>
       <button class="btn" data-do="watch" title="用上面兩副牌，雙方都由 AI 操作，在新分頁自動播放">看 AI 對打</button><button class="btn main go" data-do="start">開始對戰</button></div>`;
 }
@@ -675,6 +682,7 @@ $("lobby").addEventListener("click", (event) => {
     if (d.tagName === "A") event.preventDefault();
     if (act === "deck") openDeck(true, 0);
     if (act === "foe") openDeck(true, 1);
+    if (act === "skills") { SKILLS[d.dataset.side] = !SKILLS[d.dataset.side]; drawLobby(); }
     if (act === "pick" || act === "picked") { PICK = act === "pick" ? d.dataset.side : null; Object.assign(FIND, { only: "", q: "", page: null }); drawLobby(); scrollTo(0, 0); }
     if (act === "resume") showLobby(false);
     if (act === "abandon") abandonGame();
@@ -757,7 +765,7 @@ function render() {
   document.body.classList.toggle("lobby", LOBBY || !game);
   document.body.classList.toggle("wide", !LOBBY && !!game);  // 對戰用寬版畫面（theme.css 最後一段）
   ANIM.wide = !LOBBY && !!game && matchMedia("(min-width: 1101px) and (min-aspect-ratio: 4/3)").matches;
-  const bar = $(LOBBY || !game ? "topbar" : "sidetools");  // 對戰時上面那一排收進右欄，桌子可以大一點
+  const bar = $(PHONE.matches ? "phonemenu" : LOBBY || !game ? "topbar" : "sidetools");  // 對戰時上面那一排收進右欄，桌子可以大一點
   if ($("navtools").parentNode !== bar) bar.appendChild($("navtools"));
   $("resign").hidden = !game || !!game.result;
   $("resign").disabled = busy || !!PLAY;
@@ -844,6 +852,7 @@ async function askProgress() {
 }
 
 __MOUSE_JS__
+__PHONE_JS__
 
 fetch("/api/state").then((response) => response.json()).then((data) => { STATE = data; initLobby(); render(); pollState(); askHistory(); });  // 分析到一半重新整理：接著追進度
 </script>

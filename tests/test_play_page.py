@@ -261,8 +261,8 @@ class ScrollTest(unittest.TestCase):
         wide = css.split("@media (min-width: 1101px) and (max-width: 1850px) and (min-aspect-ratio: 4/3) {")[1].split("\n}")[0]
         self.assertIn(".centerline:has(#takebest) .st { display: none; }", wide)
         self.assertIn(".centerline:has(#takebest) .dock { position: static; transform: none; }", wide)
-        phone = css.split("@media (max-width: 700px) and (orientation: portrait) {")[1].split("\n}")[0]
-        self.assertIn(".centerline:has(#takebest) :is(.turn, .st) { display: none; }", phone)
+        phone = (PAGE.parent / "web" / "phone.css").read_text(encoding="utf-8")
+        self.assertIn(":is(.dock, .verbs) { position: fixed; z-index: 12; inset: auto 0 0;", phone)  # 手機的按鈕在讀卡區下面，和回合、步驟分開
 
     def test_windows_cover_the_effects_on_the_table(self):
         """看存檔區、牌組或長按的說明時，桌上的動畫特效不能畫在視窗上面。"""

@@ -88,6 +88,7 @@ function memberCard(member, owner, prevIds, prevDamage, source = false) {
   return withUnder(member, memberFace(member, prevIds, prevDamage, source));
 }
 
+const hpText = (left, hp) => `<span class="hpl">HP </span>${left}/${hp}`;
 function memberFace(member, prevIds, prevDamage, source) {
   const top = member.stack[member.stack.length - 1];
   const card = CARDS[top];
@@ -109,14 +110,14 @@ function memberFace(member, prevIds, prevDamage, source) {
         ${artsPlus(member)}
         <div class="ch">${dots(cheers)}</div>
         <div class="hpbar"><div class="${pct <= 35 ? "low" : ""}" style="width:${pct}%"></div></div>
-        <div class="hpt">HP ${left}/${member.hp}</div>
+        <div class="hpt">${hpText(left, member.hp)}</div>
       </div></div>`;
   }
   return `<div class="${cls.join(" ")}" data-card="${top}" data-uid="${member.uid}" title="${title}">
     <div class="band" style="background:${cardColor(top)}"><span>${LEVEL[card.level] || ""}${card.buzz ? " Buzz" : ""}</span><span>${member.face_down ? "背面" : member.stack.length > 1 ? `疊${member.stack.length - 1}` : ""}</span></div>
     <div class="nm">${escapeHtml(card.name)}</div>
     <div class="hpbar"><div class="${pct <= 35 ? "low" : ""}" style="width:${pct}%"></div></div>
-    <div class="hpt">HP ${left}/${member.hp}</div>
+    <div class="hpt">${hpText(left, member.hp)}</div>
     <div class="ch">${dots(cheers)}</div>
     ${artsPlus(member)}
     ${member.damage ? `<span class="dmg">-${member.damage}</span>` : ""}
@@ -500,7 +501,7 @@ const stopHold = () => clearTimeout(HOLD.timer);
 document.addEventListener("pointerdown", (event) => {
   HOLD.eat = false;
   if (document.body.classList.contains("sheet")) {  // 開著的時候：點外面只收起來，不會順便出牌
-    if (event.target.closest("#inspect")) return;
+    if (event.target.closest("#inspect, .zoombar")) return;
     document.body.classList.remove("sheet");
     HOLD.eat = true;
     event.stopPropagation();
@@ -516,6 +517,7 @@ document.addEventListener("pointerdown", (event) => {
     HOLD.eat = true;
     inspect(el.dataset.card, el.dataset.uid !== undefined ? Number(el.dataset.uid) : undefined);
     document.body.classList.add("sheet");
+    if (typeof openZoom === "function" && PHONE.matches) openZoom(el);  // 對打網頁：占滿畫面，可以左右翻（phone.js）
   }, 420);
 }, true);
 document.addEventListener("pointermove", (event) => { if (Math.hypot(event.clientX - HOLD.x, event.clientY - HOLD.y) > 8) stopHold(); }, true);

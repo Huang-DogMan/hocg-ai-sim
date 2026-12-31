@@ -164,6 +164,7 @@ function foldTray(on) { MOUSE.folded = on ? hintKey() : ""; render(); }
 function placeTray() {
   const line = boardAll(".centerline")[0], mat = boardAll(".mat.theirs")[0];
   if (!MOUSE.tray || !line || !mat) return;
+  if (PHONE.matches) { placePhoneTray(MOUSE.tray); return; }
   const base = $("board").getBoundingClientRect(), list = line.getBoundingClientRect(), m = mat.getBoundingClientRect();
   const el = MOUSE.tray, hand = boardAll(".hand.mine")[0], n = el.querySelectorAll(".titem").length;
   el.classList.toggle("many", n > 7 && !el.classList.contains("look"));
@@ -185,7 +186,7 @@ function placeTray() {
   for (let h = 220; h >= 56; h -= 6) if (put(low, h)) return;
 }
 function addDock(buttons) {
-  const line = boardAll(".centerline")[0];
+  const line = PHONE.matches ? $("board") : boardAll(".centerline")[0];  // 手機的按鈕放在讀卡區下面
   if (!line || !buttons.length) return;
   let el = line.querySelector(".dock");
   if (!el) { el = document.createElement("div"); el.className = "dock"; line.appendChild(el); }
@@ -228,6 +229,7 @@ function paintMouse() {
       : has((move) => !move.dst.startsWith("o:")) ? "直接點藍色發亮的成員。" : "按卡桌上的按鈕。";
   }
   paintHints();
+  paintPhone();
 }
 
 // ---- AI 提示直接標在桌上：每張能動的卡標勝率，最推薦的一個一律加黃框，勝率一樣也只挑一個；拿起一張後改標可以放的位置
@@ -243,8 +245,8 @@ function paintHints() {
   const was = revealed(), mine = new Set();  // 先想再看：玩家選擇標藍框
   const spots = new Map();  // 代號 → 這張卡（或位置）能做的選項裡，勝率最高的那個
   for (const move of MOUSE.moves) {
-    const own = move.src && /^[ot]:/.test(move.src) ? move.src : !move.src && move.dst.startsWith("o:") ? move.dst : null;  // 托盤和按鈕：拿起別張時也留著
-    const key = own && move.src !== MOUSE.picked ? own : MOUSE.picked ? (move.src === MOUSE.picked ? move.dst : null) : move.src || move.dst;
+    const own = move.src && (/^[ot]:/.test(move.src) || (move.tap && PHONE.matches)) ? move.src : !move.src && move.dst.startsWith("o:") ? move.dst : null;  // 托盤和按鈕：拿起別張時也留著
+    const key = own && (move.src !== MOUSE.picked || move.tap) ? own : MOUSE.picked ? (move.src === MOUSE.picked ? move.dst : null) : move.src || move.dst;
     if (!key || key === "held" || key === "mine") continue;
     if (was && move.i === was.body.i) mine.add(key);
     const old = spots.get(key);
@@ -268,7 +270,7 @@ function paintHints() {
       });
       continue;
     }
-    for (const [k, el] of (isSrc(key) ? srcEls(key) : dstEls(key)).entries()) {
+    for (const [k, el] of (isSrc(key) || /^h:/.test(key) ? srcEls(key) : dstEls(key)).entries()) {
       const bounds = el.getBoundingClientRect(), box = document.createElement("div");
       box.className = `hintbox${key === top && k === 0 ? " best" : ""}${mine.has(key) && k === 0 ? " mine" : ""}${near(k) ? " near" : ""}`;
       Object.assign(box.style, { left: `${bounds.left - base.left}px`, top: `${bounds.top - base.top}px`, width: `${bounds.width}px`, height: `${bounds.height}px` });
@@ -362,8 +364,9 @@ $("board").addEventListener("pointerdown", (event) => {
 
 document.addEventListener("pointermove", (event) => {
   const drag = MOUSE.drag;
-  if (!drag || event.pointerId !== drag.id || !drag.src) return;
+  if (!drag || event.pointerId !== drag.id || !drag.src || (PHONE.matches && drag.src.startsWith("o:"))) return;
   if (!drag.ghost) {
+    if (PHONE.matches && swipeHand(drag, event)) return;
     if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 8) return;
     startGhost(drag);
     pick(drag.src, drag.el);
@@ -377,7 +380,7 @@ document.addEventListener("pointerup", (event) => {
   if (!drag || event.pointerId !== drag.id) return;
   const dragged = !!drag.ghost;
   dropGhost();
-  if (!mouseOn()) return;
+  if (!mouseOn() || drag.swipe) return;
   const { clientX: x, clientY: y } = event;
   if (dragged) {
     const hit = movesAt(drag.src, x, y);
@@ -388,16 +391,16 @@ document.addEventListener("pointerup", (event) => {
   if (drag.onTarget) { perform(movesAt(drag.was, x, y), x, y); return; }
   const direct = movesAt(null, x, y);
   if (direct.length) { perform(direct, x, y); return; }
-  const tap = MOUSE.moves.filter((move) => move.src && move.src === drag.src && move.tap);
+  const tap = PHONE.matches ? [] : MOUSE.moves.filter((move) => move.src && move.src === drag.src && move.tap);  // 手機先看效果，再按「選這張」（phone.js）
   if (tap.length) { MOUSE.el = drag.el; perform(tap, x, y, drag.el); return; }
   if (!drag.src || (drag.src === drag.was && drag.el === MOUSE.el)) { pick(null); return; }  // 再點一次同一張：放下
   pick(drag.src, drag.el);
   const now = MOUSE.moves.filter((move) => move.src === drag.src && !move.dst);  // 推し技能、起動贈禮：沒有目標，跳選單確認
-  if (now.length) openMenu(now, x, y);
+  if (now.length && !PHONE.matches) openMenu(now, x, y);
 });
 
 document.addEventListener("pointercancel", () => { dropGhost(); if (mouseOn()) pick(null); });
 document.addEventListener("keydown", (event) => { if (event.key === "Escape" && mouseOn()) { dropGhost(); closeMenu(); pick(null); } });
 document.addEventListener("pointerdown", (event) => {  // 點桌子以外的地方：取消
-  if (mouseOn() && (MOUSE.picked || $("movemenu")) && !event.target.closest("#board, #movemenu")) { closeMenu(); pick(null); }
+  if (mouseOn() && (MOUSE.picked || $("movemenu")) && !event.target.closest(PHONE.matches ? "#board, #movemenu, #mid, .inspect, .zoom, .zoombar" : "#board, #movemenu")) { closeMenu(); pick(null); }
 });
