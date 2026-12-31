@@ -101,6 +101,55 @@ class PickerTest(unittest.TestCase):
           console.log(JSON.stringify(seen));""" % js), [["o:0", "A"], ["o:1", "C"], ["o:0", "A"]])
 
 
+@unittest.skipUnless(NODE, "沒有安裝 node")
+class TrayPlaceTest(unittest.TestCase):
+    """要點的東西不能被視窗蓋住：能選的卡在視窗裡才占滿畫面，在手牌或場上時只留一小條。"""
+
+    def tray(self, kind, actions, hand=(), done=0):
+        """actions：目前的選項；done：已經選好、列在視窗上面的張數。回傳視窗的樣子。"""
+        js = read(WEB / "gesture.js") + part(read(WEB / "phone.js"), "// 托盤：", "\nfunction trayCard(") + """
+          const [kind, actions, hand, done] = %s, names = new Set(), inside = [];
+          function table() { return { me: 0, side: "mine", snap: { players: [{ hand }] } }; }
+          const baseNo = (n) => n, trayCard = () => 100, mergeSame = () => {}, mouseOn = () => true, innerWidth = 390;
+          const getComputedStyle = () => ({ paddingBottom: "0" }), decision = { kind, options: actions.map((action) => ({ action })) }, MOUSE = { moves: [] };
+          globalThis.document = { querySelectorAll: () => [{ getBoundingClientRect: () => ({ bottom: 300 }) }] };
+          actions.forEach((a, i) => {
+            const move = gesture(a, decision);
+            if (move) MOUSE.moves.push(move);
+            if (!move || (move.src && move.src.startsWith("t:"))) inside.push(i);
+          });
+          const kid = () => ({ style: {}, offsetTop: 0, offsetHeight: 0, querySelectorAll: () => inside });
+          const el = { style: { setProperty() {} }, clientHeight: 500, insertAdjacentHTML() {}, matches: (c) => names.has(c.slice(1)),
+            classList: { toggle: (c, on) => (on ? names.add(c) : names.delete(c)), contains: (c) => names.has(c), add: (c) => names.add(c) },
+            querySelector: (s) => (s === ":scope > .tcards" ? (inside.length ? kid() : null) : s === ".tfold" ? {} : null),
+            querySelectorAll: (s) => (s.startsWith(":scope") ? inside : [...inside, ...Array(done)]) };
+          placePhoneTray(el);
+          console.log(JSON.stringify([...names]));""" % json.dumps([kind, actions, list(hand), done])
+        out = subprocess.run([NODE, "-e", js], capture_output=True, encoding="utf-8", timeout=30)
+        self.assertEqual(out.returncode, 0, out.stderr)
+        return json.loads(out.stdout)
+
+    def test_cards_in_the_hand_stay_in_reach(self):
+        """hBP09-098：手牌 4 張放回牌組底。選了第一張之後，視窗上只有已經選好的卡，要選的還在手牌。"""
+        hand = ["A", "B", "C"]
+        for kind in ("to_deck_bottom", "to_deck_top"):
+            for done in (1, 2, 3):
+                with self.subTest(kind=kind, done=done):
+                    self.assertEqual(self.tray(kind, [[kind, n] for n in hand], hand, done), ["small"])
+        self.assertEqual(self.tray("archive_hand", [["choose_card", n] for n in hand], hand, 1), ["small"])
+
+    def test_members_stay_in_reach(self):
+        self.assertEqual(self.tray("pay", [["pay", 3], ["pay", 4]], done=1), ["small"])
+        self.assertEqual(self.tray("send", [["cheer_to", "X", 3], ["cheer_to", "X", 4]]), ["half"])
+        self.assertEqual(self.tray("mixed", [["choose_card", "X"], ["choose_holomem", 3]]), ["half"])  # 視窗裡和場上都有得選
+
+    def test_cards_in_the_window_get_the_whole_screen(self):
+        for kind in ("to_deck_bottom", "to_deck_top", "to_cheer_deck_bottom"):
+            for done in (0, 2):
+                with self.subTest(kind=kind, done=done):
+                    self.assertEqual(self.tray(kind, [[kind, "X"], [kind, "Y"]], ["A", "B"], done), ["cards"])
+
+
 class PhoneStyleTest(unittest.TestCase):
     def test_only_a_phone_held_upright_and_only_the_game(self):
         """手機樣式不能影響桌機和重播：全部包在直向的條件裡，對戰的規則都排除重播。"""

@@ -131,15 +131,17 @@ function mergeSame(el, cards) {
   }
   items.forEach((x) => { if (!kept.has(x)) x.remove(); });
 }
-// 托盤：一排 2 到 6 張，挑卡片最大的排法，擺不下才捲。要點成員的（half）只蓋住對手場地
+// 托盤：一排 2 到 6 張，挑卡片最大的排法，擺不下才捲。要點的東西不能被蓋住：視窗外面（手牌、成員）也有要點的，就只蓋住對手場地（half）；要點的全在外面，只留一小條（small）
 function placePhoneTray(el) {
-  const half = MOUSE.moves.some((m) => m.src && m.src.startsWith("t:")) || (!mouseOn() && el.classList.contains("half"));
-  const cards = el.querySelector(":scope > .tcards"), btns = el.querySelector(".tbtns"), acts = el.querySelector(".acts");
+  const outside = MOUSE.moves.some((m) => (m.src ? !/^[ot]:/.test(m.src) : !m.dst.startsWith("o:")));
+  const cards = el.querySelector(":scope > .tcards"), btns = el.querySelector(".tbtns"), acts = el.querySelector(".acts"), puts = el.querySelector(".puts b");
   if (cards) mergeSame(el, cards);
-  const n = el.querySelectorAll(".titem").length;
+  const n = el.querySelectorAll(":scope > .tcards > .titem").length;  // 已經選好的（.puts）不算
+  const half = MOUSE.moves.some((m) => m.src && m.src.startsWith("t:")) || (outside && n > 0) || (!mouseOn() && el.classList.contains("half"));
+  if (puts && outside && !n) puts.textContent = `已選 ${putting().length} 張，再從手牌選 ${STATE.game.decision.left} 張`;
   if (acts) { el.classList.add("result"); acts.appendChild(el.querySelector(".tfold")).textContent = "看場面"; }  // 結算：按鈕排成兩欄
   el.classList.toggle("half", half);
-  el.classList.toggle("small", !n && !el.querySelector(".outcome"));  // 只有按鈕的（要不要重抽……）：自己的場地和手牌要看得到
+  el.classList.toggle("small", !n && !el.querySelector(".outcome"));  // 只有按鈕的（要不要重抽……）和已經選好的手牌：自己的場地和手牌要看得到
   el.classList.toggle("cards", !half && n > 0);  // 選牌：左上放大圖
   if (el.matches(".cards") && !el.querySelector(".tbig")) { el.insertAdjacentHTML("beforeend", `<div class="tbig"></div>`); el.querySelector(".tfold").textContent = "看場面"; }
   el.style.height = half ? `${boardAll(".mat.theirs")[0].getBoundingClientRect().bottom - 40}px` : "";
