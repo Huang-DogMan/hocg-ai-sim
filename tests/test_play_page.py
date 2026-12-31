@@ -174,6 +174,50 @@ class ThinkFirstTest(unittest.TestCase):
             self.assertTrue(json.loads(out.stdout).startswith(want) if want else json.loads(out.stdout) == "", (mode, helpers, out.stdout))
 
 
+@unittest.skipUnless(NODE, "沒有安裝 node")
+class MeterTest(unittest.TestCase):
+    """AI 欄的勝率：這個選擇還在算的時候，不能把上一個選擇的數字當成現在的。"""
+
+    def meter(self, setup):
+        s = PAGE.read_text(encoding="utf-8")
+        code = s[s.index("let RATE ="):s.index("function render() {")]
+        js = f"""const el = {{ dataset: {{}} }}, $ = () => el, hintKey = () => "k";
+          let PLAY = null, busy = false, THINK = null, HELPERS = null, mode = "show", hint = null, STATE = {{ game: {{ record: "a", decision: {{ options: [1, 2] }} }} }};
+          const hintNow = () => mode, revealed = () => (THINK && !THINK.wait ? THINK : null);
+          {code} RATE = {{ game: "a", v: 0.78 }}; {setup}; drawMeter();
+          console.log(JSON.stringify(el.hidden ? null : [el.dataset.rate, el.innerHTML]));"""
+        out = subprocess.run([NODE, "-e", js], capture_output=True, encoding="utf-8", timeout=30)
+        self.assertEqual(out.returncode, 0, out.stderr)
+        return json.loads(out.stdout)
+
+    def test_the_old_rate_is_not_shown_while_calculating(self):
+        for setup in ("", "RATE.v = null", "hint = { only: true }", 'HELPERS = "later"', 'mode = "think"; THINK = { wait: true }'):
+            state, html = self.meter(setup)
+            self.assertEqual(state, "wait", setup)
+            self.assertIn("估算中", html)
+            self.assertNotIn("78", html)
+
+    def test_the_new_rate_replaces_it(self):
+        state, html = self.meter("hint = { rates: [0.4, 0.58], best: 1 }")
+        self.assertEqual(state, "now")
+        self.assertIn("58%", html)
+
+    def test_an_old_rate_says_so(self):
+        """先想再看（還沒選）、不會有答案：留著上一個，但寫清楚是上一個。"""
+        for setup in ('mode = "think"', 'HELPERS = "gone"', 'RATE.none = "k"'):
+            state, html = self.meter(setup)
+            self.assertEqual(state, "old", setup)
+            self.assertIn("上一個選擇", html)
+
+    def test_the_last_rate_stays_while_the_opponent_plays(self):
+        for setup in ("PLAY = {}", "busy = true", "STATE.game.decision = null"):
+            self.assertEqual(self.meter(setup)[0], "now", setup)
+
+    def test_hidden_when_there_is_nothing_to_say(self):
+        for setup in ('mode = "off"', 'STATE.game.result = ["draw"]', 'mode = "think"; RATE.v = null'):
+            self.assertIsNone(self.meter(setup), setup)
+
+
 # 假的卡桌：m: 是成員、h: 是手牌、t: 是托盤的卡、o: 是按鈕。輸出每個位置有哪些標示
 MARKS = """
 class El {

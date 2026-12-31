@@ -32,7 +32,8 @@ function wireMouse() {
     }
     if (trayCards.length === 1) MOUSE.moves.filter((move) => move.src && move.src.startsWith("t:")).forEach((move) => MOUSE.moves.push({ ...move, src: null }));  // 只有一種卡：直接點成員也可以
     const inTray = trayCards.length > 0 || rest.some((option) => !(option.action[0] in DOCK));
-    const docked = rest.filter((option) => ALWAYS_DOCK.includes(option.action[0]) || (!inTray && option.action[0] in DOCK));
+    const cards = PHONE.matches && (trayCards.length > 0 || rest.some(cardOfOption));  // 手機選牌：「不選」和「選這張」一起放在最下面一條，位置留給卡片
+    const docked = rest.filter((option) => ALWAYS_DOCK.includes(option.action[0]) || ((!inTray || cards) && option.action[0] in DOCK));
     if (inTray) openTray(trayHtml(decision, trayCards, rest.filter((o) => !docked.includes(o))));
     if (!inTray && putting()) openTray(putHtml());  // 從手牌選的：托盤只列已經選好的
     addDock(docked.map((option) => `<button data-opt="${option.i}" title="${escapeHtml(option.text)}" class="${decision.options.length === 1 ? "only" : ""}"><b class="pct"></b>${DOCK[option.action[0]]}</button>`));
@@ -80,7 +81,7 @@ const faceAt = (option, i = 0) => (option.faces || [])[i] || cardOfOption(option
 function trayHtml(decision, cards, opts) {
   const name = cardLabelHtml;
   const item = (attr, number, text) => `<div class="titem" ${attr}><b class="pct"></b>${cardFace(number)}<div class="tname">${text}</div></div>`;
-  // 同一種卡有幾張就擺幾張，不合併寫張數。擺不下由 placeTray 縮小卡片
+  // 同一種卡有幾張就擺幾張，不合併寫張數。擺不下由 placeTray 縮小卡片。手機的由 phone.js 的 mergeSame 合併
   const many = (k, html) => Array.from({ length: k || 1 }, (_, i) => html(i));
   const look = lookNow(STATE.game.snap), slotted = look ? look.cards.map(baseNo) : [];
   const inLook = (number) => slotted.includes(number);  // 看牌組上面幾張：每張留在原本的位置，不能選的變淡、拿走的留空格、選好順序的標號碼

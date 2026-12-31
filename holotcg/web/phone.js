@@ -3,7 +3,7 @@ const PHONE = matchMedia("(max-width: 700px) and (orientation: portrait)");
 
 // 選起來的卡能做的事：動作 → 按鈕上的字。沒列的都是從托盤或手牌選卡
 const VERBS = { setup_center: "放到中心", setup_back: "放到後台", place: "上場", bloom: "Bloom", support: "使用", collab: "聯動", baton: "交棒", to_center: "移到中心", arts: "攻擊", move_cheer: "移動吶喊", activate: "使用贈禮", oshi_skill: "推し技能", send_cheer: "送吶喊", cheer_to: "付給成員", attach: "付給成員" };
-// 同一種動作合成一個按鈕。可以放的地方超過一個的（aim），要自己點藍框選，不給按鈕
+// 同一種動作合成一個按鈕。可以放的地方超過一個的（aim），要自己點發亮的地方選，不給按鈕
 function phoneVerbs(picked, moves, kindOf) {
   const groups = new Map();
   for (const move of picked === null ? [] : moves.filter((m) => m.src === picked)) {
@@ -19,15 +19,17 @@ function drawVerbs() {
   if (!MOUSE.picked || !mouseOn()) return;
   const options = STATE.game.decision.options, list = phoneVerbs(MOUSE.picked, MOUSE.moves, (i) => options.find((o) => o.i === i).action[0]);
   const box = document.createElement("div"), aims = list.filter((v) => v.aim), acts = list.filter((v) => !v.aim);
+  const skips = MOUSE.tray ? options.filter((o) => boardAll(`.dock [data-opt="${o.i}"]`).length) : [];  // 「不選」：這一條蓋住了原本的按鈕，照樣放一個
   const rate = (v) => (hint && !hint.only ? v.moves.reduce((a, m) => (hint.rates[m.i] > hint.rates[a] ? m.i : a), v.moves[0].i) : null);
   const word = ({ label, moves: [{ lose }] }) => (!lose ? label : lose.length < 3 ? `${lose}這張` : lose);
   const mark = (v, i) => (i === null ? "" : v.moves.some((m) => m.i === hint.best) ? "best" : nearBest(i) ? "near" : "");
   box.className = "verbs";
-  box.innerHTML = `<button class="quiet" data-zoom>看效果</button>${aims.length ? `<span>${aims.map((v) => v.label).join("、")}：點藍框</span>` : "<span></span>"}<button class="quiet" data-verb="">取消</button>${acts.map((v, k) => { const i = rate(v); return `<button data-verb="${k}" class="${v.moves[0].lose ? "lose " : ""}${mark(v, i)}">${i === null ? "" : `<b class="pct">${Math.round(100 * hint.rates[i])}%</b>`}${word(v)}</button>`; }).join("")}`;
+  box.innerHTML = `<button class="quiet" data-zoom>看效果</button>${aims.length ? `<span>${aims.map((v) => v.label).join("、")}：點發亮處</span>` : "<span></span>"}<button class="quiet" data-verb="">取消</button>${skips.map((o) => `<button data-skip="${o.i}" class="${rate({ moves: [o] }) === null ? "" : mark({ moves: [o] }, o.i)}">${hint && !hint.only ? `<b class="pct">${Math.round(100 * hint.rates[o.i])}%</b>` : ""}${DOCK[o.action[0]]}</button>`).join("")}${acts.map((v, k) => { const i = rate(v); return `<button data-verb="${k}" class="${v.moves[0].lose ? "lose " : ""}${mark(v, i)}">${i === null ? "" : `<b class="pct">${Math.round(100 * hint.rates[i])}%</b>`}${word(v)}</button>`; }).join("")}`;
   box.addEventListener("pointerdown", (event) => event.stopPropagation());  // 不然會被當成點到空的地方，卡先被放下
   box.addEventListener("click", (event) => {
     if (event.target.closest("[data-zoom]")) { event.stopPropagation(); openZoom(); return; }
-    const b = event.target.closest("[data-verb]");
+    const skip = event.target.closest("[data-skip]"), b = event.target.closest("[data-verb]");
+    if (skip && mouseOn()) { event.stopPropagation(); play({ i: Number(skip.dataset.skip) }); return; }
     if (!b || !mouseOn()) return;
     event.stopPropagation();
     if (b.dataset.verb === "") { pick(null); setReading(false); return; }
@@ -36,38 +38,42 @@ function drawVerbs() {
   });
   $("board").appendChild(box);
 }
+// 桌上的框有藍、有綠，推薦的是黃框，所以都說「發亮」
 function phoneTip() {
   const has = (test) => MOUSE.moves.some(test);
   if (!MOUSE.moves.length) return "";
-  if (srcEls("held").length) return "點藍框的成員，把翻開的吶喊送過去。長按卡片可以先看效果。";
-  if (has((m) => m.src && m.src.startsWith("t:"))) return "先點上面的卡，再點藍框的成員。";
+  if (srcEls("held").length) return "點發亮的成員，把吶喊送過去。長按卡片看效果。";
+  if (has((m) => m.src && m.src.startsWith("t:"))) return "先點上面的卡，再點發亮的成員。";
   if (has((m) => m.src && m.src.startsWith("o:"))) return "點小圖換一張看，決定了再按「選這張」。";
-  if (has((m) => m.lose && m.src)) return "點紅框的卡看效果，再按下面的按鈕確認。";
-  if (has((m) => m.src)) return "點綠框的卡，再點藍框。長按看效果";
-  return has((m) => !m.dst.startsWith("o:")) ? "點藍框的成員就選好了。長按卡片可以先看效果。" : "";
+  if (has((m) => m.lose && m.src)) return "點發亮的卡看效果，再按下面的按鈕確認。";
+  if (has((m) => m.src)) return "點發亮的卡，再點發亮的目標。長按卡片看效果。";
+  return has((m) => !m.dst.startsWith("o:")) ? "點發亮的成員就選好了。長按卡片看效果。" : "";
 }
 
 // ---- 最下面一條和全螢幕說明
-const READ = { key: "", el: null, live: false, list: [], at: 0, box: "inspect", handX: 0 };  // key: 換了選擇就回到「現在要做什麼」；el: 最後點的卡；list、at: 放大時左右翻的卡；live: 按下去時那張卡能動，或已經選起一張
+const READ = { key: "", el: null, live: false, src: null, face: null, list: [], at: 0, box: "inspect", handX: 0 };  // key: 換了選擇就回到「現在要做什麼」；el: 最後點的卡；list、at: 放大時左右翻的卡；live: 按下去時那張卡能動，或已經選起一張；src、face: 選牌的視窗裡選著哪一張
 const setReading = (on) => document.body.classList.toggle("reading", on);
 // 每次重畫桌子、選起或放下卡片之後（mouse.js 的 paintMouse）
 function paintPhone() {
   if (!PHONE.matches || !STATE || !STATE.game) return;
   const key = `${hintKey()}${PLAY ? "p" : ""}${THINK ? (THINK.wait ? "w" : "r") : ""}`, hand = boardAll(".hand.mine")[0];
   const fresh = READ.key !== key;
-  if (fresh) { READ.key = key; setReading(false); openTip(false); }
+  if (fresh) { Object.assign(READ, { key, src: null, face: null }); setReading(false); openTip(false); }
   if (hand) hand.scrollLeft = READ.handX;
   const tip = $("mousetip");
   if (tip) tip.textContent = phoneTip();
   watchDock();
-  if (fresh && showFirst()) return;  // pick() 會再進來一次
+  if (showFirst()) return;  // pick() 會再進來一次
+  const now = MOUSE.tray && MOUSE.picked && pickedEls()[0], card = now && now.querySelector("[data-card]");
+  if (card) Object.assign(READ, { src: MOUSE.picked, face: card.dataset.card });
+  drawBig();
   drawVerbs();
 }
-// 選牌的畫面一打開就先放第一張能選的大圖。停下來比較的時候不放，下面要看得到比較
+// 選牌的視窗一直有一張選著：打開時是第一張能選的，之後是剛才那張（再點一次同一張、捲動、收起再打開，都會把卡放下）。停下來比較的時候不選，下面要看得到比較
 function showFirst() {
-  const tray = MOUSE.tray, move = MOUSE.moves.find((m) => m.src && m.src.startsWith("o:"));
+  const tray = MOUSE.tray, all = MOUSE.moves.filter((m) => m.src && m.src.startsWith("o:")), move = all.find((m) => m.src === READ.src) || all[0];
   if (!tray || !move || !mouseOn() || revealed() || MOUSE.picked || tray.matches(".folded, .half, .small")) return false;
-  const el = srcEls(move.src)[0], card = el && el.querySelector("[data-card]");
+  const els = srcEls(move.src), faceOf = (x) => x.querySelector("[data-card]"), el = els.find((x) => faceOf(x) && faceOf(x).dataset.card === READ.face) || els[0], card = el && faceOf(el);
   if (!card) return false;
   READ.el = card;
   inspect(card.dataset.card);
@@ -75,17 +81,29 @@ function showFirst() {
   pick(move.src, el);
   return true;
 }
+// 選牌視窗左上的大圖：選著的那張。比較時是玩家選的，動畫中是剛才看的
+function drawBig() {
+  const big = boardAll(".tray.cards > .tbig")[0];
+  if (!big) return;
+  const at = (css) => MOUSE.tray.querySelector(`:scope > .tcards ${css} [data-card]`), kept = READ.face && at(`.titem:has([data-card="${READ.face}"])`), el = at(".titem.picked") || at(".titem.mine") || kept || at(".titem");
+  const face = el ? el.dataset.card : "";
+  if (big.dataset.face === face) return;
+  big.dataset.face = face;
+  big.innerHTML = face ? cardFace(face) : "";
+  big.querySelectorAll("[data-card]").forEach((x) => x.removeAttribute("data-card"));  // 不是能選的卡
+}
 $("board").addEventListener("scroll", (event) => { if (event.target.matches(".hand.mine")) READ.handX = event.target.scrollLeft; }, true);
 document.addEventListener("pointerdown", (event) => { const el = event.target.closest("#board [data-card], #zonepop [data-card]"); if (el) READ.el = el; READ.live = !!el && mouseOn() && !!(MOUSE.picked || el.closest(".can-pick, .can-drop, .hc:has(.can-pick)")); }, true);
 document.addEventListener("click", (event) => {
   if (!PHONE.matches || LOBBY) return;
-  if (event.target.closest('[data-zone="archive"]')) setReading(false);
+  if (event.target.closest(".tbig")) openZoom();
+  else if (event.target.closest('[data-zone="archive"]')) setReading(false);
   else if (event.target.closest("#board .tray [data-card], #zonepop [data-card]")) setReading(true);
   else if (event.target.closest("#board [data-card]")) {
     if (READ.live) setReading(!!MOUSE.picked);
     else if (READ.el && READ.el.isConnected && READ.el.dataset.card !== "?") openZoom();
   }
-  else if (event.target.closest("#board") && !event.target.closest("button")) setReading(false);
+  else if (event.target.closest("#board") && !event.target.closest("button")) setReading(boardAll(".tray.cards:not(.folded)").length > 0);
 });
 
 // 手牌太多張時，左右滑是捲動，往上是拿起來拖。已經當成捲動的，放開也不算點選
@@ -97,39 +115,62 @@ function swipeHand(drag, event) {
   return !!drag.swipe;
 }
 
+// 同一張卡（選項和卡圖都一樣）只擺一張，寫張數。回傳 [第一張的位置, 幾張]
+function groupSame(keys) {
+  return [...new Set(keys)].map((key) => [keys.indexOf(key), keys.filter((k) => k === key).length]);
+}
+function mergeSame(el, cards) {
+  if (el.matches(".look")) return;  // 看牌組上面幾張：每張的位置有意義
+  const items = [...cards.querySelectorAll(".titem[data-opt], .titem[data-tray]")], kept = new Set();
+  for (const [at, n] of groupSame(items.map((x) => `${x.dataset.opt || x.dataset.tray} ${(x.querySelector("[data-card]") || x).dataset.card}`))) {
+    kept.add(items[at]);
+    if (n > 1) items[at].insertAdjacentHTML("beforeend", `<i class="same">×${n}</i>`);
+  }
+  items.forEach((x) => { if (!kept.has(x)) x.remove(); });
+}
 // 托盤：一排 3 到 6 張，挑卡片最大的排法，擺不下才捲。要點成員的（half）只蓋住對手場地
 function placePhoneTray(el) {
   const half = MOUSE.moves.some((m) => m.src && m.src.startsWith("t:")) || (!mouseOn() && el.classList.contains("half"));
-  const n = el.querySelectorAll(".titem").length, cards = [...el.querySelectorAll(".tcards")].pop(), btns = el.querySelector(".tbtns");
+  const cards = el.querySelector(":scope > .tcards"), btns = el.querySelector(".tbtns"), acts = el.querySelector(".acts");
+  if (cards) mergeSame(el, cards);
+  const n = el.querySelectorAll(".titem").length;
+  if (acts) { el.classList.add("result"); acts.appendChild(el.querySelector(".tfold")).textContent = "看場面"; }  // 結算：按鈕排成兩欄
   el.classList.toggle("half", half);
   el.classList.toggle("small", !n && !el.querySelector(".outcome"));  // 只有按鈕的（要不要重抽……）：自己的場地和手牌要看得到
   el.classList.toggle("cards", !half && n > 0);  // 選牌：左上放大圖
+  if (el.matches(".cards") && !el.querySelector(".tbig")) el.insertAdjacentHTML("afterbegin", `<div class="tbig"></div>`);
   el.style.height = half ? `${boardAll(".mat.theirs")[0].getBoundingClientRect().bottom - 40}px` : "";
   if (!n || !cards) return;
   const room = el.clientHeight - cards.offsetTop - (btns ? btns.offsetHeight + 8 : 0) - 12;
-  el.style.setProperty("--tch", `${trayCard(n, innerWidth - 20, room - 20)}px`);
+  el.style.setProperty("--tch", `${trayCard(n, innerWidth - 20, room - 10)}px`);
   cards.style.maxHeight = el.classList.contains("cards") ? `${room}px` : "";  // 擺不下時只捲小圖，大圖和按鈕不動
 }
 function trayCard(n, width, height) {
-  const fit = (cols) => Math.min(150, (width / cols - 14) / 0.7156, height / Math.ceil(n / cols) - 20);
+  const fit = (cols) => Math.min(150, (width / cols - 14) / 0.7156, height / Math.ceil(n / cols) - 40);
   return Math.max(56, ...[3, 4, 5, 6].map(fit));
 }
 
 // 最下面一條的字：第一行是現在要做什麼，第二行是勝率和怎麼操作。只放第一句，點一下看完整的
 function fillTip() {
   const mid = $("mid"), text = (css) => { const el = mid.querySelector(css); return el ? el.textContent.trim() : ""; }, tip = text("#mousetip").split(/[，。]/)[0], meter = $("meter");
+  const rate = meter && !meter.hidden ? { wait: "勝率估算中…", old: `上次勝率 ${text("#meter b")}` }[meter.dataset.rate] || `勝率 ${text("#meter b")}` : "", note = $("hintnote"), quiet = PHONE.matches && !!meter && meter.dataset.rate === "wait";
+  if (note && note.hidden !== quiet) note.hidden = quiet;  // 這一條已經寫了「估算中」
   $("tipbtn").querySelector("b").textContent = text(".prompt") || text(".waiting:not(#mousetip)");
-  $("tipbtn").querySelector("span").textContent = [meter && !meter.hidden ? `勝率 ${text("#meter b")}` : "", tip].filter(Boolean).join("・");
+  $("tipbtn").querySelector("span").textContent = [rate, tip].filter(Boolean).join("・");
+  const b = $("tipbtn").querySelector("b");
+  document.body.classList.toggle("tipcut", b.scrollWidth > b.clientWidth);  // 問題太長、寫不下：打開時才把整句再寫一次
 }
 new MutationObserver(fillTip).observe($("mid"), { childList: true, subtree: true, characterData: true, attributes: true });
 // 字不能被右邊的按鈕蓋住。按鈕的寬度會變：勝率算好才填上去
 const dockSize = new ResizeObserver(() => {
   const first = document.querySelector(".dock button");
   $("tipbtn").style.paddingRight = first ? `${innerWidth - first.getBoundingClientRect().left + 8}px` : "";
+  fillTip();
 });
 function watchDock() { dockSize.disconnect(); $("tipbtn").style.paddingRight = ""; boardAll(".dock button").forEach((b) => dockSize.observe(b)); }
 function openTip(on) {
   document.body.classList.toggle("tipopen", on);
+  if (on && !$("mid").innerText.trim()) { on = false; document.body.classList.remove("tipopen"); }  // 沒有別的要說
   $("tipbtn").setAttribute("aria-expanded", String(on));
 }
 $("tipbtn").addEventListener("click", () => openTip(!document.body.classList.contains("tipopen")));

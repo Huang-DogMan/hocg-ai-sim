@@ -115,7 +115,7 @@ body.lobby main, body:not(.lobby) #lobby, body.lobby .ingame { display: none; }
 @media (max-width: 620px) { .gamerow { grid-template-columns: 44px 1fr; } .brand span { display: none; } }
 
 /* 對戰中的 AI 欄和結算 */
-.meter { margin: 10px 0 8px; } .meter .top { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; color: var(--muted); } .meter .top b { font-size: 26px; color: var(--ink); } .meter .track { height: 9px; border-radius: 5px; background: var(--hit); overflow: hidden; } .meter .track div { height: 100%; background: var(--accent2); transition: width .4s; }
+.meter { margin: 10px 0 8px; } .meter .top { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; color: var(--muted); } .meter .top b { font-size: 26px; color: var(--ink); } .meter .track.wait { background: var(--soft) !important; } .meter .track { height: 9px; border-radius: 5px; background: var(--hit); overflow: hidden; } .meter .track div { height: 100%; background: var(--accent2); transition: width .4s; }
 .midbar .prompt { margin: 6px 0; line-height: 1.5; } #hintnote { color: #8a5210; line-height: 1.55; } #mousetip { margin-top: 6px; font-size: 13px; }
 .tray .outcome { font-size: 34px; font-weight: 900; } .tray .outcome.w { color: var(--gold); } .tray .outcome.l { color: #bfe6f8; }
 .tray .acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 14px; } .tray .acts .btn { border-radius: 20px; font-size: 15px; padding: 10px 20px; } .tray a.btn { color: var(--ink); } .tray a.btn.main { color: #fff; }

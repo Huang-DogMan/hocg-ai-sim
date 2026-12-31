@@ -72,13 +72,42 @@ class TurnPageTest(unittest.TestCase):
         self.assertEqual(json.loads(out.stdout), [0, 2, 0, 1])
 
 
+class PickerTest(unittest.TestCase):
+    """選牌的視窗：同一張卡只擺一張、寫張數；一直有一張選著。"""
+
+    def run_js(self, code):
+        out = subprocess.run([NODE, "-e", code], capture_output=True, encoding="utf-8", timeout=30)
+        self.assertEqual(out.returncode, 0, out.stderr)
+        return json.loads(out.stdout)
+
+    def test_the_same_card_is_shown_once(self):
+        """選項和卡圖都一樣才合併：同卡號不同版本要能各自選。"""
+        js = part(read(WEB / "phone.js"), "function groupSame(", "\n}") + "\n}"
+        keys = ["o1 A"] * 3 + ["o2 B", "o2 B-alt", "o2 B"] + ["o3 A"]
+        self.assertEqual(self.run_js(f"{js} console.log(JSON.stringify(groupSame({json.dumps(keys)})));"), [[0, 3], [3, 2], [4, 1], [6, 1]])
+
+    def test_looked_at_cards_keep_their_places(self):
+        self.assertIn('.matches(".look")', part(read(WEB / "phone.js"), "function mergeSame(", "\n}"))
+
+    def test_a_card_stays_picked(self):
+        """再點一次同一張、捲動、收起再打開都會放下卡：馬上選回來，下面才一直有「選這張」。"""
+        js = part(read(WEB / "phone.js"), "function showFirst()", "\n}") + "\n}"
+        self.assertEqual(self.run_js("""
+          const item = (src, face) => ({ src, face, dataset: { card: face }, querySelector() { return this; } }), items = [item("o:0", "A"), item("o:1", "B"), item("o:1", "C")];
+          const READ = { src: null, face: null }, MOUSE = { picked: null, tray: { matches: () => false }, moves: [{ src: "o:0" }, { src: "o:1" }, { src: null }] }, seen = [];
+          const mouseOn = () => true, revealed = () => null, srcEls = (s) => items.filter((x) => x.src === s), inspect = () => {}, setReading = () => {}, pick = (src, el) => { MOUSE.picked = src; seen.push([src, el.face]); };
+          %s
+          showFirst(); showFirst(); READ.src = "o:1"; READ.face = "C"; MOUSE.picked = null; showFirst(); READ.src = "o:9"; MOUSE.picked = null; showFirst();
+          console.log(JSON.stringify(seen));""" % js), [["o:0", "A"], ["o:1", "C"], ["o:0", "A"]])
+
+
 class PhoneStyleTest(unittest.TestCase):
     def test_only_a_phone_held_upright_and_only_the_game(self):
         """手機樣式不能影響桌機和重播：全部包在直向的條件裡，對戰的規則都排除重播。"""
         css = re.sub(r"/\*.*?\*/", "", read(WEB / "phone.css"), flags=re.S)
         start = "@media (max-width: 700px) and (orientation: portrait) {"
         outside, inside = css.split(start)
-        self.assertEqual(re.sub(r"\s+", " ", outside).strip(), "#menubtn, #phonemenu, .zoom, .zoombar, .verbs, .skillbtn, .hintwhy, #tipbtn { display: none; }")
+        self.assertEqual(re.sub(r"\s+", " ", outside).strip(), "#menubtn, #phonemenu, .zoom, .zoombar, .verbs, .skillbtn, .hintwhy, #tipbtn, .tray .other { display: none; }")
         self.assertTrue(inside.rstrip().endswith("}"))
         for rule in re.findall(r"(?:^|})\s*([^{}@]+)\{", inside):
             if "body.wide" in rule:
@@ -134,6 +163,20 @@ class PhoneStyleTest(unittest.TestCase):
         self.assertRegex(css, r"#tipbtn \{[^}]*background: var\(--bar\)")
         self.assertIn('id="tipbtn" aria-controls="mid" aria-expanded="false"', html)
         self.assertRegex(css, r":not\(\.tipopen, :has\(#takebest\)\) #mid[^{]*\{ visibility: hidden; \}")
+
+    def test_the_big_picture_is_part_of_the_window(self):
+        """大圖放在視窗裡，不是放在會捲動的說明區再用 fixed 移上來（iPhone 的 Safari 上只剩空框）。"""
+        css = read(WEB / "phone.css")
+        self.assertIn(".tbig", css)
+        self.assertNotRegex(css, r"\.inspect \.big \{[^}]*position: fixed")
+
+    def test_the_rate_is_under_the_card(self):
+        self.assertRegex(read(WEB / "phone.css"), r"\.tcards > \.titem \.pct \{ position: static;")
+
+    def test_the_result_has_no_leftovers(self):
+        css = read(WEB / "phone.css")
+        self.assertRegex(css, r":has\(\.outcome\) \.flags \{ display: none; \}")
+        self.assertRegex(css, r"\.tray\.result \.acts \{ display: grid; grid-template-columns: 1fr 1fr;")
 
     @unittest.skipUnless(NODE, "沒有安裝 node")
     def test_tray_cards_are_as_big_as_fits(self):

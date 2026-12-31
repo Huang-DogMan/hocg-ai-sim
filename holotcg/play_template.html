@@ -158,6 +158,7 @@ async function askHint() {
   clearTimeout(askAgain);
   if (!advice && HELPERS === "later") askAgain = setTimeout(() => { if (key === hintKey() && (!hint || hint.only)) askHint(); }, 2000);
   hint = advice || (hint && hint.only ? hint : null);
+  RATE.none = advice || HELPERS === "later" ? "" : key;
   if (advice) SEEN = key;
   showHint();
 }
@@ -743,6 +744,7 @@ function resultHtml() {
   const file = (file) => `/replays/${encodeURIComponent(file)}`;
   const learn = !STATE.setup.analyze ? `<p class="tabout">目前不能分析這場</p>`
     : an.status === "running" ? `<div class="waiting">AI 正在重看這場，約 ${STATE.setup.minutes} 分鐘${typeof SITE === "undefined" ? "" : "，先不要關掉這個分頁"}（<span id="anstep">${escapeHtml(an.progress)}</span>）</div>${progressHtml()}`
+    : other ? `<p class="tabout other">正在分析另一場，好了再按</p>`
     : an.status === "error" ? `<div class="error">這場分析沒有完成，請再試一次。</div>` : "";
   const cta = !STATE.setup.analyze || an.status === "running" ? "" : an.status === "done" ? `<a class="btn main" href="${file(an.file)}" target="_blank">打開覆盤</a>` : `<button class="btn main" id="analyze" ${other ? `disabled title="正在分析另一場，好了再按"` : ""}>分析這場</button>`;
   return `<div class="outcome ${won ? "w" : "l"}">${draw ? "平手" : won ? "你贏了！" : game.resigned ? "你投降了" : "你輸了"}</div>
@@ -750,17 +752,25 @@ function resultHtml() {
     <div class="acts">${cta}<button class="btn" id="again">${game.match ? "再打一場模擬賽" : "同樣設定再打一場"}</button><button class="btn" id="lobbyBtn">回大廳</button><a class="btn" href="${file(game.replay)}" target="_blank">看重播</a></div>`;
 }
 
-// AI 欄的勝率：推薦的選項有幾成勝率。輪到對手時留著上一次的
+// AI 欄的勝率：推薦的選項有幾成勝率。輪到對手時留著上一次的。none: 這個選擇問過了，沒有答案
 let RATE = { game: "", v: null };
+// now 就是現在的；wait 這個選擇還在算，不能放上一個的數字；old 是上一個選擇的（先想再看還沒選、不會有答案）
+function rateState() {
+  if ((hint && !hint.only) || PLAY || busy || !STATE.game.decision) return "now";
+  if (THINK && THINK.wait) return "wait";
+  return hintNow() === "show" && HELPERS !== "gone" && RATE.none !== hintKey() ? "wait" : "old";
+}
 function drawMeter() {
   const el = $("meter"), game = STATE.game;
   if (!el) return;
   if (RATE.game !== game.record) RATE = { game: game.record, v: null };
   if (hint && !hint.only) RATE.v = hint.rates[hint.best];
-  el.hidden = hintNow() === "off" || RATE.v === null || !!game.result;
+  const state = rateState(), wait = state === "wait";
+  el.hidden = hintNow() === "off" || (RATE.v === null && !wait) || !!game.result;
+  el.dataset.rate = state;
   if (el.hidden) return;
-  const p = Math.round(100 * RATE.v);
-  el.innerHTML = `<div class="top"><span>你的估計勝率</span><b>${p}%</b></div><div class="track"><div style="width:${p}%"></div></div>`;
+  const p = wait ? 0 : Math.round(100 * RATE.v);
+  el.innerHTML = `<div class="top"><span>${state === "old" ? "上一個選擇的估計勝率" : "你的估計勝率"}</span><b>${wait ? "估算中…" : `${p}%`}</b></div><div class="track${wait ? " wait" : ""}"><div style="width:${p}%"></div></div>`;
 }
 
 function render() {
