@@ -134,6 +134,7 @@ let ANSWER = { key: "", wait: null };  // 這個選擇的答案（還在算的�
 let SEEN = "";      // 哪一個選擇已經看過答案
 let THINK = null;   // 看答案前選的：{key, body, wait, h}；wait 是答案還沒算好
 let LAST = null;    // 右欄列的那次比較：{game, mine, best, a, b}
+let HELPERS = null, askAgain = 0;  // 沒有答案時，瀏覽器版說的原因：later 算提示的還在載入，gone 不會有了
 let REDOS = 0;  // 重選過幾次：步數一樣，場面不同
 const hintKey = () => (STATE && STATE.game ? `${STATE.game.record}:${STATE.game.log.length}:${REDOS}` : "");
 const revealed = () => (THINK && !THINK.wait && THINK.key === hintKey() ? THINK : null);
@@ -142,7 +143,7 @@ function askAnswer() {
   if (ANSWER.key !== key) {
     const now = { key, wait: null };
     now.wait = fetch("/api/hint", { method: "POST", body: JSON.stringify({ n: STATE.game.log.length }) })
-      .then((response) => response.json()).then((r) => r.hint || null)  // {rates, best, close}
+      .then((response) => response.json()).then((r) => { HELPERS = r.helpers || null; return r.hint || null; })  // {rates, best, close}
       .catch(() => null)  // 伺服器關了：選項照樣能按，只是沒有提示
       .then((advice) => { if (!advice && ANSWER === now) ANSWER = { key: "", wait: null }; return advice; });
     ANSWER = now;
@@ -151,7 +152,10 @@ function askAnswer() {
 }
 async function askHint() {
   const key = hintKey(), advice = await askAnswer();
-  if (key !== hintKey() || busy || PLAY || hintNow() !== "show") return;  // 已經選下去了、算到一半換了方式
+  if (key !== hintKey() || busy || PLAY || hintNow() === "off") return;  // 已經選下去了、算到一半換了方式
+  if (hintNow() !== "show") { if (HELPERS === "gone") showHint(); return; }
+  clearTimeout(askAgain);
+  if (!advice && HELPERS === "later") askAgain = setTimeout(() => { if (key === hintKey() && (!hint || hint.only)) askHint(); }, 2000);
   hint = advice || (hint && hint.only ? hint : null);
   if (advice) SEEN = key;
   showHint();
@@ -199,7 +203,7 @@ function lastHtml() {
 
 function showHint() {
   const note = $("hintnote");
-  if (note) note.textContent = THINK && THINK.wait ? "估算勝率中…" : hintNow() === "show" && !hint ? "估算勝率中，可以直接選。" : "";  // 算好就只看桌上的數字和黃框，不寫評語
+  if (note) note.textContent = THINK && THINK.wait ? "估算勝率中…" : hintNow() !== "off" && HELPERS === "gone" ? "現在沒有勝率提示，重新整理可以再試。" : hintNow() === "show" && !hint ? "估算勝率中，可以直接選。" : "";  // 算好就只看桌上的數字和黃框，不寫評語
   drawMeter();
   paintHints();
   paintPhone();

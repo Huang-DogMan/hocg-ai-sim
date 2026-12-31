@@ -115,11 +115,11 @@ class LoadRetryTest(unittest.TestCase):
         js = """
           const workers = [], waits = [], timers = [];
           class Worker { constructor() { workers.push(this); this.sent = []; this.ended = false; } postMessage(m) { this.sent.push(m.path); this.ids = [...(this.ids || []), m.id]; } terminate() { this.ended = true; } }
-          const node = () => ({ style: {}, isConnected: true, shown: "ring", setAttribute() {}, animate() {}, append() {}, replaceChildren(...x) { this.shown = x.map((e) => e.textContent).join(" "); }, remove() { this.isConnected = false; this.shown = ""; } });
+          const node = () => ({ style: {}, isConnected: true, shown: "ring", setAttribute() {}, animate() {}, append() {}, replaceChildren(...x) { this.kids = x; this.shown = x[0] === made[1] ? "ring" : x.map((e) => e.textContent).join(" "); }, focus() { this.focused = true; }, remove() { this.isConnected = false; this.shown = ""; } });
           const made = [], document = { createElement: () => { const n = node(); made.push(n); return n; }, documentElement: node(), addEventListener() {} };
           const location = { href: "http://x/" }, window = { fetch() {} };
           const setTimeout = (go, ms) => { waits.push(ms); timers.push(go); }, tick = () => timers.shift()();
-          const last = () => workers[workers.length - 1];
+          const last = () => workers[workers.length - 1], button = () => made[0].kids.find((e) => e.onclick);
           """ + src + """
           (async () => { const out = {}; """ + script + """
             console.log(JSON.stringify({ ...out, workers: workers.length, open: workers.filter((w) => !w.ended).length, waits, shown: made[0].shown })); })();"""
@@ -139,15 +139,35 @@ class LoadRetryTest(unittest.TestCase):
         self.assertEqual((got["workers"], got["open"], got["shown"]), (2, 1, ""))
 
     def test_it_gives_up_after_two_more_tries(self):
-        got = self.run_page("""const asked = window.fetch("/api/state").catch((e) => e.message);
-          last().onerror({ message: "" }); tick();
+        got = self.run_page("""last().onerror({ message: "" }); tick();
           last().onmessage({ data: { failed: "b" } }); tick();
-          last().onmessage({ data: { failed: "Failed to fetch" } });
-          out.answer = await asked; out.after = await window.fetch("/api/act").catch((e) => e.message);""")
+          last().onmessage({ data: { failed: "Failed to fetch" } });""")
         self.assertEqual((got["workers"], got["open"], len(got["waits"])), (3, 0, 2))
         self.assertLess(got["waits"][0], got["waits"][1])
         self.assertIn("打不開", got["shown"])
-        self.assertEqual((got["answer"], got["after"]), ("Failed to fetch", "Failed to fetch"))
+
+    def test_the_button_starts_over_without_reloading_the_page(self):
+        """「再試一次」：重試的次數重新算，網頁問到一半的事也還在，打開後照樣有答案。連按兩下只算一次。"""
+        got = self.run_page("""const asked = window.fetch("/api/state"), stop = () => last().onmessage({ data: { failed: "Failed to fetch" } });
+          stop(); tick(); stop(); tick(); stop();
+          const b = button(); out.text = b.textContent; out.focused = b.focused;
+          const later = window.fetch("/api/history");
+          b.onclick(); if (b.onclick) b.onclick(); out.again = made[0].shown; out.after = workers.length;
+          stop(); tick(); stop(); tick(); out.more = made[0].shown;
+          last().onmessage({ data: { ready: true } });
+          out.sent = last().sent;
+          for (const id of last().ids) last().onmessage({ data: { id, text: `ok${id}` } });
+          out.answers = [await (await asked).text(), await (await later).text()];""")
+        self.assertEqual((got["text"], got["focused"], got["again"], got["after"], got["more"]), ("再試一次", True, "ring", 4, "ring"))
+        self.assertEqual((got["sent"], got["answers"]), (["/api/state", "/api/history"], ["ok1", "ok2"]))
+        self.assertEqual((got["workers"], got["open"], got["shown"]), (6, 1, ""))
+
+    def test_an_unsupported_browser_is_told_at_once(self):
+        """瀏覽器看不懂程式：再試也一樣，不重試，也不給按鈕。"""
+        for how in ('last().onerror({ message: "Uncaught SyntaxError: Unexpected token" })', 'last().onmessage({ data: { failed: "bad wasm", final: true } })'):
+            got = self.run_page("""const asked = window.fetch("/api/state").catch(() => "no"); %s; out.answer = await asked; out.button = !!button();""" % how)
+            self.assertEqual((got["workers"], got["waits"], got["button"], got["answer"]), (1, [], False, "no"))
+            self.assertIn("打不開", got["shown"])
 
     def test_one_failure_is_counted_once_and_old_workers_are_ignored(self):
         """同一次失敗可能同時有 onerror 和 failed；已經換掉的 Worker 說什麼都不算。"""
@@ -177,8 +197,8 @@ class LoadRetryTest(unittest.TestCase):
 
     def test_a_crash_during_a_game_does_not_restart(self):
         """已經開始用了才壞掉：對局在那個 Worker 裡，重開會不見，所以照舊說明。"""
-        got = self.run_page("""last().onmessage({ data: { ready: true } }); last().onerror({ message: "壞了" });""")
-        self.assertEqual((got["workers"], got["waits"]), (1, []))
+        got = self.run_page("""last().onmessage({ data: { ready: true } }); last().onerror({ message: "壞了" }); out.button = !!button();""")
+        self.assertEqual((got["workers"], got["waits"], got["button"]), (1, [], False))
         self.assertIn("打不開", got["shown"])
 
 
@@ -188,7 +208,8 @@ class HelperTeamTest(unittest.TestCase):
 
     def run_team(self, code):
         src = (Path(app.__file__).parent / "web" / "site" / "game.mjs").read_text(encoding="utf-8")
-        js = """const all = [];
+        js = """const all = [], waits = [], timers = [], setTimeout = (go, ms) => { waits.push(ms); timers.push(go); }, tick = () => timers.shift()();
+          const last = () => all[all.length - 1], broken = { data: { broken: "載入失敗" } }, up = { data: { up: true } };
           class Worker { constructor() { this.got = []; all.push(this); } postMessage(m) { this.got.push(m); if (this.auto) this.reply(m); } terminate() { this.dead = true; }
             reply(m) { this.onmessage({ data: { id: m.id, out: m.data * 2 } }); } }
           """ + src[src.index("let jobs = 0;"):src.index("const CORES =")].replace("import.meta.url", '""') + """
@@ -223,6 +244,39 @@ class HelperTeamTest(unittest.TestCase):
         got = self.run_team("""const t = team(1), x = t.run(1).catch((e) => e.message); all[0].onmessage({ data: { broken: "載入失敗" } });
           return [await x, await t.run(2).catch((e) => e.message)];""")
         self.assertEqual(got, ["載入失敗", "沒有可以計算的 Worker"])
+
+    def test_the_only_helper_comes_back_after_a_failed_download(self):
+        """手機只有一個：沒載入成功就在背後再試。等的時候馬上回答沒有提示，不擋出牌；載入好了才再分工作給它。"""
+        for how in ("onmessage(broken)", 'onerror({ type: "error" })'):
+            got = self.run_team("""const t = team(1), out = [t.state()], no = (e) => e.message; let x = t.run(1).catch(no);
+              last().%s; await x; out.push(t.state()); await t.run(1).catch(no);
+              tick(); out.push(all.length, t.state()); await t.run(1).catch(no); out.push(last().got.length);
+              last().onmessage(up); last().auto = true; out.push(t.state(), await t.run(4)); return out;""" % how)
+            self.assertEqual(got, ["ok", "later", 2, "later", 0, "ok", 8])
+
+    def test_a_helper_that_never_loads_is_given_up(self):
+        got = self.run_team("""const t = team(1); while (t.state() !== "gone" && all.length < 50) { last().onmessage(broken); if (timers.length) tick(); }
+          return [all.length - 1 === waits.length, waits.length, waits.every((ms, i) => !i || ms > waits[i - 1]), all.every((w) => w.dead)];""")
+        self.assertEqual(got, [True, 4, True, True])
+
+    def test_the_others_do_the_work_while_one_is_loading_again(self):
+        got = self.run_team("""const t = team(2), first = [1, 2].map(t.run); all[1].auto = true; all[1].reply(all[1].got[0]);
+          all[0].onmessage(broken); const a = await Promise.all(first); tick(); const b = await t.run(3), n = last().got.length;
+          last().onmessage(up); all[1].auto = false; [4, 5].forEach(t.run); return [a, b, n, last().got.length, t.state()];""")
+        self.assertEqual(got, [[2, 4], 6, 0, 1, "ok"])
+
+    def test_a_review_waits_for_its_helper(self):
+        """覆盤分析不用馬上有答案：等它再載入；一直不行才算失敗。中途關掉就不再載入。"""
+        got = self.run_team("""const t = team(1, true), x = t.run(1); last().onmessage(broken); const y = t.run(2); tick(); last().auto = true; last().onmessage(up);
+          const a = await Promise.all([x, y]), u = team(1, true), z = u.run(1).catch((e) => e.message);
+          while (u.state() !== "gone") { last().onmessage(broken); if (timers.length) tick(); }
+          const v = team(1, true), q = v.run(1).catch((e) => e.message); last().onmessage(broken); v.stop(); const n = all.length; tick();
+          return [a, await z, await q, all.length - n];""")
+        self.assertEqual(got, [[2, 4], "載入失敗", "已經停止", 0])
+
+    def test_a_helper_that_breaks_while_working_is_not_loaded_again(self):
+        got = self.run_team("""const t = team(1), x = t.run(1).catch((e) => e.message); last().onmessage(up); last().onerror({ message: "" }); return [await x, waits.length, t.state()];""")
+        self.assertEqual(got, ["計算中斷", 0, "gone"])
 
 
 @unittest.skipUnless(advice.has_model(), "沒有模型")

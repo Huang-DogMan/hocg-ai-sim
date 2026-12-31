@@ -153,6 +153,26 @@ class ThinkFirstTest(unittest.TestCase):
     def test_no_answer_does_not_block_the_game(self):
         self.assertEqual(self.run_js("await play({ i: 0 }); const out = posts;", None), [{"i": 0}])
 
+    def test_hints_come_back_when_the_helper_has_loaded(self):
+        """瀏覽器版算提示的還在再試：同一個選擇過一下再問，載入好了就有勝率。不會有了就不再問，畫面也不再說「估算勝率中」。"""
+        steps = """const timers = [], replies = [{ hint: null, helpers: "later" }, { hint: null, helpers: "later" }, REPLY]; let asked = 0;
+          setTimeout = (go) => timers.push(go); fetch = async () => { asked++; return { json: async () => replies.shift() }; };
+          hintMode = "show"; await askHint(); while (timers.length) { timers.shift()(); await new Promise((done) => setImmediate(done)); }
+          const out = [asked, hint && hint.best, HELPERS];"""
+        with mock.patch(f"{__name__}.THINK", THINK.replace("const fetch", "let setTimeout, fetch")):
+            self.assertEqual(self.run_js(steps.replace("REPLY", json.dumps({"hint": ANSWER}))), [3, 1, None])
+            self.assertEqual(self.run_js(steps.replace("REPLY", '{ hint: null, helpers: "gone" }')), [3, None, "gone"])
+
+    def test_the_note_stops_waiting_when_no_hint_will_come(self):
+        s = PAGE.read_text(encoding="utf-8")
+        code = s[s.index("function showHint()"):s.index("// ---- 看牌組：")]
+        for mode, helpers, want in (("show", "null", "估算勝率中"), ("show", '"later"', "估算勝率中"), ("show", '"gone"', "現在沒有勝率提示"), ("think", '"gone"', "現在沒有勝率提示"), ("off", '"gone"', "")):
+            js = f"""const note = {{}}, $ = () => note, THINK = null, hint = null, HELPERS = {helpers}, hintNow = () => "{mode}", drawMeter = () => {{}}, paintHints = drawMeter, paintPhone = drawMeter;
+              {code} showHint(); console.log(JSON.stringify(note.textContent));"""
+            out = subprocess.run([NODE, "-e", js], capture_output=True, encoding="utf-8", timeout=30)
+            self.assertEqual(out.returncode, 0, out.stderr)
+            self.assertTrue(json.loads(out.stdout).startswith(want) if want else json.loads(out.stdout) == "", (mode, helpers, out.stdout))
+
 
 # 假的卡桌：m: 是成員、h: 是手牌、t: 是托盤的卡、o: 是按鈕。輸出每個位置有哪些標示
 MARKS = """
