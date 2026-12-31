@@ -17,7 +17,12 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  tests:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/tests.yml
   deploy:
+    needs: tests
     if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-latest
     environment:

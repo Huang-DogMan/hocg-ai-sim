@@ -1,0 +1,31 @@
+# The full test suite. pages.yml calls this file and publishes only if it passes.
+name: Tests
+
+on:
+  push:
+    branches: [master]
+    # pages.yml runs the tests itself for these, so a push with nothing else is not tested twice. Keep in step with its paths.
+    paths-ignore: ["site/**", ".github/workflows/pages.yml"]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      # Without Node the page tests are skipped, not failed.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "20"
+      - run: python -m pip install numpy==2.5.5
+      - run: python -I -X utf8 -m unittest discover -v -s tests
