@@ -107,6 +107,82 @@ class ParallelTest(unittest.TestCase):
 
 
 @unittest.skipUnless(shutil.which("node"), "沒有安裝 node")
+class LoadRetryTest(unittest.TestCase):
+    """site.js：檔案沒抓到就換一個新的 Worker 重新載入，幾次都不行才顯示「打不開」。"""
+
+    def run_page(self, script: str) -> dict:
+        src = (Path(app.__file__).parent / "web" / "site" / "site.js").read_text(encoding="utf-8")
+        js = """
+          const workers = [], waits = [], timers = [];
+          class Worker { constructor() { workers.push(this); this.sent = []; this.ended = false; } postMessage(m) { this.sent.push(m.path); this.ids = [...(this.ids || []), m.id]; } terminate() { this.ended = true; } }
+          const node = () => ({ style: {}, isConnected: true, shown: "ring", setAttribute() {}, animate() {}, append() {}, replaceChildren(...x) { this.shown = x.map((e) => e.textContent).join(" "); }, remove() { this.isConnected = false; this.shown = ""; } });
+          const made = [], document = { createElement: () => { const n = node(); made.push(n); return n; }, documentElement: node(), addEventListener() {} };
+          const location = { href: "http://x/" }, window = { fetch() {} };
+          const setTimeout = (go, ms) => { waits.push(ms); timers.push(go); }, tick = () => timers.shift()();
+          const last = () => workers[workers.length - 1];
+          """ + src + """
+          (async () => { const out = {}; """ + script + """
+            console.log(JSON.stringify({ ...out, workers: workers.length, open: workers.filter((w) => !w.ended).length, waits, shown: made[0].shown })); })();"""
+        got = subprocess.run(["node", "-e", js], capture_output=True, encoding="utf-8", timeout=30)
+        self.assertEqual(got.returncode, 0, got.stderr)
+        return json.loads(got.stdout)
+
+    def test_a_failed_download_is_tried_again_and_the_request_is_not_lost(self):
+        got = self.run_page("""const asked = window.fetch("/api/state");
+          last().onmessage({ data: { failed: "Failed to fetch" } });
+          out.meanwhile = made[0].shown; tick();
+          last().onmessage({ data: { ready: true } });
+          out.sent = last().sent;
+          last().onmessage({ data: { id: last().ids[0], text: "ok" } });
+          out.answer = await (await asked).text();""")
+        self.assertEqual((got["meanwhile"], got["sent"], got["answer"]), ("ring", ["/api/state"], "ok"))
+        self.assertEqual((got["workers"], got["open"], got["shown"]), (2, 1, ""))
+
+    def test_it_gives_up_after_two_more_tries(self):
+        got = self.run_page("""const asked = window.fetch("/api/state").catch((e) => e.message);
+          last().onerror({ message: "" }); tick();
+          last().onmessage({ data: { failed: "b" } }); tick();
+          last().onmessage({ data: { failed: "Failed to fetch" } });
+          out.answer = await asked; out.after = await window.fetch("/api/act").catch((e) => e.message);""")
+        self.assertEqual((got["workers"], got["open"], len(got["waits"])), (3, 0, 2))
+        self.assertLess(got["waits"][0], got["waits"][1])
+        self.assertIn("打不開", got["shown"])
+        self.assertEqual((got["answer"], got["after"]), ("Failed to fetch", "Failed to fetch"))
+
+    def test_one_failure_is_counted_once_and_old_workers_are_ignored(self):
+        """同一次失敗可能同時有 onerror 和 failed；已經換掉的 Worker 說什麼都不算。"""
+        got = self.run_page("""const old = last();
+          old.onerror({ message: "x" }); old.onmessage({ data: { failed: "x" } }); tick();
+          old.onmessage({ data: { failed: "x" } }); old.onmessage({ data: { ready: true } });""")
+        self.assertEqual((got["workers"], got["waits"].__len__(), got["shown"]), (2, 1, "ring"))
+
+    def load(self, pyodide: str) -> str:
+        """game.mjs 的 python()，loadPyodide 換成假的。回傳 "ok" 或錯誤；一直沒有結果是 "hang"。"""
+        src = (Path(app.__file__).parent / "web" / "site" / "game.mjs").read_text(encoding="utf-8")
+        js = """const ROOT = "", fetch = async () => ({ ok: true, arrayBuffer: async () => 0 });
+          WebAssembly.instantiateStreaming = async () => { throw new Error("Failed to fetch"); };
+          const has = (numpy) => ({ unpackArchive() {}, runPython(code) { if (code.includes("import numpy") && !numpy) throw new Error("No module named 'numpy'"); } });
+          const loadPyodide = """ + pyodide + ";" + src[src.index("async function python()"):src.index("// ---- 幫忙算的 Worker")] + """
+          Promise.race([python().then(() => "ok", (e) => e.message), new Promise((done) => setTimeout(done, 300, "hang"))]).then((x) => console.log(x));"""
+        got = subprocess.run(["node", "-e", js], capture_output=True, encoding="utf-8", timeout=30)
+        self.assertEqual(got.returncode, 0, got.stderr)
+        return got.stdout.strip()
+
+    def test_failures_pyodide_keeps_quiet_about_are_noticed(self):
+        """Pyodide 抓不到 wasm 只印警告，然後永遠等下去；抓不到 numpy 也照樣說載入好了。兩種都要當成失敗，才會重試。"""
+        quiet = "async () => { try { await WebAssembly.instantiateStreaming(); } catch {} await new Promise(() => {}); }"
+        self.assertEqual(self.load(quiet), "Failed to fetch")
+        self.assertIn("numpy", self.load("async () => has(false)"))
+        self.assertEqual(self.load("async () => has(true)"), "ok")
+
+    def test_a_crash_during_a_game_does_not_restart(self):
+        """已經開始用了才壞掉：對局在那個 Worker 裡，重開會不見，所以照舊說明。"""
+        got = self.run_page("""last().onmessage({ data: { ready: true } }); last().onerror({ message: "壞了" });""")
+        self.assertEqual((got["workers"], got["waits"]), (1, []))
+        self.assertIn("打不開", got["shown"])
+
+
+@unittest.skipUnless(shutil.which("node"), "沒有安裝 node")
 class HelperTeamTest(unittest.TestCase):
     """game.mjs 的 team()：幫忙算的 Worker 壞掉時，工作交給其他的，之後也不再分給它。"""
 
