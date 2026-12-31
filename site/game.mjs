@@ -4,7 +4,7 @@ import { loadPyodide } from "./py/pyodide.mjs";
 const ROOT = new URL("./", import.meta.url).href, HELPER = self.name === "helper", DIR = "/replays";
 
 async function python() {
-  const app = fetch(`${ROOT}app.eb222eef1b9e.zip`).then((response) => { if (!response.ok) throw new Error(`下載失敗（${response.status}）`); return response.arrayBuffer(); });  // 三樣同時下載，不用一個等一個
+  const app = fetch(`${ROOT}app.6ebf89bc5ccd.zip`).then((response) => { if (!response.ok) throw new Error(`下載失敗（${response.status}）`); return response.arrayBuffer(); });  // 三樣同時下載，不用一個等一個
   app.catch(() => {});  // Python 先失敗時，這邊的錯誤不用另外報
   // Pyodide 抓不到 wasm 時只印警告，然後永遠等下去；抓不到 numpy 也不會說。兩種都自己檢查，網頁才會重試（site.js）
   const make = WebAssembly.instantiateStreaming;
