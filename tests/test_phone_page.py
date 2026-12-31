@@ -225,6 +225,10 @@ class PhoneStyleTest(unittest.TestCase):
         self.assertIn("<small>${escapeHtml(name)}</small>看效果", read(WEB / "phone.js"))
         self.assertRegex(read(WEB / "phone.css"), r"\.verbs \.named small \{[^}]*text-overflow: ellipsis")
 
+    def test_the_name_of_an_effect_fits_the_screen(self):
+        """效果發動時的名牌：「舞台技能「…」：條件不符，沒有作用」比手機寬，要能換行。"""
+        self.assertRegex(read(WEB / "phone.css"), r"\.fly-fxname \{[^}]*max-width: calc\(100vw - 16px\);[^}]*white-space: normal")
+
     def test_the_rate_is_under_the_card(self):
         self.assertRegex(read(WEB / "phone.css"), r"\.tcards > \.titem \.pct \{ position: static;")
 

@@ -95,6 +95,9 @@
   body.wide:not(.replay) .zbox { border: 0; border-radius: 0; background: #2b2654; } body.wide:not(.replay) .zhead { flex: none; padding: 8px; gap: 6px; border: 0; } body.wide:not(.replay) .zhead button { flex: 1 1 auto; min-height: 44px; padding: 0 6px; font-size: 13px; color: #fff; border-color: rgba(255,255,255,.6); } body.wide:not(.replay) .zhead button.on { background: #fff; color: var(--ink); }
   body.wide:not(.replay) .zcards { --ch: calc((100vw - 52px) / 5 / .7156); gap: 8px; padding: 8px 10px 14px; } body.wide:not(.replay) .zcards p { color: #fff; }
 
+  /* 效果發動時的名牌：名稱長的、寫「條件不符」的比螢幕寬，要換行 */
+  body.wide:not(.replay) .fly-fxname { box-sizing: border-box; width: max-content; max-width: calc(100vw - 16px); white-space: normal; text-wrap: balance; } body.wide:not(.replay) .fly-fxname > .card { flex: none; }
+
   /* 結算：蓋住整張桌子，內容放中間。結果 → 回合和生命 → 分析 → 其他按鈕排兩欄 */
   body.wide:not(.replay):has(.outcome) .flags { display: none; } body.wide:not(.replay):has(.tray.result:not(.folded)) #tipbtn > * { visibility: hidden; } body.wide:not(.replay) .tray.result:not(.folded) { display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 10px; inset: 44px 0 0; padding: 16px 20px; background: rgba(24,19,62,.92); }
   body.wide:not(.replay) .tray.result > * { width: 100%; max-width: 340px; margin: 0; text-align: center; } body.wide:not(.replay) .tray.result .outcome { font-size: 40px; line-height: 1.2; } body.wide:not(.replay) .tray.result .tabout { font-size: 15px; } body.wide:not(.replay) .tray.result .other { display: block; } body.wide:not(.replay) .tray.result .error { color: #ffb4b4; }
