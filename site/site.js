@@ -1,8 +1,8 @@
 // 瀏覽器版：放在對打網頁最前面。網頁問伺服器的事改問 Worker 裡的 Python（game.mjs），畫面和本機版用同一份。
 window.ROOT = new URL("./", location.href).href;
 const SITE = (() => {
-  const worker = new Worker(`${window.ROOT}game.mjs`, { type: "module" }), waiting = new Map();
-  let last = 0, dead = null;
+  const waiting = new Map(), RETRY = [1000, 3000];  // 載入失敗後，隔多久（毫秒）再試一次
+  let worker = null, last = 0, dead = null, opened = false, tries = 0;
   const cover = document.createElement("div");
   cover.style.cssText = "position:fixed;inset:0;z-index:9999;display:grid;place-content:center;justify-items:center;text-align:center;gap:10px;background:#eef6ff;color:#1c2b4a;font:600 18px/1.6 system-ui,sans-serif;padding:20px";
   // 載入中只放轉圈，不寫在做什麼。打不開時才用文字說明
@@ -20,20 +20,34 @@ const SITE = (() => {
     for (const w of waiting.values()) w.reject(new Error(why));
     waiting.clear();
   };
-  worker.onerror = (e) => fail(e.message || "程式沒有載入成功");
-  worker.onmessage = ({ data }) => {
-    if (data.ready) { cover.remove(); return; }
-    if (data.failed) { fail(data.failed); return; }
-    const w = waiting.get(data.id);
-    waiting.delete(data.id);
-    if (!w) return;
-    if (data.error) w.reject(new Error(data.error)); else w.resolve(data.text);
-  };
+  // 網路斷一下就可能少抓到一個檔案。要換新的 Worker 才會重新抓，問到一半的事再問一次。開始用之後才壞掉就不重開，對局在那個 Worker 裡
+  function start() {
+    const mine = worker = new Worker(`${window.ROOT}game.mjs`, { type: "module" });
+    const lost = (why) => {
+      if (mine !== worker) return;
+      if (opened) { fail(why); return; }
+      mine.terminate();
+      worker = null;
+      if (tries < RETRY.length) setTimeout(start, RETRY[tries++]); else fail(why);
+    };
+    mine.onerror = (e) => lost(e.message || "程式沒有載入成功");
+    mine.onmessage = ({ data }) => {
+      if (mine !== worker) return;
+      if (data.ready) { opened = true; cover.remove(); return; }
+      if (data.failed) { lost(data.failed); return; }
+      const w = waiting.get(data.id);
+      waiting.delete(data.id);
+      if (!w) return;
+      if (data.error) w.reject(new Error(data.error)); else w.resolve(data.text);
+    };
+    for (const [id, { path, body }] of waiting) mine.postMessage({ id, path, body });
+  }
+  start();
   const ask = (path, body) => new Promise((resolve, reject) => {
     if (dead) { reject(new Error(dead)); return; }
     const id = ++last;
-    waiting.set(id, { resolve, reject });
-    worker.postMessage({ id, path, body });
+    waiting.set(id, { resolve, reject, path, body });
+    if (worker) worker.postMessage({ id, path, body });
   });
   const real = window.fetch.bind(window);
   window.fetch = async (url, opts = {}) => (typeof url === "string" && url.startsWith("/api/")
