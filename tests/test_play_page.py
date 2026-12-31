@@ -653,6 +653,61 @@ class OrderTest(unittest.TestCase):
                 self.assertNotIn(word, text, f.name)
 
 
+EXPORT = """
+const sent = [], saved = [], alerts = [];
+const escapeHtml = (s) => String(s), cardFace = (n) => n, CARDS = {}, PAGE = "games";
+const STATE = { analysis: { status: null, record: null }, setup: { decks: { subaru: { name: "大空スバル（代碼）", oshi: ["x"] } }, analyze: true } };
+const deckOf = (key) => STATE.setup.decks[key], baseOf = (key) => key, faceOf = () => "", oshiOf = () => "";
+const levelName = (a) => a, deckName = (key) => (deckOf(key) ? deckOf(key).name.replace(/（[^）]*）$/, "") : key);
+const niceName = (t) => t.replace(/（([\\w-]+)）$/, (_, key) => `（${deckName(key)}）`);
+const ask = async (path, body) => { sent.push([path, body]); if (FAIL) throw new Error("找不到"); return { games: { a: 1, b: 2 } }; };
+const alert = (t) => alerts.push(t), FAIL = %s;
+const game = (record, names) => ({ record, names, time: "20260102_030405_seed7", won: true, review: null, replay: "x.html" });
+const HISTORY = [game("human_20260102_030405_seed7.json", ["敵方 policy（兎田ぺこら）", "我方（subaru）"]), game("human_20260103_030405_seed8.json", ["我方（a/b:c）", "敵方"])];
+%s
+const download = (data, name) => saved.push(name);
+(async () => {
+  const html = gamesPage();
+  for (const g of HISTORY) await exportGame(g.record);
+  await exportGames();
+  console.log(JSON.stringify({ html, sent, saved, alerts }));
+})();
+"""
+
+
+@unittest.skipUnless(NODE, "沒有安裝 node")
+class ExportTest(unittest.TestCase):
+    """對局紀錄頁：每一場有自己的匯出，和匯出全部分得出來。"""
+
+    def run_js(self, fail=False):
+        page = PAGE.read_text(encoding="utf-8")
+        code = page[page.index("function gamesPage()"):page.index("function drawLobby()")] + page[page.index("function gameLinks("):page.index("const percentDone")] \
+            + page[page.index("// 匯出、匯入對局紀錄"):page.index("function importGames()")]
+        out = subprocess.run([NODE, "-e", EXPORT % (json.dumps(fail), code)], capture_output=True, encoding="utf-8", timeout=30)
+        self.assertEqual(out.returncode, 0, out.stderr)
+        return json.loads(out.stdout)
+
+    def test_each_row_exports_its_own_game(self):
+        got = self.run_js()
+        names = ["human_20260102_030405_seed7.json", "human_20260103_030405_seed8.json"]
+        self.assertEqual(re.findall(r'data-do="export-one" data-rec="([^"]+)"[^>]*>匯出<', got["html"]), names)
+        self.assertRegex(got["html"], r'data-do="export"[^>]*>匯出全部<')
+        self.assertEqual(got["sent"][:2], [["/api/export", {"record": name}] for name in names])
+        self.assertEqual(got["sent"][2][0], "/api/export")
+        self.assertEqual(len(got["sent"][2]), 2)
+        self.assertIsNone(got["sent"][2][1])  # 全部：不帶檔名
+        self.assertIn('if (act === "export-one") exportGame(d.dataset.rec);', PAGE.read_text(encoding="utf-8"))
+
+    def test_the_filename_tells_which_game(self):
+        """時間加雙方推し，自己在前；不能當檔名的字換掉。"""
+        saved = self.run_js()["saved"]
+        self.assertEqual(saved[:2], ["hololive對局_20260102_030405_大空スバル對兎田ぺこら.json", "hololive對局_20260102_030405_a_b_c對敵方.json"])
+        self.assertRegex(saved[2], r"^hololive對局_\d{8}_全部2場\.json$")
+
+    def test_a_refused_export_saves_nothing(self):
+        got = self.run_js(True)
+        self.assertEqual((got["saved"], len(got["alerts"])), ([], 3))
+
 
 if __name__ == "__main__":
     unittest.main()

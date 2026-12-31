@@ -204,7 +204,7 @@ class Server:
             steps = self.hint_steps(body)
             return {"hint": steps and finish(steps)}
         if path == "/api/export":
-            return backup.export(REPLAYS)
+            return backup.export(REPLAYS, str(body["record"]) if "record" in body else None)  # 有 record 就只匯出那一場
         if path == "/api/import":
             return self.load(body)
         if path == "/api/new":

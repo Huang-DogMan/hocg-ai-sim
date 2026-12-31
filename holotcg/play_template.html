@@ -554,8 +554,8 @@ function gamesPage() {
     const side = (x) => `<span class="gs">${cardFace(x.n)}<span><b>${escapeHtml(x.name)}</b>${x.ai ? `<small>${escapeHtml(x.ai)}</small>` : ""}</span></span>`;
     return `<span class="gp">${side(list[0])}<i>VS</i>${side(list[1])}${record.match ? `<em>模擬賽</em>` : ""}</span>`;
   };
-  const tools = `<span class="spacer"></span><button class="btn" data-do="export" title="把所有打完的對局和覆盤存成一個檔案">匯出紀錄</button><button class="btn" data-do="import" title="讀進之前匯出的檔案。已經有的對局不會被蓋掉">匯入紀錄</button>`;
-  return `<div class="gamehead"><h2>最近的對局</h2>${tools}</div><div class="games">${HISTORY.map((record) => `<div class="gamerow ${record.won ? "won" : record.won === false ? "lost" : ""}"><span class="r ${record.won ? "w" : record.won === false ? "l" : ""}">${record.won === null ? "平手" : record.won ? "勝" : "敗"}</span>${pair(record)}<small>${when(record.time)}</small><span>${gameLinks(record)} <button class="btn" data-do="delete" data-rec="${escapeHtml(record.record)}" ${STATE.analysis.status === "running" && STATE.analysis.record === record.record ? `disabled title="分析完才能刪除"` : ""}>刪除</button></span></div>`).join("") || `<div class="sub">還沒有打完的對局。</div>`}</div>`;
+  const tools = `<span class="spacer"></span><button class="btn" data-do="export" title="把所有打完的對局和覆盤存成一個檔案">匯出全部</button><button class="btn" data-do="import" title="讀進之前匯出的檔案。已經有的對局不會被蓋掉">匯入紀錄</button>`;
+  return `<div class="gamehead"><h2>最近的對局</h2>${tools}</div><div class="games">${HISTORY.map((record) => `<div class="gamerow ${record.won ? "won" : record.won === false ? "lost" : ""}"><span class="r ${record.won ? "w" : record.won === false ? "l" : ""}">${record.won === null ? "平手" : record.won ? "勝" : "敗"}</span>${pair(record)}<small>${when(record.time)}</small><span>${gameLinks(record)} <button class="btn" data-do="export-one" data-rec="${escapeHtml(record.record)}" title="只把這一場存成檔案，分析過的連覆盤一起。別人用「匯入紀錄」就能看">匯出</button> <button class="btn" data-do="delete" data-rec="${escapeHtml(record.record)}" ${STATE.analysis.status === "running" && STATE.analysis.record === record.record ? `disabled title="分析完才能刪除"` : ""}>刪除</button></span></div>`).join("") || `<div class="sub">還沒有打完的對局。</div>`}</div>`;
 }
 function drawLobby() {
   const game = STATE.game, box = $("lobby");
@@ -610,7 +610,15 @@ async function exportGames() {
   try {
     const got = await ask("/api/export"), n = Object.keys(got.games).length, t = new Date(), two = (x) => String(x).padStart(2, "0");
     if (!n) { alert("還沒有打完的對局可以匯出。"); return; }
-    download(got, `hololive對局_${t.getFullYear()}${two(t.getMonth() + 1)}${two(t.getDate())}_${n}場.json`);
+    download(got, `hololive對局_${t.getFullYear()}${two(t.getMonth() + 1)}${two(t.getDate())}_全部${n}場.json`);
+  } catch (error) { alert(`沒有匯出成功：${error.message}`); }
+}
+// 只匯出一場。檔名寫對局的時間和雙方推し，自己在前
+async function exportGame(record) {
+  try {
+    const got = await ask("/api/export", { record }), game = HISTORY.find((g) => g.record === record);
+    const sides = [...game.names].sort((a, b) => b.startsWith("我方") - a.startsWith("我方")).map((t) => (niceName(t).match(/（(.+)）$/) || [0, t])[1]);
+    download(got, `hololive對局_${game.time.replace(/_seed\d+$/, "")}_${sides.join("對")}.json`.replace(/[\\/:*?"<>|\s]+/g, "_"));
   } catch (error) { alert(`沒有匯出成功：${error.message}`); }
 }
 function importGames() {
@@ -671,6 +679,7 @@ $("lobby").addEventListener("click", (event) => {
     if (act === "match") startGame(true);
     if (act === "watch") watchGame();
     if (act === "export") exportGames();
+    if (act === "export-one") exportGame(d.dataset.rec);
     if (act === "import") importGames();
   }
 });

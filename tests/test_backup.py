@@ -58,6 +58,39 @@ class BackupTest(unittest.TestCase):
         again = backup.load(self.b, data)  # 再匯入一次：都有了
         self.assertEqual((again["added"], again["reviews"], again["skipped"]), ([], [], 2))
 
+    def test_one_game_with_its_review(self):
+        """只匯出一場：格式和全部匯出相同，分析過的連分析一起，匯入後和原本一樣。"""
+        other = "human_20260102_120000_seed2.json"
+        self.put(an=self.an)
+        self.put(other)
+        data = json.loads(json.dumps(backup.export(self.a, NAME)))
+        self.assertEqual(data, self.pack(analysis=self.an))
+        self.assertEqual(backup.export(self.a, other), self.pack(name=other))  # 沒分析過的
+        got = backup.load(self.b, data)
+        self.assertEqual((got["added"], got["reviews"], got["bad"]), ([NAME], [NAME], 0))
+        self.assertEqual(backup.export(self.b), data)
+
+    def test_one_game_refuses_other_names(self):
+        """沒有這場、沒打完、不是紀錄的檔名、想跑出紀錄資料夾：都不給，也不會變成匯出全部。"""
+        unfinished = "human_20260103_120000_seed3.json"
+        self.put(an=self.an)
+        self.put(unfinished, {**self.rec, "result": None})
+        self.b.mkdir()
+        (self.b / NAME).write_text(json.dumps(self.rec), encoding="utf-8")
+        bad = ("human_20260109_120000_seed9.json", unfinished, f"../b/{NAME}", f"..\\b\\{NAME}", str(self.b / NAME), f"./{NAME}", NAME + "\n",
+               NAME.replace(".json", ".analysis.json"), NAME.replace(".json", ""), "", None, 1, [NAME])
+        with mock.patch.object(app, "REPLAYS", self.a):
+            for name in bad:
+                with self.assertRaises(ValueError, msg=repr(name)):
+                    app.Server().post("/api/export", {"record": name})
+            self.assertEqual(list(app.Server().post("/api/export", {"record": NAME})["games"]), [NAME])
+            self.assertEqual(list(app.Server().post("/api/export", {})["games"]), [NAME])
+        with mock.patch.object(backup, "_read") as read:  # 檔名不對的連讀都不讀
+            for name in bad[2:]:
+                with self.assertRaises(ValueError):
+                    backup.export(self.a, name if isinstance(name, str) else str(name))
+            read.assert_not_called()
+
     def test_existing_games_are_never_overwritten(self):
         self.put()
         other = {**copy.deepcopy(self.rec), "players": ["我方（別場）", "敵方（別場）"]}

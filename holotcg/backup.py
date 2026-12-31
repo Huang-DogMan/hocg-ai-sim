@@ -25,14 +25,18 @@ def _read(path: Path) -> dict | None:
         return None
 
 
-def export(folder: Path) -> dict:
-    """所有打完的對局，分析過的連分析一起。沒打完的不放。"""
+def export(folder: Path, name: str | None = None) -> dict:
+    """所有打完的對局，分析過的連分析一起。沒打完的不放。給 name（紀錄的檔名）就只匯出那一場，格式相同；沒有這場或還沒打完是 ValueError。"""
+    if name is not None and (not NAME.fullmatch(name) or not (folder / name).is_file()):  # 檔名符合格式，就不會跑出 folder
+        raise ValueError("找不到這場對局的紀錄")
     games = {}
-    for path in sorted(folder.glob("human_*.json")):
+    for path in sorted(folder.glob("human_*.json")) if name is None else [folder / name]:
         rec = _read(path) if NAME.fullmatch(path.name) else None
         if rec and rec.get("result"):
             analysis = _read(path.with_suffix(".analysis.json"))
             games[path.name] = {"record": rec, **({"analysis": analysis} if analysis else {})}
+    if name is not None and not games:
+        raise ValueError("這場還沒打完，或紀錄讀不出來")
     return {"kind": KIND, "version": VERSION, "games": games}
 
 
