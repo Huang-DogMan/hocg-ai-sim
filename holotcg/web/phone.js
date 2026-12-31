@@ -23,8 +23,9 @@ function drawVerbs() {
   const rate = (v) => (hint && !hint.only ? v.moves.reduce((a, m) => (hint.rates[m.i] > hint.rates[a] ? m.i : a), v.moves[0].i) : null);
   const word = ({ label, moves: [{ lose }] }) => (!lose ? label : lose.length < 3 ? `${lose}這張` : lose);
   const mark = (v, i) => (i === null ? "" : v.moves.some((m) => m.i === hint.best) ? "best" : nearBest(i) ? "near" : "");
+  const card = MOUSE.tray && !aims.length && pickedEls()[0], face = card && card.querySelector("[data-card]"), name = face && CARDS[face.dataset.card] ? CARDS[face.dataset.card].name : "";  // 選牌：寫出選著哪一張
   box.className = "verbs";
-  box.innerHTML = `<button class="quiet" data-zoom>看效果</button>${aims.length ? `<span>${aims.map((v) => v.label).join("、")}：點發亮處</span>` : "<span></span>"}<button class="quiet" data-verb="">取消</button>${skips.map((o) => `<button data-skip="${o.i}" class="${rate({ moves: [o] }) === null ? "" : mark({ moves: [o] }, o.i)}">${hint && !hint.only ? `<b class="pct">${Math.round(100 * hint.rates[o.i])}%</b>` : ""}${DOCK[o.action[0]]}</button>`).join("")}${acts.map((v, k) => { const i = rate(v); return `<button data-verb="${k}" class="${v.moves[0].lose ? "lose " : ""}${mark(v, i)}">${i === null ? "" : `<b class="pct">${Math.round(100 * hint.rates[i])}%</b>`}${word(v)}</button>`; }).join("")}`;
+  box.innerHTML = `<button class="quiet${name ? " named" : ""}" data-zoom>${name ? `<small>${escapeHtml(name)}</small>看效果` : "看效果"}</button>${aims.length ? `<span>${aims.map((v) => v.label).join("、")}：點發亮處</span>` : "<span></span>"}<button class="quiet" data-verb="">取消</button>${skips.map((o) => `<button data-skip="${o.i}" class="${rate({ moves: [o] }) === null ? "" : mark({ moves: [o] }, o.i)}">${hint && !hint.only ? `<b class="pct">${Math.round(100 * hint.rates[o.i])}%</b>` : ""}${DOCK[o.action[0]]}</button>`).join("")}${acts.map((v, k) => { const i = rate(v); return `<button data-verb="${k}" class="${v.moves[0].lose ? "lose " : ""}${mark(v, i)}">${i === null ? "" : `<b class="pct">${Math.round(100 * hint.rates[i])}%</b>`}${word(v)}</button>`; }).join("")}`;
   box.addEventListener("pointerdown", (event) => event.stopPropagation());  // 不然會被當成點到空的地方，卡先被放下
   box.addEventListener("click", (event) => {
     if (event.target.closest("[data-zoom]")) { event.stopPropagation(); openZoom(); return; }
@@ -32,7 +33,7 @@ function drawVerbs() {
     if (skip && mouseOn()) { event.stopPropagation(); play({ i: Number(skip.dataset.skip) }); return; }
     if (!b || !mouseOn()) return;
     event.stopPropagation();
-    if (b.dataset.verb === "") { pick(null); setReading(false); return; }
+    if (b.dataset.verb === "") { pick(null); return; }
     const { moves } = acts[Number(b.dataset.verb)];
     if (moves.length === 1) { closeMenu(); doMove(moves[0]); } else openMenu(moves, 0, innerHeight);
   });
@@ -44,7 +45,7 @@ function phoneTip() {
   if (!MOUSE.moves.length) return "";
   if (srcEls("held").length) return "點發亮的成員，把吶喊送過去。長按卡片看效果。";
   if (has((m) => m.src && m.src.startsWith("t:"))) return "先點上面的卡，再點發亮的成員。";
-  if (has((m) => m.src && m.src.startsWith("o:"))) return "點小圖換一張看，決定了再按「選這張」。";
+  if (has((m) => m.src && m.src.startsWith("o:"))) return "點卡片選一張，決定了再按「選這張」。長按看效果。";
   if (has((m) => m.lose && m.src)) return "點發亮的卡看效果，再按下面的按鈕確認。";
   if (has((m) => m.src)) return "點發亮的卡，再點發亮的目標。長按卡片看效果。";
   return has((m) => !m.dst.startsWith("o:")) ? "點發亮的成員就選好了。長按卡片看效果。" : "";
@@ -63,50 +64,31 @@ function paintPhone() {
   const tip = $("mousetip");
   if (tip) tip.textContent = phoneTip();
   watchDock();
+  if (MOUSE.tray && revealed()) placePhoneTray(MOUSE.tray);  // 下面多了比較，視窗變矮：卡片重算大小
   if (showFirst()) return;  // pick() 會再進來一次
   const now = MOUSE.tray && MOUSE.picked && pickedEls()[0], card = now && now.querySelector("[data-card]");
   if (card) Object.assign(READ, { src: MOUSE.picked, face: card.dataset.card });
-  drawBig();
   drawVerbs();
 }
-// 選牌的視窗一直有一張選著：打開時是第一張能選的，之後是剛才那張（再點一次同一張、捲動、收起再打開，都會把卡放下）。停下來比較的時候不選，下面要看得到比較
+// 選牌的視窗一直有一張選著：打開時是第一張能選的，之後是剛才那張（再點一次同一張、捲動、收起再打開，都會把卡放下）。停下來比較的時候不選
 function showFirst() {
   const tray = MOUSE.tray, all = MOUSE.moves.filter((m) => m.src && m.src.startsWith("o:")), move = all.find((m) => m.src === READ.src) || all[0];
   if (!tray || !move || !mouseOn() || revealed() || MOUSE.picked || tray.matches(".folded, .half, .small")) return false;
   const els = srcEls(move.src), faceOf = (x) => x.querySelector("[data-card]"), el = els.find((x) => faceOf(x) && faceOf(x).dataset.card === READ.face) || els[0], card = el && faceOf(el);
   if (!card) return false;
   READ.el = card;
-  inspect(card.dataset.card);
-  setReading(true);
   pick(move.src, el);
   return true;
 }
-// 選牌視窗下面那一塊，選著的卡：左邊的圖，右邊的說明一起換。選著的那張。比較時是玩家選的，動畫中是剛才看的
-function drawBig() {
-  const big = boardAll(".tray.cards > .tbig")[0];
-  if (!big) return;
-  const at = (css) => MOUSE.tray.querySelector(`:scope > .tcards ${css} [data-card]`), kept = READ.face && at(`.titem:has([data-card="${READ.face}"])`), el = at(".titem.picked") || at(".titem.mine") || kept || at(".titem");
-  const face = el ? el.dataset.card : "";
-  if (big.dataset.face === face) return;
-  if (CARDS[face]) { inspect(face); setReading(true); }
-  big.dataset.face = face;
-  big.innerHTML = face ? cardFace(face) : "";
-  big.querySelectorAll("[data-card]").forEach((x) => x.removeAttribute("data-card"));  // 不是能選的卡
-}
 $("board").addEventListener("scroll", (event) => { if (event.target.matches(".hand.mine")) READ.handX = event.target.scrollLeft; }, true);
-document.addEventListener("pointerdown", (event) => { const el = event.target.closest("#board [data-card], #zonepop [data-card]"); if (el) READ.el = el; READ.live = !!el && mouseOn() && !!(MOUSE.picked || el.closest(".can-pick, .can-drop, .hc:has(.can-pick)")); }, true);
+document.addEventListener("pointerdown", (event) => { const el = event.target.closest("#board [data-card], #zonepop [data-card]"); if (el) READ.el = el; READ.live = !!el && mouseOn() && !!((MOUSE.picked && !el.closest(".tray")) || el.closest(".can-pick, .can-drop, .hc:has(.can-pick)")); }, true);
 document.addEventListener("click", (event) => {
   if (!PHONE.matches || LOBBY) return;
   const about = event.target.closest(".tray.cards .tabout");
   if (about) { about.classList.toggle("all"); placePhoneTray(MOUSE.tray); return; }  // 效果原文太長：點一下看全文
-  if (event.target.closest(".tbig")) openZoom();
-  else if (event.target.closest('[data-zone="archive"]')) setReading(false);
-  else if (event.target.closest("#board .tray [data-card], #zonepop [data-card]")) setReading(true);
-  else if (event.target.closest("#board [data-card]")) {
-    if (READ.live) setReading(!!MOUSE.picked);
-    else if (READ.el && READ.el.isConnected && READ.el.dataset.card !== "?") openZoom();
-  }
-  else if (event.target.closest("#board") && !event.target.closest("button")) setReading(boardAll(".tray.cards:not(.folded)").length > 0);
+  if (event.target.closest('[data-zone="archive"]')) setReading(false);
+  else if (event.target.closest("#zonepop [data-card]")) setReading(true);
+  else if (event.target.closest("#board [data-card]") && !READ.live && READ.el && READ.el.isConnected && READ.el.dataset.card !== "?") openZoom();
 });
 
 // 手牌太多張時，左右滑是捲動，往上是拿起來拖。已經當成捲動的，放開也不算點選
@@ -142,16 +124,16 @@ function placePhoneTray(el) {
   if (acts) { el.classList.add("result"); acts.appendChild(el.querySelector(".tfold")).textContent = "看場面"; }  // 結算：按鈕排成兩欄
   el.classList.toggle("half", half);
   el.classList.toggle("small", !n && !el.querySelector(".outcome"));  // 只有按鈕的（要不要重抽……）和已經選好的手牌：自己的場地和手牌要看得到
-  el.classList.toggle("cards", !half && n > 0);  // 選牌：左上放大圖
-  if (el.matches(".cards") && !el.querySelector(".tbig")) { el.insertAdjacentHTML("beforeend", `<div class="tbig"></div>`); el.querySelector(".tfold").textContent = "看場面"; }
+  el.classList.toggle("cards", !half && n > 0);  // 選牌
+  if (el.matches(".cards")) el.querySelector(".tfold").textContent = "看場面";
   el.style.height = half ? `${boardAll(".mat.theirs")[0].getBoundingClientRect().bottom - 40}px` : "";
   if (!n || !cards) return;
   const room = el.clientHeight - parseFloat(getComputedStyle(el).paddingBottom) - cards.offsetTop - (btns ? btns.offsetHeight + 8 : 0) - 6;
   el.style.setProperty("--tch", `${trayCard(n, innerWidth - 20, room - 10)}px`);
-  cards.style.maxHeight = el.classList.contains("cards") ? `${room}px` : "";  // 擺不下時只捲小圖，大圖和按鈕不動
+  cards.style.maxHeight = el.classList.contains("cards") ? `${room}px` : "";  // 擺不下時只捲卡片，問題和按鈕不動
 }
 function trayCard(n, width, height) {
-  const fit = (cols) => Math.min(190, (width / cols - 14) / 0.7156, height / Math.ceil(n / cols) - 40);
+  const fit = (cols) => Math.min(260, (width / cols - 14) / 0.7156, height / Math.ceil(n / cols) - 40);
   return Math.max(56, ...[2, 3, 4, 5, 6].map(fit));
 }
 

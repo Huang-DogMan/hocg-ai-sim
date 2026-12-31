@@ -95,7 +95,7 @@ class PickerTest(unittest.TestCase):
         self.assertEqual(self.run_js("""
           const item = (src, face) => ({ src, face, dataset: { card: face }, querySelector() { return this; } }), items = [item("o:0", "A"), item("o:1", "B"), item("o:1", "C")];
           const READ = { src: null, face: null }, MOUSE = { picked: null, tray: { matches: () => false }, moves: [{ src: "o:0" }, { src: "o:1" }, { src: null }] }, seen = [];
-          const mouseOn = () => true, revealed = () => null, srcEls = (s) => items.filter((x) => x.src === s), inspect = () => {}, setReading = () => {}, pick = (src, el) => { MOUSE.picked = src; seen.push([src, el.face]); };
+          const mouseOn = () => true, revealed = () => null, srcEls = (s) => items.filter((x) => x.src === s), pick = (src, el) => { MOUSE.picked = src; seen.push([src, el.face]); };
           %s
           showFirst(); showFirst(); READ.src = "o:1"; READ.face = "C"; MOUSE.picked = null; showFirst(); READ.src = "o:9"; MOUSE.picked = null; showFirst();
           console.log(JSON.stringify(seen));""" % js), [["o:0", "A"], ["o:1", "C"], ["o:0", "A"]])
@@ -213,18 +213,17 @@ class PhoneStyleTest(unittest.TestCase):
         self.assertIn('id="tipbtn" aria-controls="mid" aria-expanded="false"', html)
         self.assertRegex(css, r":not\(\.tipopen, :has\(#takebest\)\) #mid[^{]*\{ visibility: hidden; \}")
 
-    def test_the_big_picture_is_part_of_the_window(self):
-        """大圖放在視窗裡，不是放在會捲動的說明區再用 fixed 移上來（iPhone 的 Safari 上只剩空框）。"""
-        css = read(WEB / "phone.css")
-        self.assertIn(".tbig", css)
-        self.assertNotRegex(css, r"\.inspect \.big \{[^}]*position: fixed")
-
-    def test_the_picked_card_is_in_one_place(self):
-        """上面只講這次的選擇，下面只講選著的那張：圖在左、說明在右，中間的高度都給能選的卡。"""
-        css = read(WEB / "phone.css")
-        self.assertRegex(css, r"\.tray\.cards > \.tbig \{[^}]*position: absolute; inset: auto auto 0 0;")
+    def test_the_picker_gives_the_space_to_the_cards(self):
+        """選牌時不常駐卡片說明：上面是這次的選擇，其餘都是能選的卡。說明按「看效果」或長按，占滿畫面看。"""
+        css, js = read(WEB / "phone.css"), read(WEB / "phone.js")
+        for name in ("tbig", "--P", "--big"):
+            self.assertNotIn(name, css + js)
+        self.assertRegex(css, r"body\.wide:not\(\.replay\):not\(\.sheet\) main > \.inspect \{ visibility: hidden; \}")
         self.assertRegex(css, r"\.tray\.cards \.tabout:not\(\.all\) \{[^}]*-webkit-line-clamp: 3")
-        self.assertNotIn("--big", css)
+
+    def test_the_bar_names_the_picked_card(self):
+        self.assertIn("<small>${escapeHtml(name)}</small>看效果", read(WEB / "phone.js"))
+        self.assertRegex(read(WEB / "phone.css"), r"\.verbs \.named small \{[^}]*text-overflow: ellipsis")
 
     def test_the_rate_is_under_the_card(self):
         self.assertRegex(read(WEB / "phone.css"), r"\.tcards > \.titem \.pct \{ position: static;")
