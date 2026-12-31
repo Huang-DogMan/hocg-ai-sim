@@ -1,4 +1,4 @@
-// 手機直著拿的對戰畫面（只有對打網頁用；樣式在 phone.css）。點卡片先看效果，要做什麼再按讀卡區下面的按鈕；拖曳照舊。
+// 手機直著拿的對戰畫面（只有對打網頁用；樣式在 phone.css）。現在能動的卡：點了選起來，要做什麼按最下面的按鈕；其他的卡點了就占滿畫面看效果。拖曳照舊。
 const PHONE = matchMedia("(max-width: 700px) and (orientation: portrait)");
 
 // 選起來的卡能做的事：動作 → 按鈕上的字。沒列的都是從托盤或手牌選卡
@@ -23,9 +23,10 @@ function drawVerbs() {
   const word = ({ label, moves: [{ lose }] }) => (!lose ? label : lose.length < 3 ? `${lose}這張` : lose);
   const mark = (v, i) => (i === null ? "" : v.moves.some((m) => m.i === hint.best) ? "best" : nearBest(i) ? "near" : "");
   box.className = "verbs";
-  box.innerHTML = `${aims.length ? `<span>${aims.map((v) => v.label).join("、")}：點藍框</span>` : ""}<button class="quiet" data-verb="">取消</button>${acts.map((v, k) => { const i = rate(v); return `<button data-verb="${k}" class="${v.moves[0].lose ? "lose " : ""}${mark(v, i)}">${i === null ? "" : `<b class="pct">${Math.round(100 * hint.rates[i])}%</b>`}${word(v)}</button>`; }).join("")}`;
+  box.innerHTML = `<button class="quiet" data-zoom>看效果</button>${aims.length ? `<span>${aims.map((v) => v.label).join("、")}：點藍框</span>` : "<span></span>"}<button class="quiet" data-verb="">取消</button>${acts.map((v, k) => { const i = rate(v); return `<button data-verb="${k}" class="${v.moves[0].lose ? "lose " : ""}${mark(v, i)}">${i === null ? "" : `<b class="pct">${Math.round(100 * hint.rates[i])}%</b>`}${word(v)}</button>`; }).join("")}`;
   box.addEventListener("pointerdown", (event) => event.stopPropagation());  // 不然會被當成點到空的地方，卡先被放下
   box.addEventListener("click", (event) => {
+    if (event.target.closest("[data-zoom]")) { event.stopPropagation(); openZoom(); return; }
     const b = event.target.closest("[data-verb]");
     if (!b || !mouseOn()) return;
     event.stopPropagation();
@@ -40,31 +41,50 @@ function phoneTip() {
   if (!MOUSE.moves.length) return "";
   if (srcEls("held").length) return "點藍框的成員，把翻開的吶喊送過去。長按卡片可以先看效果。";
   if (has((m) => m.src && m.src.startsWith("t:"))) return "先點上面的卡，再點藍框的成員。";
-  if (has((m) => m.src && m.src.startsWith("o:"))) return "點上面的卡看效果，再按「選這張」。";
+  if (has((m) => m.src && m.src.startsWith("o:"))) return "點小圖換一張看，決定了再按「選這張」。";
   if (has((m) => m.lose && m.src)) return "點紅框的卡看效果，再按下面的按鈕確認。";
-  if (has((m) => m.src)) return "點卡片，效果會寫在這裡。綠框是現在能動的卡。";
+  if (has((m) => m.src)) return "點綠框的卡，再點藍框。長按看效果";
   return has((m) => !m.dst.startsWith("o:")) ? "點藍框的成員就選好了。長按卡片可以先看效果。" : "";
 }
 
-// ---- 讀卡區
-const READ = { key: "", el: null, list: [], at: 0, box: "inspect", handX: 0 };  // key: 換了選擇就回到「現在要做什麼」；el: 最後點的卡；list、at: 放大時左右翻的卡
+// ---- 最下面一條和全螢幕說明
+const READ = { key: "", el: null, live: false, list: [], at: 0, box: "inspect", handX: 0 };  // key: 換了選擇就回到「現在要做什麼」；el: 最後點的卡；list、at: 放大時左右翻的卡；live: 按下去時那張卡能動，或已經選起一張
 const setReading = (on) => document.body.classList.toggle("reading", on);
 // 每次重畫桌子、選起或放下卡片之後（mouse.js 的 paintMouse）
 function paintPhone() {
   if (!PHONE.matches || !STATE || !STATE.game) return;
   const key = `${hintKey()}${PLAY ? "p" : ""}${THINK ? (THINK.wait ? "w" : "r") : ""}`, hand = boardAll(".hand.mine")[0];
-  if (READ.key !== key) { READ.key = key; setReading(false); }
+  const fresh = READ.key !== key;
+  if (fresh) { READ.key = key; setReading(false); openTip(false); }
   if (hand) hand.scrollLeft = READ.handX;
   const tip = $("mousetip");
   if (tip) tip.textContent = phoneTip();
+  watchDock();
+  if (fresh && showFirst()) return;  // pick() 會再進來一次
   drawVerbs();
 }
+// 選牌的畫面一打開就先放第一張能選的大圖。停下來比較的時候不放，下面要看得到比較
+function showFirst() {
+  const tray = MOUSE.tray, move = MOUSE.moves.find((m) => m.src && m.src.startsWith("o:"));
+  if (!tray || !move || !mouseOn() || revealed() || MOUSE.picked || tray.matches(".folded, .half, .small")) return false;
+  const el = srcEls(move.src)[0], card = el && el.querySelector("[data-card]");
+  if (!card) return false;
+  READ.el = card;
+  inspect(card.dataset.card);
+  setReading(true);
+  pick(move.src, el);
+  return true;
+}
 $("board").addEventListener("scroll", (event) => { if (event.target.matches(".hand.mine")) READ.handX = event.target.scrollLeft; }, true);
-document.addEventListener("pointerdown", (event) => { const el = event.target.closest("#board [data-card], #zonepop [data-card]"); if (el) READ.el = el; }, true);
+document.addEventListener("pointerdown", (event) => { const el = event.target.closest("#board [data-card], #zonepop [data-card]"); if (el) READ.el = el; READ.live = !!el && mouseOn() && !!(MOUSE.picked || el.closest(".can-pick, .can-drop, .hc:has(.can-pick)")); }, true);
 document.addEventListener("click", (event) => {
   if (!PHONE.matches || LOBBY) return;
   if (event.target.closest('[data-zone="archive"]')) setReading(false);
-  else if (event.target.closest("#board [data-card], #zonepop [data-card]")) setReading(true);
+  else if (event.target.closest("#board .tray [data-card], #zonepop [data-card]")) setReading(true);
+  else if (event.target.closest("#board [data-card]")) {
+    if (READ.live) setReading(!!MOUSE.picked);
+    else if (READ.el && READ.el.isConnected && READ.el.dataset.card !== "?") openZoom();
+  }
   else if (event.target.closest("#board") && !event.target.closest("button")) setReading(false);
 });
 
@@ -77,16 +97,43 @@ function swipeHand(drag, event) {
   return !!drag.swipe;
 }
 
-// 托盤：大小照張數算，一排 4 張（6 張以下 3 張），擺不下才捲。要點成員的只蓋住對手場地
+// 托盤：一排 3 到 6 張，挑卡片最大的排法，擺不下才捲。要點成員的（half）只蓋住對手場地
 function placePhoneTray(el) {
   const half = MOUSE.moves.some((m) => m.src && m.src.startsWith("t:")) || (!mouseOn() && el.classList.contains("half"));
-  const n = el.querySelectorAll(".titem").length, cols = n > 6 ? 4 : 3, mat = boardAll(".mat.theirs")[0].getBoundingClientRect();
-  const high = (half ? mat.bottom : innerHeight - $("mid").offsetHeight) - 44;
+  const n = el.querySelectorAll(".titem").length, cards = [...el.querySelectorAll(".tcards")].pop(), btns = el.querySelector(".tbtns");
   el.classList.toggle("half", half);
   el.classList.toggle("small", !n && !el.querySelector(".outcome"));  // 只有按鈕的（要不要重抽……）：自己的場地和手牌要看得到
-  el.style.height = half ? `${high + 4}px` : "";
-  el.style.setProperty("--tch", `${Math.max(64, Math.min(150, ((innerWidth - 20) / cols - 14) / 0.7156, (high - 130) / Math.ceil(n / cols) - 24))}px`);
+  el.classList.toggle("cards", !half && n > 0);  // 選牌：左上放大圖
+  el.style.height = half ? `${boardAll(".mat.theirs")[0].getBoundingClientRect().bottom - 40}px` : "";
+  if (!n || !cards) return;
+  const room = el.clientHeight - cards.offsetTop - (btns ? btns.offsetHeight + 8 : 0) - 12;
+  el.style.setProperty("--tch", `${trayCard(n, innerWidth - 20, room - 20)}px`);
+  cards.style.maxHeight = el.classList.contains("cards") ? `${room}px` : "";  // 擺不下時只捲小圖，大圖和按鈕不動
 }
+function trayCard(n, width, height) {
+  const fit = (cols) => Math.min(150, (width / cols - 14) / 0.7156, height / Math.ceil(n / cols) - 20);
+  return Math.max(56, ...[3, 4, 5, 6].map(fit));
+}
+
+// 最下面一條的字：第一行是現在要做什麼，第二行是勝率和怎麼操作。只放第一句，點一下看完整的
+function fillTip() {
+  const mid = $("mid"), text = (css) => { const el = mid.querySelector(css); return el ? el.textContent.trim() : ""; }, tip = text("#mousetip").split(/[，。]/)[0], meter = $("meter");
+  $("tipbtn").querySelector("b").textContent = text(".prompt") || text(".waiting:not(#mousetip)");
+  $("tipbtn").querySelector("span").textContent = [meter && !meter.hidden ? `勝率 ${text("#meter b")}` : "", tip].filter(Boolean).join("・");
+}
+new MutationObserver(fillTip).observe($("mid"), { childList: true, subtree: true, characterData: true, attributes: true });
+// 字不能被右邊的按鈕蓋住。按鈕的寬度會變：勝率算好才填上去
+const dockSize = new ResizeObserver(() => {
+  const first = document.querySelector(".dock button");
+  $("tipbtn").style.paddingRight = first ? `${innerWidth - first.getBoundingClientRect().left + 8}px` : "";
+});
+function watchDock() { dockSize.disconnect(); $("tipbtn").style.paddingRight = ""; boardAll(".dock button").forEach((b) => dockSize.observe(b)); }
+function openTip(on) {
+  document.body.classList.toggle("tipopen", on);
+  $("tipbtn").setAttribute("aria-expanded", String(on));
+}
+$("tipbtn").addEventListener("click", () => openTip(!document.body.classList.contains("tipopen")));
+document.addEventListener("pointerdown", (event) => { if (!event.target.closest("#mid, #tipbtn")) openTip(false); }, true);
 
 // ---- 放大
 const outer = (el) => { const up = el.parentElement && el.parentElement.closest("[data-card]"); return up ? outer(up) : el; };  // 牌組裡一格和格子裡的卡圖都有卡號：一格只算一張
@@ -135,3 +182,9 @@ document.addEventListener("click", (event) => {
 $("menubtn").addEventListener("click", () => document.body.classList.add("menu"));
 $("phonemenu").addEventListener("click", (event) => { if (event.target.id === "phonemenu" || event.target.closest("button")) document.body.classList.remove("menu"); });
 PHONE.addEventListener("change", () => { document.body.classList.remove("menu"); closeZoom(); render(); });
+
+// 大廳：點推し卡圖就打開那副牌的內容（推し技能也在裡面）
+$("lobby").addEventListener("click", (event) => {
+  const seat = PHONE.matches && event.target.closest(".seats:not(.one) .sc");
+  if (seat) seat.parentElement.querySelector('[data-do="deck"], [data-do="foe"]').click();
+});

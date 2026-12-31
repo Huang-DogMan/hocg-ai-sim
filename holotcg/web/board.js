@@ -133,9 +133,11 @@ const ZONE_JP = { 聯動: "コラボ", 中心: "センター", 推し: "推し�
 const DARK_SLOTS = ["聯動", "中心", "Holo 能量", "牌組"];
 const emptySlot = (label, cls = "") => `<div class="empty ${cls} ${DARK_SLOTS.includes(label) ? "dark" : "light"}"><b>${label}</b><i>${ZONE_JP[label]}</i></div>`;
 
+// 牌堆的名稱和張數分開包：手機把張數標在小卡上
+const countHtml = (label, n) => `<span class="count"><span>${label}</span> <span class="n">${n}</span></span>`;
 function pile(count, label, attrs, face = "", shape = "") {
   const top = count ? face || backCard(shape) : emptySlot(label, shape);
-  return `<div class="pile" ${attrs}>${top}${count ? `<span class="count">${label} ${count}</span>` : ""}</div>`;
+  return `<div class="pile" ${attrs}>${top}${count ? countHtml(label, count) : ""}</div>`;
 }
 
 function matHtml(snap, player, prev, mine) {
@@ -158,7 +160,7 @@ function matHtml(snap, player, prev, mine) {
   if (!mine) front.reverse();
   const back = playerState.back.map((member) => `<div class="slot">${mem(member)}</div>`);
   const lifeCards = playerState.life.map((number, i) => `<div class="card back cheer land" style="--i:${i}">${all && number !== "?" ? dots([number]) : ""}</div>`).join("");
-  const life = `<div class="lifepile" data-z="life-${player}" style="--n:${Math.max(0, playerState.life.length - 1)}">${lifeCards || emptySlot("生命", "land")}${playerState.life.length ? `<span class="count">生命 ${playerState.life.length}</span>` : ""}</div>`;
+  const life = `<div class="lifepile" data-z="life-${player}" style="--n:${Math.max(0, playerState.life.length - 1)}">${lifeCards || emptySlot("生命", "land")}${playerState.life.length ? countHtml("生命", playerState.life.length) : ""}</div>`;
   const archiveTop = playerState.archive.length ? cardFace(playerState.archive[playerState.archive.length - 1]) : "";
   const holo = pile(playerState.holopower, "Holo 能量", `data-z="holo-${player}"`, "", "land");
   // 左欄：生命、應援牌組；右欄：Holo 能量、牌組、存檔區（對手那側由 CSS 上下反過來）

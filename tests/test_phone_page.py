@@ -22,7 +22,7 @@ def part(text: str, start: str, end: str) -> str:
 
 @unittest.skipUnless(NODE, "沒有安裝 node")
 class VerbTest(unittest.TestCase):
-    """選起一張卡之後，讀卡區下面的按鈕：只有一個放法的直接做，要選成員的只寫「點藍框」。"""
+    """選起一張卡之後，畫面最下面的按鈕：只有一個放法的直接做，要選成員的只寫「點藍框」。"""
 
     def verbs(self, picked, moves):
         """moves：[(動作, src, dst), …]。回傳 [(字, 要不要選目標, 有幾種做法), …]。"""
@@ -78,7 +78,7 @@ class PhoneStyleTest(unittest.TestCase):
         css = re.sub(r"/\*.*?\*/", "", read(WEB / "phone.css"), flags=re.S)
         start = "@media (max-width: 700px) and (orientation: portrait) {"
         outside, inside = css.split(start)
-        self.assertEqual(re.sub(r"\s+", " ", outside).strip(), "#menubtn, #phonemenu, .zoom, .zoombar, .verbs, .skillbtn, .hintwhy { display: none; }")
+        self.assertEqual(re.sub(r"\s+", " ", outside).strip(), "#menubtn, #phonemenu, .zoom, .zoombar, .verbs, .skillbtn, .hintwhy, #tipbtn { display: none; }")
         self.assertTrue(inside.rstrip().endswith("}"))
         for rule in re.findall(r"(?:^|})\s*([^{}@]+)\{", inside):
             if "body.wide" in rule:
@@ -87,6 +87,63 @@ class PhoneStyleTest(unittest.TestCase):
 
     def test_the_script_uses_the_same_condition_as_the_styles(self):
         self.assertIn('matchMedia("(max-width: 700px) and (orientation: portrait)")', read(WEB / "phone.js"))
+
+    def test_the_bottom_bar_never_moves(self):
+        """最下面一條的高度固定，選起卡片、看提示、比較選擇時桌子都不動：--R 只有一個值，桌子的下緣照它。"""
+        css = read(WEB / "phone.css")
+        self.assertEqual(re.findall(r"--R: [^;]*;", css), ["--R: 58px;"])
+        self.assertRegex(css, r"\.table \{[^}]*inset: 0 0 var\(--R\)")
+        self.assertRegex(css, r"#tipbtn \{[^}]*inset: auto 0 0; height: var\(--R\)")
+        self.assertRegex(css, r"\.verbs\) \{[^}]*height: var\(--R\)")
+
+    def test_comparing_does_not_cover_the_hand(self):
+        self.assertRegex(read(WEB / "phone.css"), r":has\(#takebest\):not\(:has\(\.tray:not\(\.folded\)\)\) #mid \{ inset: 44px 0 auto;")
+
+    def test_piles_are_drawn_as_small_cards(self):
+        """牌組、應援牌組、Holo 能量、生命、存檔區都看得到卡，張數標在卡上。"""
+        piles = part(read(WEB / "phone.css"), "/* 牌堆：小卡", "/* 對手的手牌張數")
+        self.assertNotIn("opacity: 0", piles)
+        self.assertRegex(piles, r"\.n \{ position: absolute;")
+        self.assertNotIn('<span class="count">', read(WEB / "animate.js"))  # 動畫重畫牌堆時用同一個 countHtml
+
+    def test_cards_use_the_height_left_over(self):
+        """每一排的高度加起來就是桌子的高度：畫面越高卡越大，不留大片空白，也不會超出去。"""
+        css = read(WEB / "phone.css")
+        share = {name: float(re.search(rf"--{name}: min\(var\(--k\) \* ([\d.]+)", css)[1]) for name in "fbh"}
+        self.assertLessEqual((share["f"] + share["b"]) * 2 + share["h"], float(re.search(r"--k: calc\(\(100svh - 238px\) / ([\d.]+)\)", css)[1]) + 1e-9)
+
+    def test_the_two_boards_mirror_each_other(self):
+        """對手和自己的場地上下對稱，卡一樣大。"""
+        css = read(WEB / "phone.css")
+        self.assertRegex(css, r'\.mat \{[^}]*"front front" auto "back back" auto "left right" auto')  # 自己的牌堆在場地和手牌中間
+        self.assertRegex(css, r'\.mat\.theirs \{[^}]*"right left" auto "back back" auto "front front" auto')
+        self.assertNotRegex(css, r"\.(mine|theirs) \.a-(front|back) \{[^}]*--ch")
+
+    def test_the_full_screen_text_is_not_hidden(self):
+        """平常說明區是藏起來的，全螢幕看效果（sheet）時不能一起藏。"""
+        hide = [rule for rule in re.findall(r"([^{}]*)\{ visibility: hidden; \}", read(WEB / "phone.css")) if "main > .inspect" in rule]
+        self.assertTrue(hide)
+        for part_ in ",".join(hide).split("body.wide:not(.replay)")[1:]:
+            if "main > .inspect" in part_:
+                self.assertIn(".sheet", part_)
+
+    def test_the_bar_is_dark_with_the_buttons_on_the_right(self):
+        """左邊寫現在要做什麼，按鈕在最右邊；完整的提示要點了才出現。"""
+        css, html = read(WEB / "phone.css"), read(HOLOTCG / "play_template.html")
+        self.assertRegex(css, r":is\(\.dock, \.verbs\) \{[^}]*justify-content: flex-end")
+        self.assertRegex(css, r"#tipbtn \{[^}]*background: var\(--bar\)")
+        self.assertIn('id="tipbtn" aria-controls="mid" aria-expanded="false"', html)
+        self.assertRegex(css, r":not\(\.tipopen, :has\(#takebest\)\) #mid[^{]*\{ visibility: hidden; \}")
+
+    @unittest.skipUnless(NODE, "沒有安裝 node")
+    def test_tray_cards_are_as_big_as_fits(self):
+        js = part(read(WEB / "phone.js"), "function trayCard(", "\n}") + "\n}\nconsole.log(JSON.stringify([trayCard(2, 355, 400), trayCard(11, 355, 200), trayCard(40, 355, 200)]))"
+        out = subprocess.run([NODE, "-e", js], capture_output=True, encoding="utf-8", timeout=30)
+        self.assertEqual(out.returncode, 0, out.stderr)
+        few, many, lots = json.loads(out.stdout)
+        self.assertGreater(few, many)
+        self.assertLessEqual(2 * (many + 20), 200)  # 11 張排兩排，不用捲
+        self.assertEqual(lots, 56)  # 太多就捲，寬度還有 44px
 
     def test_deck_window_is_one_page(self):
         """牌組視窗占滿畫面，只有一個地方能捲；分頁和「關閉」一直留在最上面。桌機的左右兩塊不變。"""
