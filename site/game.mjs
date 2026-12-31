@@ -4,7 +4,7 @@ import { loadPyodide } from "./py/pyodide.mjs";
 const ROOT = new URL("./", import.meta.url).href, HELPER = self.name === "helper", DIR = "/replays";
 
 async function python() {
-  const app = fetch(`${ROOT}app.580bf9caff62.zip`).then((response) => { if (!response.ok) throw new Error(`下載失敗（${response.status}）`); return response.arrayBuffer(); });  // 三樣同時下載，不用一個等一個
+  const app = fetch(`${ROOT}app.21face4f822b.zip`).then((response) => { if (!response.ok) throw new Error(`下載失敗（${response.status}）`); return response.arrayBuffer(); });  // 三樣同時下載，不用一個等一個
   app.catch(() => {});  // Python 先失敗時，這邊的錯誤不用另外報
   const py = await loadPyodide({ indexURL: `${ROOT}py/`, packages: ["numpy"] });
   const box = await app;
