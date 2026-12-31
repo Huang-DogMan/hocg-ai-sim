@@ -4,7 +4,7 @@ import { loadPyodide } from "./py/pyodide.mjs";
 const ROOT = new URL("./", import.meta.url).href, HELPER = self.name === "helper", DIR = "/replays";
 
 async function python() {
-  const app = fetch(`${ROOT}app.d6a0d68f9256.zip`).then((response) => { if (!response.ok) throw new Error(`下載失敗（${response.status}）`); return response.arrayBuffer(); });  // 三樣同時下載，不用一個等一個
+  const app = fetch(`${ROOT}app.31e442e1ab43.zip`).then((response) => { if (!response.ok) throw new Error(`下載失敗（${response.status}）`); return response.arrayBuffer(); });  // 三樣同時下載，不用一個等一個
   app.catch(() => {});  // Python 先失敗時，這邊的錯誤不用另外報
   // Pyodide 抓不到 wasm 時只印警告，然後永遠等下去；抓不到 numpy 也不會說。兩種都自己檢查，網頁才會重試（site.js）
   const make = WebAssembly.instantiateStreaming;
@@ -169,7 +169,7 @@ def _review():
     t = site_js.review()
     return _sender(t.run), t.stop, t.n
 _info = json.loads(site_js.info)
-web_worker.boot(${JSON.stringify(ROOT)}, _sender(site_js.run), ${hints.n}, ${JSON.stringify(DIR)}, _info["art"], _info["css"], _review)
+web_worker.boot(${JSON.stringify(ROOT)}, _sender(site_js.run), ${hints.n}, ${JSON.stringify(DIR)}, _info["art"], _info["css"], _review${PHONE ? ", samples=128, share_size=32" : ""})  # 手機只有一個 Worker：模擬少一點，切成小份才能中途停
 `);
   const mod = py.pyimport("holotcg.web_worker");
   postMessage({ ready: true });
