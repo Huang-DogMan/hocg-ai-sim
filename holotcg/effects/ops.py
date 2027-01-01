@@ -184,6 +184,8 @@ def op_yes_no(state, frame, params):
 
 def op_roll(state, frame, params):
     """5.24.1：擲一顆六面骰，點數存到變數。"""
+    if state.fired is not None and state.blow is None and frame.data["pc"] > 0 and frame.data["eid"].endswith(":support"):
+        state.blow = _engine().scene(state)  # 畫面用：先演完前面的抽牌，再擲骰子（hBP02-084）
     roll = state.rng.randint(1, 6)
     state.dice.append(roll)
     frame.data["v"][params.get("var", "die")] = roll

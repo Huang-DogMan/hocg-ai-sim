@@ -52,6 +52,21 @@ class TestFaces(unittest.TestCase):
         self.addCleanup(self.dir.cleanup)
         return HumanGame(0, (MIXED, 0), ("CZC2G", 0), ai="random", seed=seed, save_dir=self.dir.name, match=match)
 
+    def test_choosing_which_effect_goes_first_uses_my_cards(self):
+        """同時發動時選先處理哪個（10.6.3.2）：推し（hBP07-001）和付在成員身上的道具（hBP07-102）都用自己牌組的版本。"""
+        from helpers import A, make_state
+        with fake():
+            g = self.game()
+        oshi, tool, member = "hBP07-001", "hBP07-102", "hBP09-022"
+        g.st = state = make_state({"oshi": oshi, "center": member, "deck": [member] * 3}, {"center": member, "deck": [member] * 3})
+        center = state.players[0].center
+        state.card_number.append(tool); state.owner.append(0)  # noqa: E702
+        center.attached.append(len(state.card_number) - 1)
+        g.faces = card_art.Faces(state)
+        g.faces.of[state.players[0].oshi], g.faces.of[center.attached[-1]] = f"{oshi}__mine", f"{tool}__mine"
+        options = [A("trigger", f"{oshi}:stage", -1), A("trigger", f"{tool}:arts_used", center.uid)]
+        self.assertEqual([g._option_faces(None, option) for option in options], [[f"{oshi}__mine"], [f"{tool}__mine"]])
+
     def test_versions_split_by_deck_counts(self):
         with fake():
             f = self.game().faces

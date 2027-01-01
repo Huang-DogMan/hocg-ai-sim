@@ -17,6 +17,7 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from functools import lru_cache
 
 from ..cards import ANY_NUMBER, CardDef, card_db
@@ -197,6 +198,19 @@ def op_require(state, frame, params):
     if not COND[params["cond"]](state, frame):
         frame.data["stop"] = True
     return True
+
+
+def pointless_choice(state) -> bool:
+    """正在選成員，但下一句的條件選誰都不成立，所以選了也沒有作用（hBP09-022：ホロパワー不到 10 張）。"""
+    frame = state.stack[-1] if state.stack else None
+    if state.pending is None or state.pending.kind != "choose_holomem" or frame.kind != "effect":
+        return False
+    (name, params), *after = frame.data["ops"][frame.data["pc"]:]
+    if name != "choose_holomem" or not after or after[0][0] != "require":
+        return False
+    met = COND[after[0][1]["cond"]]
+    chosen = [option.args[0] if option.args else None for option in state.pending.options]
+    return not any(met(state, replace(frame, data={**frame.data, "v": {**frame.data["v"], params["var"]: uid}})) for uid in chosen)
 
 
 def op_choose_holomem(state, frame, params):

@@ -196,7 +196,7 @@ def _deck_name(side) -> str:
     return card_db()[deck_info["oshi_choices"][0]].name if deck_info else key
 
 
-AUTO_NOTE = {"mulligan": "（手牌沒有 Debut，自動重抽）", "send_cheer": "（生命歸零，自動送出）"}  # 自動做的選擇（auto_choice），紀錄後面的說明
+AUTO_NOTE = {"mulligan": "（手牌沒有 Debut，自動重抽）", "send_cheer": "（生命歸零，自動送出）", "choose_holomem": "（條件不符，選誰都沒有作用，自動選）"}  # 自動做的選擇（auto_choice），紀錄後面的說明
 
 
 PUT_ASKS = ("to_deck_bottom", "to_deck_top", "to_cheer_deck_bottom")  # 照順序放回牌組：一次選一張
@@ -465,6 +465,12 @@ class HumanGame:
         if self.st.over:
             write_html(self.record(), self.path.with_suffix(".html"), title=f"對局重播：{' 對 '.join(self.names)}")
 
+    def _option_faces(self, decision, option: Action) -> list[str]:
+        """選項的卡圖，用自己牌組的版本。"""
+        if option.kind == "trigger":  # 先處理哪個自動能力
+            return [self.faces.source(self.st, self.me, option.args[0].split(":")[0], option.args[1])]
+        return [self.faces.of[card_id] for card_id in copy_cards(self.st, decision, option)]
+
     def view(self) -> dict:
         state = self.st
         decision = state.pending
@@ -475,7 +481,7 @@ class HumanGame:
             "names": self.names,
             "match": self.match,
             "snap": self._snap(),
-            "decision": {"kind": decision.kind, "what": decision.info.get("what"), "prompt": prompt_text(state, decision), "options": [{"i": index, "text": describe(state, self.me, option, self.sides), "pic": picture(state, self.me, option, self.sides, self.faces), "card": option_card(state, option), "copies": copies(state, decision, option), "faces": [self.faces.of[card_id] for card_id in copy_cards(state, decision, option)], "action": option.to_json(), "why": None if self.match else explain(obs, option.to_json())}
+            "decision": {"kind": decision.kind, "what": decision.info.get("what"), "prompt": prompt_text(state, decision), "options": [{"i": index, "text": describe(state, self.me, option, self.sides), "pic": picture(state, self.me, option, self.sides, self.faces), "card": option_card(state, option), "copies": copies(state, decision, option), "faces": self._option_faces(decision, option), "action": option.to_json(), "why": None if self.match else explain(obs, option.to_json())}
                                                      for index, option in enumerate(decision.options) if option.kind != HIDDEN_KIND], "about": about(obs), "left": left_to_put(decision)} if mine else None,
             "decks": [None if self.match and owner != self.me and not state.over else {"oshi": game_deck.oshi, "main": game_deck.main, "cheer": game_deck.cheer, "art": {number: [face for face, _ in face_counts if face != number] for number, face_counts in versions(game_deck).items()}}
                       for owner, game_deck in enumerate(self.decks)],  # 平常兩副牌都是人選的，不是秘密；模擬賽打完才看得到對手的

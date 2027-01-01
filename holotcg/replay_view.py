@@ -13,7 +13,7 @@ from collections import Counter
 from html import escape
 from pathlib import Path
 
-from . import card_images
+from . import card_images, effects
 from .card_art import Faces, base
 from .cards import card_db
 from .effects import arts_other_bonus, arts_text_bonus
@@ -160,7 +160,8 @@ def snapshot(state: GameState, faces: Faces | None = None) -> dict:
         # 上一個選擇之後，因為沒有 Debut 而公開重抽的手牌（6.2.1.9：公開，雙方都看得到）
         "redraws": [{**event, "hand": faces.several(state, event["player"], event["hand"]) if faces else event["hand"]} for event in state.redraws] if state.fired is not None else [],
         # 已經觸發、還在等著處理的自動能力（例如成員被擊倒時的贈禮，要等送完生命吶喊才處理）：動畫在擊倒之前先標出來
-        "waiting": [{**effect_source(trigger["eid"]), "player": trigger["player"], "uid": trigger["uid"], "turn": state.turn, "idle": False, "dice": []}
+        "waiting": [{**effect_source(trigger["eid"]), "player": trigger["player"], "uid": trigger["uid"], "turn": state.turn, "idle": False, "dice": [],
+                     **({"face": faces.source(state, trigger["player"], trigger["eid"].split(":")[0], trigger["uid"])} if faces else {})}
                     for trigger in state.triggers if not trigger["eid"].startswith("rule:") and ":" in trigger["eid"]],
         # 上一個選擇之後回合就結束了：進結束步驟之前的場面。動畫先演到這裡，再換回合
         "aiming": any(frame.kind == "arts" and frame.pc == 1 for frame in state.stack),  # 宣告了藝能，文字還在處理，還沒打出去（雙方都看得到）
@@ -519,7 +520,8 @@ def has_debut(numbers) -> bool:
 
 def auto_choice(state: GameState) -> Action | None:
     """對戰時不必問人的選擇：起手沒有 Debut 就重抽（Q120：必ず引き直し；不重抽也會被 6.2.1.9 強制重抽，
-    還要多放一張到牌組底）；生命已經歸零，最後的吶喊送給誰都一樣（11.2.1）。要問的回傳 None。"""
+    還要多放一張到牌組底）；生命已經歸零，最後的吶喊送給誰都一樣（11.2.1）；
+    條件不成立，選哪位成員都沒有作用（hBP09-022）。要問的回傳 None。"""
     decision = state.pending
     if decision is None:
         return None
@@ -527,6 +529,8 @@ def auto_choice(state: GameState) -> Action | None:
     if decision.kind == "mulligan" and not has_debut(state.card_number[card_id] for card_id in player_state.hand):
         return Action("mulligan", (True,))
     if decision.kind == "send_cheer" and decision.info.get("source") == "life" and len(player_state.life) <= player_state.life_damage:
+        return decision.options[0]
+    if decision.kind == "choose_holomem" and effects.pointless_choice(state):
         return decision.options[0]
     return None
 

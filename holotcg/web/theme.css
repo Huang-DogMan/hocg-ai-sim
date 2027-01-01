@@ -240,6 +240,8 @@ body.lobby main, body:not(.lobby) #lobby, body.lobby .ingame { display: none; }
   /* 主要按鈕在中線右邊，緊鄰自己的場地（不然放右下角太遠） */
   body.wide .centerline { position: relative; }
   body.wide .dock { position: absolute; left: calc(50% + 198px); right: auto; top: 50%; transform: translateY(-50%); margin: 0; display: flex; gap: 6px; z-index: 12; }
+  body.wide .lossbar:has(.dock) { display: flex; align-items: center; gap: 12px; padding: 5px 6px 5px 20px; border-radius: 24px; }  /* 「不選」放在紅條裡 */
+  body.wide .lossbar .dock { position: static; transform: none; pointer-events: auto; } body.wide .lossbar .dock button { padding: 5px 16px; border-radius: 18px; }
   body.wide .dock button { font-size: 16px; font-weight: 800; line-height: 1.2; padding: 7px 14px; border-radius: 12px; }  /* 高度放得進中線，不蓋到上下的牌堆 */
   /* 兩側浮著的說明 */
   body.wide main > .inspect, body.wide main > .side { position: fixed; top: 10px; z-index: 9; margin: 0; }

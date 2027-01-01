@@ -159,6 +159,16 @@ class Faces:
         card_id = self.moved(state, player, number) if not away else None
         return self.of[card_id if card_id is not None else candidates[0]] if candidates else number
 
+    def source(self, state, player: int, number: str, uid: int | None) -> str:
+        """效果的來源：成員 uid 自己或付在身上的那張；推し和已經不在舞台上的照卡號找。"""
+        for player_state in state.players:
+            for member in player_state.holomems():
+                if member.uid == uid:
+                    for card_id in [*reversed(member.stack), *member.attached]:
+                        if state.card_number[card_id] == number:
+                            return self.of[card_id]
+        return self.find(state, player, number)
+
     def several(self, state, player: int, cards: list[str]) -> list[str]:
         """公開的好幾張：同卡號的每張各算一張，這一步動到的先挑。"""
         used, faces = set(), []

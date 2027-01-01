@@ -209,6 +209,8 @@ def _watch_effect(state: GameState, data: dict, waiting: bool, done: bool = Fals
         return
     if data["fx"] is None:
         return
+    if waiting and effects.pointless_choice(state):  # 條件已經不成立，選完才標「沒有作用」
+        return
     optional = waiting and state.pending and any(option.kind in ("skip", "no") for option in state.pending.options)
     if _snapshot(state) != data["fx"] or (waiting and not optional):
         log_effect_fired(state, data["player"], data["eid"], data["uid"], before=data["fx_hurt"])

@@ -311,8 +311,8 @@ function joinShown(moves, shown, next) {
   return moves.sort((a, b) => a.phase - b.phase || !!a.open - !!b.open);  // 同一段裡，展示過的排在後面
 }
 
-// 自己在視窗裡點的卡：從點的地方直接飛到目的地，不用先放到桌子中央給自己看（不然點了會忽然跑到中央）。
-// taken：[{n 卡號, g 點的位置, look 是不是攤開來看的那幾張}]，對到的移動記在 m.taken
+// 自己在視窗裡點的卡：從它真正在的地方（牌組、存檔區……）直接飛到目的地，不用先放到桌子中央給自己看（不然點了會忽然跑到中央）。
+// taken：[{n 卡號, g 自己拖到哪裡放開（用點的沒有）, look 是不是攤開來看的那幾張}]，對到的移動記在 m.taken
 function matchTaken(moves, next, taken) {
   const face = (move) => (move.card !== "?" ? move.card : !Array.isArray(move.to) ? "?" : move.to[0] === "hand" ? next.players[move.to[1]].hand[move.to[2]] : move.to[0] === "held" ? next.held.card : "?");
   for (const t of taken) {
@@ -495,7 +495,7 @@ async function runFly(move, from, to, delay, dur) {
   el.style.opacity = 0;
   const into = move.phase === 0 && !move.shrink && Array.isArray(move.to) ? placeEl(move.to) : null, rested = !!into && into.classList.contains("rested");  // Bloom 到橫放的成員：跟著橫放
   const scale = (sizeOf(to) / sizeOf(from)) * (move.shrink ? 0.35 : rested ? 0.8 : 1);
-  const r0 = move.open || move.taken ? 0 : turned(move.from), r1 = rested ? 90 : turned(move.to);
+  const r0 = move.open || (move.taken && (move.taken.look || move.taken.g)) ? 0 : turned(move.from), r1 = rested ? 90 : turned(move.to);
   const done = await untilFinished(el.animate(move.show ? [
     { transform: pose(from, from.x, from.y, 1, r0), opacity: 1 },
     { transform: pose(from, from.x, from.y - 20, 1.3, 0), opacity: 1, offset: 0.25 },
@@ -574,8 +574,8 @@ function sourceEl(e) {
 }
 const DIE_FACES = ["⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
 async function fireEffect(e, dur, token) {
-  const el = sourceEl(e), tableBox = document.querySelector("#board .table").getBoundingClientRect();
-  const box = el ? el.getBoundingClientRect() : { left: tableBox.left + tableBox.width / 2, top: tableBox.top + tableBox.height / 2, width: 0, height: 0 };
+  const el = sourceEl(e), tableBox = document.querySelector("#board .table").getBoundingClientRect(), rest = e.die && !el ? placeGeo(`used-${e.player}`) : null;
+  const box = el ? el.getBoundingClientRect() : rest ? { left: rest.x - rest.w / 2, top: rest.y - rest.h / 2, width: rest.w, height: rest.h } : { left: tableBox.left + tableBox.width / 2, top: tableBox.top + tableBox.height / 2, width: 0, height: 0 };
   const x = box.left + box.width / 2, y = box.top + box.height / 2, made = [];
   const make = (cls, left, top, html = "") => {
     const div = document.createElement("div");
@@ -588,8 +588,8 @@ async function fireEffect(e, dur, token) {
     return div;
   };
   const jobs = [], at = "translate(-50%, -50%)";
-  if (!e.idle) playSound("effect");
-  if (el) for (const k of e.idle ? [0] : [0, 1, 2]) {  // 第一圈停在卡上，後面兩圈往外擴散
+  if (!e.idle && !e.die) playSound("effect");
+  if (el && !e.die) for (const k of e.idle ? [0] : [0, 1, 2]) {  // 第一圈停在卡上，後面兩圈往外擴散
     const ring = make("fly-fx", x, y);
     ring.style.width = `${box.width + 10}px`;
     ring.style.height = `${box.height + 10}px`;
@@ -598,14 +598,16 @@ async function fireEffect(e, dur, token) {
     { duration: k ? dur * 0.45 : dur, delay: k ? dur * (0.1 + 0.3 * (k - 1)) : 0, fill: "both", easing: "ease-out" }));
   }
   const shown = el && baseNo(el.dataset.card) === e.card;
-  const tag = make("fly-fxname", x, y, `${shown ? "" : cardFace(e.face || e.card)}<div><b>${escapeHtml(CARDS[e.card].name)}</b><span>${escapeHtml(e.label)}${e.name ? `「${escapeHtml(e.name)}」` : ""}${e.idle ? "：條件不符，沒有作用" : "　發動！"}</span></div>`);
-  const w = tag.offsetWidth / 2 + 8, h = tag.offsetHeight / 2 + 8, above = shown ? box.top + 6 : box.top - h + 4;  // 卡就在桌上的，名牌壓著卡的上緣；看不到的附卡圖，貼在上面（不然卡和名字分太開）
-  tag.style.left = `${Math.max(w, Math.min(innerWidth - w, x))}px`;
-  tag.style.top = `${!el ? y : above > h ? above : Math.min(innerHeight - h, box.top + box.height + (shown ? -6 : h - 4))}px`;
-  jobs.push(tag.animate([{ opacity: 0, transform: `${at} scale(.8)` }, { opacity: 1, transform: `${at} scale(1)`, offset: 0.15 }, { opacity: 1, transform: `${at} scale(1)`, offset: 0.88 }, { opacity: 0, transform: `${at} scale(1)` }], { duration: dur, fill: "both" }));
+  const tag = e.die ? null : make("fly-fxname", x, y, `${shown ? "" : cardFace(e.face || e.card)}<div><b>${escapeHtml(CARDS[e.card].name)}</b><span>${escapeHtml(e.label)}${e.name ? `「${escapeHtml(e.name)}」` : ""}${e.idle ? "：條件不符，沒有作用" : "　發動！"}</span></div>`);
+  if (tag) {
+    const w = tag.offsetWidth / 2 + 8, h = tag.offsetHeight / 2 + 8, above = shown ? box.top + 6 : box.top - h + 4;  // 卡就在桌上的，名牌壓著卡的上緣；看不到的附卡圖，貼在上面（不然卡和名字分太開）
+    tag.style.left = `${Math.max(w, Math.min(innerWidth - w, x))}px`;
+    tag.style.top = `${!el ? y : above > h ? above : Math.min(innerHeight - h, box.top + box.height + (shown ? -6 : h - 4))}px`;
+    jobs.push(tag.animate([{ opacity: 0, transform: `${at} scale(.8)` }, { opacity: 1, transform: `${at} scale(1)`, offset: 0.15 }, { opacity: 1, transform: `${at} scale(1)`, offset: 0.88 }, { opacity: 0, transform: `${at} scale(1)` }], { duration: dur, fill: "both" }));
+  }
   if (e.dice && e.dice.length) {
     playSound("dice");  // 擲骰子：先亂轉，再停在擲出的點數；標籤的另一側
-    const r2 = tag.getBoundingClientRect(), side = r2.left + r2.width / 2 > innerWidth / 2 ? -1 : 1;
+    const r2 = tag && tag.getBoundingClientRect(), side = (r2 ? r2.left + r2.width / 2 : x) > innerWidth / 2 ? -1 : 1;
     const die = make("fly-die", Math.max(40, Math.min(innerWidth - 40, x + side * (box.width / 2 + 46))), y);
     const face = (v) => `<span>${DIE_FACES[v - 1]}</span><b>${v}</b>`;
     let spin = setInterval(() => { die.innerHTML = face(1 + Math.floor(Math.random() * 6)); }, 70);
@@ -647,17 +649,19 @@ async function fireEffects(list, token, shown = [], rest = true) {
   return !rest || show(Infinity);  // rest：剩下沒對到效果的公開卡也一起演完
 }
 // 這一步要另外標出來的效果：打出支援卡、推し技能時已經放大給人看過；藝能的效果沒作用時，藝能本身的動畫就夠了
-// 等著處理的自動能力，來源已經離開舞台的：上一步擊倒之前已經標過了
+// 等著處理的自動能力，來源已經離開舞台的：上一步擊倒之前已經標過了。擲了骰子的還是要演骰子（die：只演骰子）
 const sameFx = (ability, b) => ability.card === b.card && ability.uid === b.uid && ability.label === b.label;
 const onStage = (snap, side, uid) => membersOf(snap.players[side]).some((member) => member.uid === uid);
 function firedToShow(prev, next, step) {
   const seen = step.kind === "support" ? step.card : step.kind === "oshi_skill" ? prev.players[step.actor ?? 0].oshi : null;
   let skip = seen;
   const early = (prev.waiting || []).filter((w) => !onStage(prev, w.player, w.uid));
+  const dieOnly = (effect) => { effect.die = true; return (effect.dice || []).length > 0; };
   return (next.fired || []).map((effect, index) => ({ ...effect, index })).filter((effect) => {
-    if (skip && effect.card === baseNo(skip)) { skip = null; return false; }
+    if (effect.die) return true;
+    if (skip && effect.card === baseNo(skip)) { skip = null; return dieOnly(effect); }
     const k = early.findIndex((w) => sameFx(w, effect));
-    if (k >= 0) { early.splice(k, 1); return false; }
+    if (k >= 0) { early.splice(k, 1); return dieOnly(effect); }
     return !(effect.idle && effect.label.startsWith("藝能"));
   });
 }
@@ -1181,7 +1185,7 @@ async function animateStep(prev, next, redraw, step = {}) {
   for (const move of grows) { const el = uidEl(move.to[1]); if (el && el.cloneNode) faces.set(move.to[1], el.cloneNode(true)); }
   redraw();
   $("board").classList.add("animating");
-  for (const move of moves) if (move.taken && !move.taken.el && move.g0) move.taken.el = holdCard(move.card, move.g0);  // 那一格空了，卡先停在原地
+  for (const move of moves) if (move.taken && move.taken.look && !move.taken.el && move.g0) move.taken.el = holdCard(move.card, move.g0);  // 那一格空了，卡先停在原地
   // Bloom：新的卡面等卡疊上去才出現，之前先留著原本的（不然卡面先變了）
   for (const move of grows) {
     const el = uidEl(move.to[1]), face = faces.get(move.to[1]);
@@ -1441,8 +1445,10 @@ function joinPuts(frames) {
 // 引擎做完一個選擇會一路走到下一個選擇。中間的場面 mid（next.blow、next.cut）把這一步拆成兩段：回傳 [到 mid 為止, 之後剩下的]
 function splitAt(next, mid, step, more) {
   const rest = (key, from = (mid[key] || []).length) => (next[key] || []).slice(from), n = (mid.fired || []).length, puts = PUT_KINDS.includes(step.kind) ? (next.placed || []).length : (mid.placed || []).length;
+  // 前一段就發動、之後才擲骰子的：後一段只演骰子
+  const rolled = (mid.fired || []).map((e, i) => ({ ...next.fired[i], dice: ((next.fired[i] || {}).dice || []).slice((e.dice || []).length), die: true })).filter((e) => e.dice.length);
   return [{ ...mid, placed: (next.placed || []).slice(0, puts), ...more },
-    { ...next, blow: null, cut: null, fired: rest("fired"), shown: rest("shown").map((x) => ({ ...x, after: x.after - n })), shuffled: rest("shuffled"), strikes: rest("strikes"), placed: rest("placed", puts) }];
+    { ...next, blow: null, cut: null, fired: [...rolled, ...rest("fired")], shown: rest("shown").map((x) => ({ ...x, after: x.after - n + rolled.length })), shuffled: rest("shuffled"), strikes: rest("strikes"), placed: rest("placed", puts) }];
 }
 // 做完一件事就沒有別的事能做時（丟手牌、送吶喊、擊倒……），引擎同一步就走到下一個回合：先在原本的回合演完，再換回合（不然變成對方的回合才丟牌）
 function beforeTurn(prev, next, step) {
@@ -1450,7 +1456,7 @@ function beforeTurn(prev, next, step) {
   return !mid || !prev.turn || mid.turn !== prev.turn || next.turn === prev.turn || next.result ? null : splitAt(next, mid, step, { step: mid.step === "end" ? "end" : prev.step, blow: next.blow });  // 結束步驟補了中心：燈號先走到結束
 }
 // 藝能文字動到卡片（丟手牌、存檔區洗回牌組……）、加了藝能傷害：先演完，才打出傷害（12.3.4）。都沒有的不用拆
-// 主要步驟的特殊傷害也是：吶喊送到了、牌抽完了，才扣血
+// 主要步驟的特殊傷害、支援卡中途擲的骰子也是：吶喊送到了、牌抽完了，才扣血、才擲
 function beforeBlow(prev, next, step) {
   const mid = next.blow;
   if (!mid || mid.turn !== prev.turn) return null;

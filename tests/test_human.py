@@ -690,6 +690,21 @@ class TestAnalysis(unittest.TestCase):
         self.assertIsNone(auto_choice(st(1, 0)))
         self.assertIsNone(auto_choice(st(0, 0, "cheer_step")))
 
+    def test_choice_without_effect_is_not_asked(self):
+        """hBP09-022：ホロパワー不到 10 張，選哪位對手成員都沒有作用，不必問；滿 10 張照樣要選。hBP10-022 的條件不成立時也一樣。"""
+        from helpers import A, make_state, uid
+        from holotcg.engine import apply
+        from holotcg.replay_view import auto_choice
+        rival = {"center": "hBP07-064", "back": ["hBP07-064"], "deck": ["hBP07-064"] * 5}
+        for holo, asked in ((9, False), (10, True)):
+            state = make_state({"center": "hBP07-012", "hand": ["hBP09-022"], "deck": ["hBP07-064"] * 5, "holopower": ["hBP07-064"] * holo}, rival)
+            apply(state, A("bloom", "hBP09-022", uid(state, 0, "center")))
+            self.assertEqual(state.pending.kind, "choose_holomem")
+            self.assertEqual(auto_choice(state), None if asked else state.pending.options[0])
+        state = make_state({"center": "hBP07-064", "back": ["hBP10-022"], "deck": ["hBP07-064"] * 5}, rival)
+        apply(state, A("collab", uid(state, 0, "back")))
+        self.assertEqual(auto_choice(state), state.pending.options[0])
+
     def test_forced_redraw_is_explained(self):
         """開局手牌沒有 Debut 的強制重抽（6.2.1.9）要說出來，不然會以為自己重抽了兩次。"""
         from types import SimpleNamespace

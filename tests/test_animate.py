@@ -371,6 +371,27 @@ class TestOrder(unittest.TestCase):
         self.assertIn("展示", out)
         self.assertFalse([x for x in out if x.startswith("發動")])
 
+    def test_dice_of_a_played_support_card(self):
+        """hBP02-084「デッキを2枚引き、サイコロを1回振る」：打出時已經展示過，還是要看得到骰子；先抽 2 張再擲，3、5、6 接著選牌，2、4 再抽 1 張。"""
+        js = ORDER.replace('out.push(`發動 ${e.card}', 'out.push(`${e.die ? "骰子 " + e.dice.join() : "發動"} ${e.card}')
+        seen = set()
+        for seed in range(40):
+            state = make_state({"center": AZKI_D, "hand": ["hBP02-084"], "deck": [AZKI_D] * 9}, OPP)
+            state.rng = random.Random(seed)
+            prev, nxt, step = step_of(state, 0, A("support", "hBP02-084"))
+            roll = state.dice[-1]
+            if roll in seen:
+                continue
+            seen.add(roll)
+            with self.subTest(roll=roll):
+                out = run_js(PRELUDE + js.split(PRELUDE)[1].replace("ctx.animateStep(data.prev, data.next, () => { at = \"新位置\"; out.push(\"重畫\"); }, data.step)",
+                             "ctx.playFrame(data.prev, { snap: data.next }, data.step, () => out.push(\"重畫\"))"), prev, nxt, step)
+                die = [i for i, x in enumerate(out) if x.startswith("骰子")]
+                self.assertEqual([out[i].split()[1] for i in die], [str(roll)], out)
+                self.assertFalse([x for x in out if x.startswith("發動")], out)
+                drawn = [i for i, x in enumerate(out) if x == "飛 3"]
+                self.assertEqual([i < die[0] for i in drawn], [True, True] + ([False] if roll in (2, 4) else []), out)
+        self.assertEqual(seen, {1, 2, 3, 4, 5, 6})
 
     def test_gift_before_the_knock_down(self):
         """10.8.7：擊倒時觸發的贈禮要等送完生命吶喊才處理，但動畫先在成員還在的時候標出來，再擊倒、進存檔區；
@@ -460,7 +481,7 @@ class TestOrder(unittest.TestCase):
         out = run_js(where, prev, nxt, {**step, "taken": [{"n": limited, "look": True, "g": None}]})
         self.assertFalse([x for x in out if x.startswith("展示")])
         self.assertIn(f"飛 3 7 {limited}", out)
-        # 從牌組找的：從點的位置（x=5）出發
+        # 從牌組找的：從牌組出發，不是從視窗飛出來；自己拖過去的，從放開的位置（x=5）接著飛
         s80, s12, duck = "hBP06-080", "hBP09-012", "hBP06-104"
         state = make_state({"oshi": "hBP09-001", "center": s12, "hand": [s80], "deck": [duck, AZKI_D, AZKI_D]}, OPP)
         prev, nxt, step = step_of(state, 0, A("bloom", s80, uid(state, 0, "center")))
@@ -469,6 +490,9 @@ class TestOrder(unittest.TestCase):
         out = run_js(where, prev, nxt, {**step, "taken": [{"n": duck, "look": False, "g": {"x": 5, "y": 5, "w": 10, "h": 14}}]})
         self.assertFalse([x for x in out if x.startswith("展示")])
         self.assertIn(f"飛 3 5 {duck}", out)
+        out = run_js(where, prev, nxt, {**step, "taken": [{"n": duck, "look": False, "g": None}]})
+        self.assertFalse([x for x in out if x.startswith("展示")])
+        self.assertIn(f"飛 3 7 {duck}", out)
 
     def test_look_window_keeps_its_size(self):
         """看牌組上面幾張：拿走的那格留空，視窗不縮小；對手看的（"?"）也一樣（不然突然縮小）。"""
@@ -736,6 +760,15 @@ class TestFired(unittest.TestCase):
                 state = make_state({"center": AZKI_D, "back": [e["card"]], "deck": [AZKI_D] * 9}, {"center": AZKI_D, "deck": [AZKI_D] * 9})
                 found += any(x["idle"] and x["card"] == e["card"] for x in self.fired(state, A("collab", uid(state, 0, "back"))))
         self.assertGreater(found, 0)
+
+    def test_choice_that_cannot_do_anything(self):
+        """hBP09-022「相手のステージのホロメン1人を選ぶ。自分のホロパワーが10枚以上あるなら…」：不到 10 張時選誰都沒有作用，標成條件不符。"""
+        for holo, idle in ((9, True), (10, False)):
+            state = make_state({"center": "hBP07-012", "hand": ["hBP09-022"], "deck": [AZKI_D] * 9, "holopower": [AZKI_D] * holo}, OPP)
+            first = self.fired(state, A("bloom", "hBP09-022", uid(state, 0, "center")))
+            self.assertEqual(state.pending.kind, "choose_holomem")
+            self.assertEqual([x["idle"] for x in first], [] if idle else [False])
+            self.assertEqual([x["idle"] for x in self.fired(state, state.pending.options[0])], [True] if idle else [])
 
     def test_declined_effect_is_not_shown_and_source_is_marked(self):
         """可以不用的效果：等選擇時標出是哪張卡在問；選了不用，就不算發動。對手看不到正在問什麼。"""

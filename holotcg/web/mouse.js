@@ -57,6 +57,15 @@ function lossBar(decision) {
   el.className = "lossbar";
   el.textContent = `${hand ? "選 1 張手牌" : "選成員身上的卡"}，${list[0].lose}`;
   board.appendChild(el);
+  // 可以不付的：「不選」跟著放在旁邊，不然在中線太遠，會以為一定要選
+  const no = PHONE.matches ? [] : decision.options.filter((o) => o.action[0] === "skip").flatMap((o) => boardAll(`.dock [data-opt="${o.i}"]`));
+  if (no.length) {
+    const from = no[0].parentElement, dock = document.createElement("div");
+    dock.className = "dock";
+    dock.append(...no);
+    el.appendChild(dock);
+    if (!from.children.length) from.remove();
+  }
   Object.assign(el.style, { left: `${box.left + box.width / 2 - base.left}px`, top: `${box.top - 24 - base.top}px` });
 }
 // 連續放好幾張回牌組的（標號碼的那種）不逐張問，最後一張還有得選才問（放下去就不能重選了）
@@ -126,7 +135,7 @@ function notePick(i) {
   const k = ok(hit) ? hit : look.cards.findIndex((_, x) => ok(x));
   if (k >= 0) PICKING = { k, put: PUT_ASKS.includes(decision.kind) };
 }
-// 送出選擇時，記下點的是視窗裡的哪張卡、在哪裡：動畫從那裡接著飛。一次要選好幾張的會累積
+// 送出選擇時，記下點的是視窗裡的哪張卡。攤開來看的從那一格出發，其他的從牌組或存檔區出發；自己拖過去的從放開的地方接著飛。一次要選好幾張的會累積
 let TAKEN = [];
 function noteTaken(i) {
   const game = STATE.game, decision = game && game.decision, option = decision && decision.options.find((option) => option.i === i), drop = MOUSE.drop;
@@ -137,7 +146,7 @@ function noteTaken(i) {
   const at = els.includes(MOUSE.el) ? MOUSE.el : els[0], card = at && at.querySelector("[data-card]");
   if (!card) return;
   const look = !!lookNow(game.snap) && at.dataset.k !== undefined, r = centerOf(card);
-  TAKEN.push({ n: card.dataset.card, look, g: look ? null : drop ? { ...r, ...drop } : r, record: game.record, kind: decision.kind });
+  TAKEN.push({ n: card.dataset.card, look, g: !look && drop ? { ...r, ...drop } : null, record: game.record, kind: decision.kind });
 }
 const REDO = `<button data-redo title="順序全部重選">重選</button>`;
 // 照順序放回牌組：已經選好的列在托盤最上面，全部選完再一起放

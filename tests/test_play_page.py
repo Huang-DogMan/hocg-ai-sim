@@ -685,6 +685,15 @@ class LossTest(unittest.TestCase):
                                                 [None, None], [None, None], [None, "mat"]])
 
 
+class DeclineTest(unittest.TestCase):
+    def test_declining_is_next_to_the_red_bar(self):
+        """可以不付的費用：「不選」要在「選 1 張手牌」旁邊（hBP06-083），不然會以為一定要選。"""
+        js = (PAGE.parent / "web" / "mouse.js").read_text(encoding="utf-8")
+        bar = js[js.index("function lossBar("):js.index("const askLoss")]
+        self.assertIn('o.action[0] === "skip"', bar)
+        self.assertIn('dock.className = "dock"', bar)  # 提示的外框和勝率照樣標得到
+
+
 @unittest.skipUnless(NODE, "沒有安裝 node")
 class UnsureTest(unittest.TestCase):
     def test_unsure_when_the_model_and_the_simulation_disagree(self):
