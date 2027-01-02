@@ -833,6 +833,28 @@ class JankenTest(unittest.TestCase):
                 break
         self.assertEqual(got, {True, False})
 
+    def test_every_drawn_card_leaves_the_deck(self):
+        """hSD20-013：卡號帶著版本（真的牌組都有）時，用完的支援卡也要從使用中的位置進存檔區，不能占掉一張抽牌；3 張都從牌組飛出來。"""
+        guru, mela, art = "hSD20-013", "hSD21-002", "hSD20-013__hSD20-hSD20-013_U"
+        code = PRELUDE + """
+ctx.CARDS = new Proxy(data.cards, { get: (t, k) => t[String(k).split("__")[0]] });
+const [mid] = ctx.beforeJanken(data.prev, data.next, data.step);
+console.log(JSON.stringify(ctx.planMoves(mid, { ...data.next, fired: [], shown: [], placed: [] }, { kind: "janken", actor: 0 }).map((m) => [m.from, m.to])));
+"""
+        for back in ([AZKI_D, SHIORI_D], []):  # 對手沒有後台時，打出的那一步就猜拳
+            for seed in range(30):
+                state = make_state({"center": mela, "hand": [SHIORI_D, guru], "deck": [SHIORI_D] * 6}, {"center": AZKI_D, "back": back}, seed=seed)
+                prev, nxt, step = step_of(state, 0, A("support", guru))
+                if back:
+                    prev, nxt, step = step_of(state, 0, A("choose_holomem", uid(state, 1, "back", 1)))
+                if len(state.players[0].hand) > 1:
+                    break
+            self.assertEqual(len(state.players[0].hand), 4)
+            prev, nxt, step = json.loads(json.dumps([prev, nxt, step]).replace(f'"{guru}"', f'"{art}"'))
+            moves = run_js(code, prev, nxt, step)
+            self.assertEqual([m for m in moves if m[1] == "archive-0"], [["used-0", "archive-0"]])
+            self.assertEqual([m for m in moves if m[1][0] == "hand"], [["deck-0", ["hand", 0, i]] for i in (1, 2, 3)])
+
     def test_my_choice_keeps_the_result(self):
         """自己選出什麼都行，輸贏仍照引擎。"""
         out = run_js(PRELUDE + 'console.log(JSON.stringify(vm.runInContext("[0,1].flatMap((me) => [0,1].flatMap((w) => [0,1,2].map((h) => [me, w, h, handsOf(me, h, w)])))", ctx)));', {}, {}, {})

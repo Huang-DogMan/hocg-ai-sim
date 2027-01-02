@@ -1471,9 +1471,9 @@ function beforeJanken(prev, next, step) {
   if (!r) return null;
   const n = deckLeft(prev.players[r.p]) - deckLeft(next.players[r.p]), players = next.players.slice(), playerState = players[r.p], archive = playerState.archive.slice();
   const i = archive.findLastIndex((number) => baseNo(number) === baseNo(r.card));
-  if (i >= 0) archive.splice(i, 1);
+  const [card] = i >= 0 ? archive.splice(i, 1) : [r.card];  // 要連版本一起記，不然認不出進存檔區的就是這張，會當成從牌組飛出去
   players[r.p] = { ...playerState, hand: playerState.hand.slice(0, playerState.hand.length - n), deck: playerState.deck + n, archive };
-  return [{ ...next, players, resolving: [...(next.resolving || []), { player: r.p, card: r.card }], pending: null, acting: null }, r];
+  return [{ ...next, players, resolving: [...(next.resolving || []), { player: r.p, card }], pending: null, acting: null }, r];
 }
 
 // 最後一張生命已經翻開、送完就分出勝負的那一步：送吶喊不用演，直接宣布結果
