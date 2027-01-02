@@ -79,8 +79,10 @@ def advise(state, player: int, seed: int, samples: int = 256, reasons: bool = Fa
     return finish(advise_steps(state, player, seed, samples, reasons, win, own))
 
 
-def advise_steps(state, player: int, seed: int, samples: int = 256, reasons: bool = False, win: list | None = None, own: list | None = None):
-    """advise 的內容。要模擬時 yield 一個 Job，外面算好再送回來。"""
+def advise_steps(state, player: int, seed: int, samples: int = 256, reasons: bool = False, win: list | None = None, own: list | None = None,
+                 may_search=None):
+    """advise 的內容。要模擬時 yield 一個 Job，外面算好再送回來。
+    may_search()：要重新找致勝走法時先問，False 就不找（手機用，HumanGame.advise_steps）。"""
     from .coach import common_path, near_end
     options = list(state.pending.options)
     samples_per_option = max(4, samples // len(options))  # 不淘汰選項，每個都估一樣多次
@@ -113,6 +115,8 @@ def advise_steps(state, player: int, seed: int, samples: int = 256, reasons: boo
     if near_end(state, player):
         for again in (False, True):  # 先試記得的，再重新找
             if fmean(win_rates[best]) >= SURE:
+                break
+            if again and may_search and not may_search():
                 break
             steps = (yield Job("find_win", state, player, seed + 1)) if again else win
             if steps:

@@ -231,6 +231,7 @@ class HumanGame:
         self.first: list[dict] = []  # 先想再看：看答案前選的（存進紀錄的 first_picks）
         self.answer = None  # 最近一次算的答案：(第幾步, advise 的結果)
         self.win: tuple = (0, [])  # 提示找到的致勝走法：(哪個回合, 還沒做的步驟)
+        self.searched = (-1, 0, frozenset())  # 手機上次找致勝走法：(第幾步, 哪個回合, 當時的手牌)
         self.asked = None  # 最近一次算提示時記得的致勝走法：(第幾步, 步驟)，出牌後才放進 wins
         self.wins: dict[str, list] = {}  # 算第幾步的提示時，手上還記得的致勝走法（存進紀錄，覆盤才算得出一樣的數字）
         self.hand: list[str] = []  # 自己手牌在畫面上的順序
@@ -264,6 +265,7 @@ class HumanGame:
         self.log, self.frames, self.hand = [], [], []
         self.first, self.answer = rec.get("first_picks", []), None
         self.win, self.asked, self.wins = (0, []), None, rec.get("wins", {})
+        self.searched = (-1, 0, frozenset())
         for player, action in rec["actions"][:count]:
             action = Action.from_json(action)
             self._apply(player, action, note=AUTO_NOTE[action.kind] if player == self.me and action == auto_choice(self.st) else "")
@@ -360,7 +362,7 @@ class HumanGame:
             self.back = None
         elif not self.back:
             self.back = {"st": state.copy(), "log": len(self.log), "place": place,
-                         **{name: copy.deepcopy(getattr(self, name)) for name in ("faces", "hand", "first", "wins", "win", "asked", "answer")}}
+                         **{name: copy.deepcopy(getattr(self, name)) for name in ("faces", "hand", "first", "wins", "win", "searched", "asked", "answer")}}
         if spot is not None and not (0 <= spot < len(self.hand) and action.args and base(self.hand[spot]) == action.args[0]):
             spot = None
         if not (isinstance(face, str) and action.args and base(face) == action.args[0]):
@@ -383,7 +385,7 @@ class HumanGame:
         back, self.back = self.back, None
         self.st, self.log = back["st"], self.log[:back["log"]]
         self.st.fired = []
-        for name in ("faces", "hand", "first", "wins", "win", "asked", "answer"):
+        for name in ("faces", "hand", "first", "wins", "win", "searched", "asked", "answer"):
             setattr(self, name, back[name])
         self.start, self.frames = self._snap(), []
         self.save()
@@ -403,17 +405,19 @@ class HumanGame:
         self.frames = [{"kind": "resign", "card": None, "redraws": [], "args": None, "hand": None, "snap": self._snap()}]
         self.save()
 
-    def advise(self, samples: int = 256) -> dict:
+    def advise(self, samples: int = 256, search_again: bool = True) -> dict:
         """眼前每個選項的估計勝率。對打時只標勝率；理由留到覆盤再說明。"""
-        return finish(self.advise_steps(samples))
+        return finish(self.advise_steps(samples, search_again))
 
     def moved_on(self):
         """回傳一個函式：從現在起，人是不是已經往下走了（出牌、投降、重選）。重選之後步數可能一樣，場面不同。"""
         step_count, live = len(self.log), self.st
         return lambda: len(self.log) != step_count or self.st is not live
 
-    def advise_steps(self, samples: int = 256):
-        """advise 的內容，一步一步算（advice.advise_steps）。瀏覽器版算到一半可以先出牌，那樣就回傳 None，不記答案。"""
+    def advise_steps(self, samples: int = 256, search_again: bool = True):
+        """advise 的內容，一步一步算（advice.advise_steps）。瀏覽器版算到一半可以先出牌，那樣就回傳 None，不記答案。
+        search_again=False（手機）：同一回合手上多了新牌才重新找致勝走法，第 1 回合不找。
+        量過 330 個有機會贏的回合：找的次數約剩三分之一，當回合贏的從 294 個變 293 個；完全不找是 282 個。"""
         if self.st.over or self.st.pending.player != self.me:
             raise ValueError("現在不是你的選擇")
         if self.match:
@@ -423,9 +427,20 @@ class HumanGame:
             if not self.asked or self.asked[0] != step_count:  # 同一步再問一次，答案要相同
                 self.asked = (step_count, self.win[1] if self.win[0] == state.turn else [])
             win = self.asked[1]
-        advice = yield from advise_steps(state, self.me, self.seed * 1000 + step_count, samples, win=win)
+        hand, searched = frozenset(state.players[self.me].hand), self.searched
+
+        def may_search() -> bool:
+            nonlocal searched
+            last_step, last_turn, last_hand = self.searched
+            if state.turn == 1 or last_step != step_count and last_turn == state.turn and hand <= last_hand:  # 同一步再問一次，答案要相同
+                return False
+            searched = (step_count, state.turn, hand)
+            return True
+        advice = yield from advise_steps(state, self.me, self.seed * 1000 + step_count, samples, win=win,
+                                         may_search=None if search_again else may_search)
         if moved_on():
             return None
+        self.searched = searched
         self.answer = (step_count, advice)
         if win is not None:
             self.win = (state.turn, keep_win(state, advice, win))

@@ -273,6 +273,59 @@ class Coach(unittest.TestCase):
         self.assertEqual(h["rates"].count(0.6), len(later[1]))
         self.assertTrue(all(plan == win[1:] or plan == win for plan in later[1]))
 
+    def test_a_phone_searches_again_only_after_a_new_card(self):
+        """手機：同一回合手上多了新牌才重新找致勝走法，第 1 回合不找。同一步再問一次，答案要相同。電腦版每次都找。"""
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(coach, "find_win", return_value=None) as search:
+            g = HumanGame(0, ("kaela", 0), ("1ZGTRJ", 0), "rule", 5, d)
+            ai = PolicyAI(small_net(1))
+            near = lambda s, p: s.turn_player == p  # noqa: E731
+
+            def searches(**how):
+                search.reset_mock()
+                g.advise(16, **how)
+                return search.call_count
+            while not (g.st.turn >= 3 and g.st.pending.kind == "main" and len(g.st.pending.options) > 3):
+                i = ai.choose_index(observe(g.st, 0))
+                g.act(0 if g.st.pending.options[i].kind == HIDDEN_KIND else i)
+            with mock.patch("holotcg.human.near_end", near), mock.patch.object(coach, "near_end", near), \
+                    mock.patch.object(advice, "SURE", 2):
+                phone = {"search_again": False}
+                self.assertEqual([searches(**phone), searches(**phone)], [1, 1])  # 同一步
+                hand, turn = g.st.players[0].hand, g.st.turn
+                g.log.append(g.log[-1])  # 往下走了一步，手牌沒有變多
+                self.assertEqual([searches(**phone), searches(**phone), searches()], [0, 0, 1])
+                g.log.append(g.log[-1])
+                played = hand.pop()
+                self.assertEqual(searches(**phone), 0)  # 打出一張
+                new = g.st.players[0].deck[0]
+                hand.append(new)
+                self.assertEqual(searches(**phone), 1)  # 抽到新牌
+                hand.remove(new)
+                hand.append(played)
+                g.log.append(g.log[-1])
+                g.st.turn = turn + 2
+                self.assertEqual(searches(**phone), 1)  # 下一個自己的回合
+                g.log.append(g.log[-1])
+                g.st.turn = 1
+                self.assertEqual([searches(**phone), searches()], [0, 1])
+
+    def test_a_search_that_was_cut_short_does_not_count(self):
+        """算到一半人已經往下走了：那次不算找過，下一步還是要找。"""
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(coach, "find_win", return_value=None) as search:
+            g = HumanGame(0, ("kaela", 0), ("1ZGTRJ", 0), "rule", 5, d)
+            g.st.turn = 3
+            near = lambda s, p: True  # noqa: E731
+            with mock.patch("holotcg.human.near_end", near), mock.patch.object(coach, "near_end", near), \
+                    mock.patch.object(advice, "SURE", 2):
+                steps = g.advise_steps(16, search_again=False)
+                job = next(steps)
+                while job.kind != "find_win":
+                    job = steps.send(job.run())
+                steps.close()
+                g.log.append({})
+                g.advise(16, search_again=False)
+                search.assert_called_once()
+
     def test_the_win_is_remembered_until_it_is_done(self):
         """找到致勝走法後，下一步沒有重新找到也不能忘記；覆盤拿到的和對打時一樣。"""
         win = [("main", Action("a")), ("main", Action("b")), ("main", Action("b"))]

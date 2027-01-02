@@ -546,9 +546,19 @@ class WorkerTest(unittest.TestCase):
         g = self.start()
         for samples in (256, 128):
             self.boot(samples=samples)
-            with mock.patch.object(app.SERVER.game, "advise_steps", side_effect=lambda n: iter(())) as steps:
+            with mock.patch.object(app.SERVER.game, "advise_steps", side_effect=lambda n, **how: iter(())) as steps:
                 self.ask("/api/hint", n=len(g["log"]))
             self.assertEqual(steps.call_args.args, (samples,))
+
+    def test_phones_may_search_for_a_win_less_often(self):
+        g = self.start()
+        for more, again in (({}, True), ({"search_again": False}, False)):
+            self.boot(**more)
+            with mock.patch.object(app.SERVER.game, "advise_steps", side_effect=lambda n, **how: iter(())) as steps:
+                self.ask("/api/hint", n=len(g["log"]))
+            self.assertEqual(steps.call_args.kwargs, {"search_again": again})
+        game = (build_site.WEB / "site" / "game.mjs").read_text(encoding="utf-8")
+        self.assertIn('PHONE ? ", samples=128, share_size=32, search_again=False" : ""', game)
 
     def test_errors_come_back_as_text(self):
         self.assertIn("還沒開始", self.ask("/api/act", i=0)["error"])

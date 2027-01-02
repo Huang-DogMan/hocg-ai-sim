@@ -199,7 +199,7 @@ class Server:
             raise ValueError("還沒開始對局")
         # 自動提示可能在人選完之後才輪到處理：已經不是同一個選擇就不算
         stale = "n" in body and body["n"] != len(self.game.log)
-        return None if stale or not has_model() or self.game.match else self.game.advise_steps(HINT_SAMPLES)
+        return None if stale or not has_model() or self.game.match else self.game.advise_steps(HINT_SAMPLES, search_again=SEARCH_AGAIN)
 
     def why(self, body: dict):
         """推薦的和玩家選擇差在哪：回傳計算用的函式（要算幾秒）。已經不是同一個選擇就是 None。"""
@@ -243,6 +243,7 @@ class Server:
 
 SERVER = Server()
 HINT_SAMPLES = 256  # 一次提示模擬幾次。瀏覽器版在手機上比較少（web_worker.boot）
+SEARCH_AGAIN = True  # 每次提示都重新找致勝走法。手機是 False（HumanGame.advise_steps）
 
 
 def review_title(rec: dict) -> str:

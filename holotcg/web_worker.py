@@ -25,11 +25,12 @@ TASKS: set = set()  # 正在分析的工作：要留著，不然會被回收
 ROLLOUTS, CURVE = 32, 48  # 和本機版相同
 
 
-def boot(root: str, run, shares: int, replays: str, art: list, css: str = "", review=None, samples: int = 256, share_size: int | None = None) -> None:
+def boot(root: str, run, shares: int, replays: str, art: list, css: str = "", review=None, samples: int = 256, share_size: int | None = None,
+         search_again: bool = True) -> None:
     """root：網站的網址。art：網站上有的卡圖。沒打完的最近一場接著打（重新整理或關掉分頁之後）。
-    samples、share_size：一次提示模擬幾次、一份最多幾次（手機用比較小的）。"""
+    samples、share_size：一次提示模擬幾次、一份最多幾次（手機用比較小的）。search_again：每次提示都重新找致勝走法（手機不要）。"""
     global RUN, SHARES, SHARE_SIZE, REVIEW
-    RUN, SHARES, SHARE_SIZE, REVIEW, app.HINT_SAMPLES = run, shares, share_size, review, samples
+    RUN, SHARES, SHARE_SIZE, REVIEW, app.HINT_SAMPLES, app.SEARCH_AGAIN = run, shares, share_size, review, samples, search_again
     app.BROWSER, app.REPLAYS = True, Path(replays)
     card_art.ONLINE = set(art)
     card_images.art_uri = lambda key: f"{root}art/{quote(key)}.webp" if key in card_art.ONLINE else None
