@@ -68,6 +68,8 @@ function lossBar(decision) {
   }
   Object.assign(el.style, { left: `${box.left + box.width / 2 - base.left}px`, top: `${box.top - 24 - base.top}px` });
 }
+// 點一下就算數。手機要先看效果，再按「選這張」（phone.js）；視窗裡照順序放回牌組的可以重選，照樣一直點下去
+const oneTap = (move) => !!move.tap && (!PHONE.matches || (move.src.startsWith("o:") && PUT_ASKS.includes(STATE.game.decision.kind)));
 // 連續放好幾張回牌組的（標號碼的那種）不逐張問，最後一張還有得選才問（放下去就不能重選了）
 const askLoss = (move) => { const decision = STATE.game.decision; return move.lose && !(PUT_ASKS.includes(decision.kind) && (decision.left > 1 || (putting() && decision.options.length === 1))); };
 function openLoss(move, el, x, y) {
@@ -401,7 +403,7 @@ document.addEventListener("pointerup", (event) => {
   if (drag.onTarget) { perform(movesAt(drag.was, x, y), x, y); return; }
   const direct = movesAt(null, x, y);
   if (direct.length) { perform(direct, x, y); return; }
-  const tap = PHONE.matches ? [] : MOUSE.moves.filter((move) => move.src && move.src === drag.src && move.tap);  // 手機先看效果，再按「選這張」（phone.js）
+  const tap = MOUSE.moves.filter((move) => move.src && move.src === drag.src && oneTap(move));
   if (tap.length) { MOUSE.el = drag.el; perform(tap, x, y, drag.el); return; }
   if (!drag.src || (drag.src === drag.was && drag.el === MOUSE.el)) { pick(null); return; }  // 再點一次同一張：放下
   pick(drag.src, drag.el);
@@ -409,7 +411,7 @@ document.addEventListener("pointerup", (event) => {
   if (now.length && !PHONE.matches) openMenu(now, x, y);
 });
 
-document.addEventListener("pointercancel", () => { dropGhost(); if (mouseOn()) pick(null); });
+document.addEventListener("pointercancel", () => { const dragged = MOUSE.drag && MOUSE.drag.ghost; dropGhost(); if (mouseOn() && (dragged || !PHONE.matches)) pick(null); });  // 手機捲動視窗也會進來：選著的卡留著
 document.addEventListener("keydown", (event) => { if (event.key === "Escape" && mouseOn()) { dropGhost(); closeMenu(); pick(null); } });
 document.addEventListener("pointerdown", (event) => {  // 點桌子以外的地方：取消
   if (mouseOn() && (MOUSE.picked || $("movemenu")) && !event.target.closest(PHONE.matches ? "#board, #movemenu, #mid, .inspect, .zoom, .zoombar" : "#board, #movemenu")) { closeMenu(); pick(null); }

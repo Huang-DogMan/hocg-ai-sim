@@ -89,16 +89,43 @@ class PickerTest(unittest.TestCase):
     def test_looked_at_cards_keep_their_places(self):
         self.assertIn('.matches(".look")', part(read(WEB / "phone.js"), "function mergeSame(", "\n}"))
 
-    def test_a_card_stays_picked(self):
-        """再點一次同一張、捲動、收起再打開都會放下卡：馬上選回來，下面才一直有「選這張」。"""
-        js = part(read(WEB / "phone.js"), "function showFirst()", "\n}") + "\n}"
-        self.assertEqual(self.run_js("""
-          const item = (src, face) => ({ src, face, dataset: { card: face }, querySelector() { return this; } }), items = [item("o:0", "A"), item("o:1", "B"), item("o:1", "C")];
-          const READ = { src: null, face: null }, MOUSE = { picked: null, tray: { matches: () => false }, moves: [{ src: "o:0" }, { src: "o:1" }, { src: null }] }, seen = [];
-          const mouseOn = () => true, revealed = () => null, srcEls = (s) => items.filter((x) => x.src === s), pick = (src, el) => { MOUSE.picked = src; seen.push([src, el.face]); };
+    def test_nothing_is_picked_for_the_player(self):
+        """打開選牌的視窗時不先幫玩家選一張。"""
+        self.assertNotIn("pick(", part(read(WEB / "phone.js"), "function paintPhone()", "\n}"))
+
+    def test_cards_are_put_back_with_one_tap(self):
+        """照順序放回牌組：和電腦一樣一直點下去（選錯可以重選）；拿牌不能重來，手機要再按一次「選這張」。"""
+        js = part(read(WEB / "mouse.js"), "const oneTap =", "\n")
+        js += """
+          let phone = true, kind = ""; const PHONE = { get matches() { return phone; } }, PUT_ASKS = ["to_deck_bottom"], STATE = { game: { decision: { get kind() { return kind; } } } };
+          const ask = (p, k, src) => { phone = p; kind = k; return oneTap({ src, tap: true }); };
+          console.log(JSON.stringify([ask(true, "to_deck_bottom", "o:1"), ask(true, "to_deck_bottom", "h:A"), ask(true, "choose_card", "o:1"), ask(false, "choose_card", "o:1")]));"""
+        self.assertEqual(self.run_js(js), [True, False, False, True])
+
+    def test_scrolling_keeps_the_picked_card(self):
+        """視窗裡上下捲動時，瀏覽器會送出 pointercancel：選著的卡不能因此放下。"""
+        line = part(read(WEB / "mouse.js"), 'document.addEventListener("pointercancel"', "\n")
+        js = """
+          let on = null, picks = 0; const document = { addEventListener: (_, f) => { on = f; } }, PHONE = { matches: true }, MOUSE = { drag: {} };
+          const dropGhost = () => { MOUSE.drag = null; }, mouseOn = () => true, pick = () => { picks++; };
           %s
-          showFirst(); showFirst(); READ.src = "o:1"; READ.face = "C"; MOUSE.picked = null; showFirst(); READ.src = "o:9"; MOUSE.picked = null; showFirst();
-          console.log(JSON.stringify(seen));""" % js), [["o:0", "A"], ["o:1", "C"], ["o:0", "A"]])
+          const seen = []; on(); seen.push(picks); MOUSE.drag = { ghost: {} }; on(); seen.push(picks); PHONE.matches = false; MOUSE.drag = {}; on(); seen.push(picks);
+          console.log(JSON.stringify(seen));""" % line
+        self.assertEqual(self.run_js(js), [0, 1, 2])
+
+    def test_looked_at_cards_keep_their_size(self):
+        """看牌組上面幾張：動畫時沒有效果原文，選的時候才有。卡片的大小和位置都不能因此改變。"""
+        js = part(read(WEB / "phone.js"), "// 托盤：", "\nfunction trayCard(") + part(read(WEB / "phone.js"), "function trayCard(", "\n}") + """}
+          const innerWidth = 375, getComputedStyle = () => ({ paddingBottom: "12" }), mergeSame = () => {}, mouseOn = () => true, MOUSE = { moves: [] };
+          const open = (top, buttons) => {
+            const size = {}, cards = { style: {}, offsetTop: top }, btns = { offsetHeight: buttons };
+            placePhoneTray({ style: { setProperty: (k, v) => { size[k] = v; } }, clientHeight: 700, matches: (s) => s === ".look", classList: { toggle() {}, contains: () => true },
+              querySelector: (s) => ({ ":scope > .tcards": cards, ".tbtns": btns })[s] || null, querySelectorAll: () => [1, 2, 3] });
+            return [size["--tch"], top + parseFloat(cards.style.paddingTop), top + parseFloat(cards.style.maxHeight)];
+          };
+          console.log(JSON.stringify([open(52, 0), open(120, 0), open(130, 50)]));"""
+        first, *rest = self.run_js(js)
+        self.assertEqual(rest, [first, first])
 
 
 @unittest.skipUnless(NODE, "沒有安裝 node")
@@ -256,10 +283,10 @@ class PhoneStyleTest(unittest.TestCase):
         level = lambda text, rule: int(re.search(re.escape(rule) + r" \{[^}]*?z-index: (\d+)", text)[1])
         self.assertGreater(level(css, ".inspect.zoomed"), level(read(HOLOTCG / "play_template.html"), "#deckpop"))
 
-    def test_deck_links_say_where_they_go(self):
-        """手機沒有滑鼠提示；DECK LOG 的條款不接受看不出來的連結，所以網站的名字要寫在畫面上，也要夠大才點得到。"""
+    def test_deck_links_show_only_the_code(self):
+        """和電腦一樣只寫代碼。DECK LOG 的條款不接受看不出來的連結，所以底線要留著，也要夠大才點得到。"""
         rule = part(read(WEB / "phone.css"), "@media (hover: none), (max-width: 700px) and (orientation: portrait)", "\n}")
-        self.assertRegex(rule, r'\.dlog::before \{ content: "DECK LOG')
+        self.assertNotIn("content:", rule)
         self.assertRegex(rule, r"\.dlog \{[^}]*min-height: 44px")
         self.assertNotIn("text-decoration", rule)  # 底線留著
 

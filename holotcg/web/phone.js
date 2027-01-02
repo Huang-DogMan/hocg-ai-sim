@@ -45,6 +45,7 @@ function phoneTip() {
   if (!MOUSE.moves.length) return "";
   if (srcEls("held").length) return "點發亮的成員，把吶喊送過去。長按卡片看效果。";
   if (has((m) => m.src && m.src.startsWith("t:"))) return "先點上面的卡，再點發亮的成員。";
+  if (has((m) => m.src && m.src.startsWith("o:") && oneTap(m))) return "照順序點卡片，選錯可以按「重選」。長按看效果。";
   if (has((m) => m.src && m.src.startsWith("o:"))) return "點卡片選一張，決定了再按「選這張」。長按看效果。";
   if (has((m) => m.lose && m.src)) return "點發亮的卡看效果，再按下面的按鈕確認。";
   if (has((m) => m.src)) return "點發亮的卡，再點發亮的目標。長按卡片看效果。";
@@ -52,33 +53,20 @@ function phoneTip() {
 }
 
 // ---- 最下面一條和全螢幕說明
-const READ = { key: "", el: null, live: false, src: null, face: null, list: [], at: 0, box: "inspect", handX: 0 };  // key: 換了選擇就回到「現在要做什麼」；el: 最後點的卡；list、at: 放大時左右翻的卡；live: 按下去時那張卡能動，或已經選起一張；src、face: 選牌的視窗裡選著哪一張
+const READ = { key: "", el: null, live: false, list: [], at: 0, box: "inspect", handX: 0 };  // key: 換了選擇就回到「現在要做什麼」；el: 最後點的卡；list、at: 放大時左右翻的卡；live: 按下去時那張卡能動，或已經選起一張
 const setReading = (on) => document.body.classList.toggle("reading", on);
 // 每次重畫桌子、選起或放下卡片之後（mouse.js 的 paintMouse）
 function paintPhone() {
   if (!PHONE.matches || !STATE || !STATE.game) return;
   const key = `${hintKey()}${PLAY ? "p" : ""}${THINK ? (THINK.wait ? "w" : "r") : ""}`, hand = boardAll(".hand.mine")[0];
   const fresh = READ.key !== key;
-  if (fresh) { Object.assign(READ, { key, src: null, face: null }); setReading(false); openTip(false); }
+  if (fresh) { READ.key = key; setReading(false); openTip(false); }
   if (hand) hand.scrollLeft = READ.handX;
   const tip = $("mousetip");
   if (tip) tip.textContent = phoneTip();
   watchDock();
   if (MOUSE.tray && revealed()) placePhoneTray(MOUSE.tray);  // 下面多了比較，視窗變矮：卡片重算大小
-  if (showFirst()) return;  // pick() 會再進來一次
-  const now = MOUSE.tray && MOUSE.picked && pickedEls()[0], card = now && now.querySelector("[data-card]");
-  if (card) Object.assign(READ, { src: MOUSE.picked, face: card.dataset.card });
   drawVerbs();
-}
-// 選牌的視窗一直有一張選著：打開時是第一張能選的，之後是剛才那張（再點一次同一張、捲動、收起再打開，都會把卡放下）。停下來比較的時候不選
-function showFirst() {
-  const tray = MOUSE.tray, all = MOUSE.moves.filter((m) => m.src && m.src.startsWith("o:")), move = all.find((m) => m.src === READ.src) || all[0];
-  if (!tray || !move || !mouseOn() || revealed() || MOUSE.picked || tray.matches(".folded, .half, .small")) return false;
-  const els = srcEls(move.src), faceOf = (x) => x.querySelector("[data-card]"), el = els.find((x) => faceOf(x) && faceOf(x).dataset.card === READ.face) || els[0], card = el && faceOf(el);
-  if (!card) return false;
-  READ.el = card;
-  pick(move.src, el);
-  return true;
 }
 $("board").addEventListener("scroll", (event) => { if (event.target.matches(".hand.mine")) READ.handX = event.target.scrollLeft; }, true);
 document.addEventListener("pointerdown", (event) => { const el = event.target.closest("#board [data-card], #zonepop [data-card]"); if (el) READ.el = el; READ.live = !!el && mouseOn() && !!((MOUSE.picked && !el.closest(".tray")) || el.closest(".can-pick, .can-drop, .hc:has(.can-pick)")); }, true);
@@ -114,6 +102,7 @@ function mergeSame(el, cards) {
   items.forEach((x) => { if (!kept.has(x)) x.remove(); });
 }
 // 托盤：一排 2 到 6 張，挑卡片最大的排法，擺不下才捲。要點的東西不能被蓋住：視窗外面（手牌、成員）也有要點的，就只蓋住對手場地（half）；要點的全在外面，只留一小條（small）
+const LOOK_TOP = 150;  // 問題兩行加效果原文三行的高度
 function placePhoneTray(el) {
   const outside = MOUSE.moves.some((m) => (m.src ? !/^[ot]:/.test(m.src) : !m.dst.startsWith("o:")));
   const cards = el.querySelector(":scope > .tcards"), btns = el.querySelector(".tbtns"), acts = el.querySelector(".acts"), puts = el.querySelector(".puts b");
@@ -128,9 +117,12 @@ function placePhoneTray(el) {
   if (el.matches(".cards")) el.querySelector(".tfold").textContent = "看場面";
   el.style.height = half ? `${boardAll(".mat.theirs")[0].getBoundingClientRect().bottom - 40}px` : "";
   if (!n || !cards) return;
-  const room = el.clientHeight - parseFloat(getComputedStyle(el).paddingBottom) - cards.offsetTop - (btns ? btns.offsetHeight + 8 : 0) - 6;
+  // 看牌組上面幾張：動畫時沒有效果原文和「重選」，照樣留位置，卡片的大小和位置才不會變
+  const look = el.matches(".look"), gap = look ? Math.max(0, LOOK_TOP - cards.offsetTop) : 0, below = look ? 58 : btns ? btns.offsetHeight + 8 : 0;
+  const room = el.clientHeight - parseFloat(getComputedStyle(el).paddingBottom) - cards.offsetTop - gap - below - 6;
+  cards.style.paddingTop = look ? `${8 + gap}px` : "";
   el.style.setProperty("--tch", `${trayCard(n, innerWidth - 20, room - 10)}px`);
-  cards.style.maxHeight = el.classList.contains("cards") ? `${room}px` : "";  // 擺不下時只捲卡片，問題和按鈕不動
+  cards.style.maxHeight = el.classList.contains("cards") ? `${room + gap}px` : "";  // 擺不下時只捲卡片，問題和按鈕不動
 }
 function trayCard(n, width, height) {
   const fit = (cols) => Math.min(260, (width / cols - 14) / 0.7156, height / Math.ceil(n / cols) - 40);
