@@ -24,18 +24,20 @@ from .view import observe
 
 MAX_STEPS = 5000  # 防呆
 WIDTH = 256  # 一批最多幾個場面
-BATCH = 64 if SLOW_DOT else WIDTH  # 瀏覽器裡一批太大反而慢。分幾批答案都一樣（find_win 的亂數跟著批次走，所以不改）
+BATCH = 64 if SLOW_DOT else WIDTH  # 瀏覽器裡一批太大反而慢。分幾批答案都一樣
 WANDER = 2.0  # 找致勝走法時有多敢試（1 是照網路自己的機率）
+TRIES = 96  # 找致勝走法時亂走幾次
 
 
 def _forward(net: PolicyNet, states: list[GameState], wander: tuple | None = None):
-    """wander=(玩家, numpy 亂數)：那位玩家不固定選最想選的，依機率抽，而且比平常更常抽到不想選的（找致勝走法用）。"""
+    """wander=(玩家, {id(場面): numpy 亂數})：那位玩家不固定選最想選的，依機率抽，而且比平常更常抽到不想選的（找致勝走法用）。"""
     inputs = pack([encode(observe(sim_state, sim_state.pending.player, log=False)) for sim_state in states])
     logits, win_rates = net.forward(inputs)
     if wander:
-        player, rng = wander
+        player, rngs = wander
+        noise = np.concatenate([rngs[id(sim_state)].gumbel(size=count) for sim_state, count in zip(states, inputs["s_o"])])
         is_players_option = np.repeat([sim_state.pending.player == player for sim_state in states], inputs["s_o"])
-        logits = np.where(is_players_option, logits / WANDER + rng.gumbel(size=len(logits)), logits)
+        logits = np.where(is_players_option, logits / WANDER + noise, logits)
     return pick(logits, inputs["s_o"]), win_rates
 
 
@@ -148,29 +150,49 @@ def near_end(state: GameState, player: int) -> bool:
     return state.turn_player == player and (len(opponent.life) <= 3 or len(opponent.holomems()) <= 2)
 
 
-def find_win(net: PolicyNet, state: GameState, sampler, player: int, seed: int, tries: int = 96, keep: int = 8,
-             samples_per_path: int = 16) -> list | None:
+def find_win(net: PolicyNet, state: GameState, sampler, player: int, seed: int) -> list | None:
     """找這回合就能贏的走法：[(選擇的種類, 動作), ...]，第一個是眼前的選項；沒找到是 None。
     網路每次只選最想選的，常漏掉要連續做好幾步才會贏的組合（驗收時，幾乎必勝的回合漏掉 20%）。
-    所以讓 player 亂一點走 tries 次，把會贏的走法（最多 keep 種）各拿到 samples_per_path 個重新猜牌的場面照著走，留平均勝率最高的，
-    才不會用到某一次猜牌才知道的事。"""
+    所以讓 player 亂一點走 TRIES 次（winning_paths），把會贏的走法（candidates）各拿到幾個重新猜牌的場面照著走（check_args），
+    留平均勝率最高的（best_path），才不會用到某一次猜牌才知道的事。瀏覽器版把前後兩段都分給幾個 Worker（parallel.finish）。"""
+    paths = candidates(winning_paths(net, state, sampler, player, seed))
+    if not paths:
+        return None
+    options, samples_per_path, check_seed, plans = check_args(paths, seed)
+    return best_path(paths, evaluate(net, sampler, player, options, samples_per_path, check_seed, plans=plans))
+
+
+def winning_paths(net: PolicyNet, state: GameState, sampler, player: int, seed: int, share: tuple = (0, 1)) -> list[tuple]:
+    """player 亂一點走，這回合就贏的那幾次各走了什麼。share=(k, n)：只走第 k、k+n、k+2n…次。
+    每次的猜牌和亂數只看是第幾次，所以分幾份走出來的都一樣。"""
     rng = random.Random(seed)
-    sim_states = [sampler(rng) for _ in range(tries)]
+    seeds = [rng.getrandbits(64) for _ in range(TRIES)][share[0]::share[1]]
+    sim_states = [sampler(random.Random(sim_seed)) for sim_seed in seeds]
+    rngs = {id(sim_state): np.random.default_rng(sim_seed) for sim_state, sim_seed in zip(sim_states, seeds)}
     paths: dict[int, list] = {id(sim_state): [] for sim_state in sim_states}
 
     def note(sim_state, option):
         if sim_state.pending.player == player and sim_state.turn == state.turn:
             paths[id(sim_state)].append((sim_state.pending.kind, option))
-    for batch_start in range(0, tries, WIDTH):
-        play_on(net, sim_states[batch_start:batch_start + WIDTH], note=note, wander=(player, np.random.default_rng([seed, batch_start])))
-    winning_paths = {tuple(paths[id(sim_state)]) for sim_state in sim_states
-                     if sim_state.over and sim_state.turn == state.turn and sim_state.result and tuple(sim_state.result) == ("win", player)}
-    candidates = sorted(winning_paths, key=lambda path: (len(path), repr(path)))[:keep]  # 步驟少的先試
-    if not candidates:
-        return None
-    win_rates = evaluate(net, sampler, player, [path[0][1] for path in candidates], samples_per_path, seed + 1,
-                         plans=[list(path[1:]) for path in candidates])
-    return list(candidates[max(range(len(candidates)), key=lambda path_index: sum(win_rates[path_index]))])
+    for batch_start in range(0, len(sim_states), BATCH):
+        play_on(net, sim_states[batch_start:batch_start + BATCH], note=note, wander=(player, rngs))
+    return [tuple(paths[id(sim_state)]) for sim_state in sim_states
+            if sim_state.over and sim_state.turn == state.turn and sim_state.result and tuple(sim_state.result) == ("win", player)]
+
+
+def candidates(paths: list[tuple], keep: int = 8) -> list[tuple]:
+    """要驗證的走法：不重複，步驟少的先，最多 keep 種。"""
+    return sorted(set(paths), key=lambda path: (len(path), repr(path)))[:keep]
+
+
+def check_args(paths: list[tuple], seed: int) -> tuple[list, int, int, list]:
+    """驗證這些走法時給 evaluate 的 (options, samples_per_option, seed, plans)。"""
+    return [path[0][1] for path in paths], 16, seed + 1, [list(path[1:]) for path in paths]
+
+
+def best_path(paths: list[tuple], win_rates: list[list[float]]) -> list:
+    """驗證完勝率最高的走法（同分取前面的）。"""
+    return list(paths[max(range(len(paths)), key=lambda path_index: sum(win_rates[path_index]))])
 
 
 def _main_part(path: list) -> list:

@@ -14,11 +14,12 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-import helpers  # noqa: F401
+from helpers import LIZ_1, RED, SHIORI_D, make_state, small_net
 
 from holotcg import advice, app, card_art, card_images, parallel, web_worker
 from holotcg.agents import make_ai
 from holotcg.cards import training_decks
+from holotcg.determinize import determinize
 from holotcg.engine import apply, new_game
 from holotcg.play import deck
 from holotcg.state import Action
@@ -105,6 +106,56 @@ class ParallelTest(unittest.TestCase):
                         self.assertAlmostEqual(x, y, delta=1e-4)
             apply(state, Action.from_json(ai.choose(observe(state, p))))
         self.assertGreater(near, 0)
+
+
+class SplitSearchTest(unittest.TestCase):
+    """找這回合就能贏的走法（coach.find_win）也分給每個 Worker，不然快分出勝負時提示最慢。"""
+
+    def setUp(self):
+        me = {"center": {"card": LIZ_1, "cheers": [RED]}, "back": [SHIORI_D], "deck": [SHIORI_D] * 9, "cheer_deck": [RED] * 5}
+        foe = {"center": {"card": SHIORI_D, "damage": 100}, "back": [SHIORI_D], "life": 1, "deck": [SHIORI_D] * 9, "cheer_deck": [RED] * 5}
+        self.win, self.safe = make_state(me, foe), make_state(me, {**foe, "life": 3})
+        for patch in (mock.patch.object(advice, "coach", small_net),
+                      mock.patch.object(advice, "determinize", lambda state, player, rng, guess_deck: determinize(state, player, rng))):
+            patch.start()
+            self.addCleanup(patch.stop)
+
+    def search(self, state, share_count, share_size=None, stop_after=None):
+        sent, most = [], [0, 0]
+
+        async def run(data):
+            most[0] += 1
+            most[1] = max(most)
+            sent.append(pickle.loads(data).args)
+            out = await here(data)
+            most[0] -= 1
+            return out
+
+        def steps():
+            return (yield advice.Job("find_win", state, 0, 4))
+        got = asyncio.run(parallel.finish(steps(), run, share_count, share_size, stop_after and (lambda: len(sent) >= stop_after)))
+        return got, [(job.kind, share) for job, share in sent], most[1]
+
+    def test_every_worker_gets_a_share_and_the_answer_is_the_same(self):
+        want = advice.Job("find_win", self.win, 0, 4).run()
+        self.assertEqual(want[-1][1].kind, "arts")
+        for n in (1, 3, 6):
+            got, sent, most = self.search(self.win, n)
+            self.assertEqual(got, want)
+            self.assertEqual(sent, [(kind, (k, n)) for kind in ("winning_paths", "evaluate") for k in range(n)])
+            self.assertEqual(most, n)
+
+    def test_no_win_is_none(self):
+        self.assertIsNone(advice.Job("find_win", self.safe, 0, 4).run())
+        got, sent, _ = self.search(self.safe, 3)
+        self.assertIsNone(got)
+        self.assertEqual({kind for kind, _ in sent}, {"winning_paths"})
+
+    def test_phone_can_stop_in_the_middle(self):
+        """手機切成小份，人往下走了就不再送。"""
+        self.assertEqual(self.search(self.win, 1, 32)[0], self.search(self.win, 1)[0])
+        got, sent, most = self.search(self.win, 1, 32, stop_after=2)
+        self.assertEqual((got, sent, most), (None, [("winning_paths", (0, 3)), ("winning_paths", (1, 3))], 1))
 
 
 class StopHintTest(unittest.TestCase):

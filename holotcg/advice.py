@@ -39,7 +39,7 @@ def coach():
 
 @dataclass
 class Job:
-    """advise 要人算的一批模擬：evaluate（每個選項的勝率）或 find_win（找致勝走法）。"""
+    """advise 要人算的一批模擬：evaluate（每個選項的勝率）、find_win（找致勝走法）或 winning_paths（find_win 的前半，分開算時用）。"""
     kind: str
     state: object
     player: int
@@ -53,6 +53,8 @@ class Job:
         sampler = lambda rng: determinize(self.state, self.player, rng, guess_deck=True)  # noqa: E731
         if self.kind == "find_win":
             return coach_module.find_win(coach(), self.state, sampler, self.player, self.seed)
+        if self.kind == "winning_paths":
+            return coach_module.winning_paths(coach(), self.state, sampler, self.player, self.seed, self.extra_args["share"])
         return coach_module.evaluate(coach(), sampler, self.player, self.options, self.samples_per_option, self.seed, **self.extra_args)
 
 
