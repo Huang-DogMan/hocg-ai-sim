@@ -117,6 +117,16 @@ class Server:
             raise ValueError("這場正在分析，分析完才能刪除")
         if not json.loads(path.read_text(encoding="utf-8")).get("result"):
             raise ValueError("這場還沒打完")
+        self._remove(path)
+
+    def delete_all(self) -> None:
+        """刪除所有打完的對局，連同重播和覆盤；清單沒列出來的、模擬賽的也算。沒打完的那場留著。"""
+        if self.analysis["status"] == "running":
+            raise ValueError("正在分析一場對局，分析完才能刪除")
+        for path in finished():
+            self._remove(path)
+
+    def _remove(self, path: Path) -> None:
         for suffix in (".analysis.json", ".analysis.html", ".html", ".json"):
             path.with_suffix(suffix).unlink(missing_ok=True)
         if self.analysis["record"] == path.name:
@@ -223,6 +233,8 @@ class Server:
             self.abandon()
         elif path == "/api/delete":
             self.delete(str(body["record"]))
+        elif path == "/api/delete-all":
+            self.delete_all()
         elif path == "/api/analyze":
             self.analyze(str(body["record"]) if body.get("record") else None)
         else:
@@ -265,6 +277,27 @@ def matches() -> dict | None:
         return None
     return {outcome: sum(row[outcome] for row in rows.values()) for outcome in ("won", "lost", "draw")} | {
         "rows": sorted(rows.values(), key=lambda row: (-row["lost"], row["won"]))}
+
+
+def finished() -> list[Path]:
+    """所有打完的對局紀錄，包括清單列不出來的舊紀錄。讀不懂的不算。"""
+    out = []
+    for path in REPLAYS.glob("human_*.json"):
+        if not backup.NAME.fullmatch(path.name):
+            continue
+        try:
+            if not _summary(path, path.stat().st_mtime_ns):
+                continue
+        except (KeyError, IndexError):  # 有結果，只是太舊、少了別的欄位
+            pass
+        except (OSError, ValueError):
+            continue
+        out.append(path)
+    return out
+
+
+def finished_count() -> int:
+    return len(finished())
 
 
 def history(limit: int = 12) -> list[dict]:

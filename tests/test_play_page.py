@@ -754,6 +754,7 @@ const niceName = (t) => t.replace(/（([\\w-]+)）$/, (_, key) => `（${deckName
 const ask = async (path, body) => { sent.push([path, body]); if (FAIL) throw new Error("找不到"); return { games: { a: 1, b: 2 } }; };
 const alert = (t) => alerts.push(t), FAIL = %s;
 const game = (record, names) => ({ record, names, time: "20260102_030405_seed7", won: true, review: null, replay: "x.html" });
+const TOTAL = 2;
 const HISTORY = [game("human_20260102_030405_seed7.json", ["敵方 policy（兎田ぺこら）", "我方（subaru）"]), game("human_20260103_030405_seed8.json", ["我方（a/b:c）", "敵方"])];
 %s
 const download = (data, name) => saved.push(name);
@@ -764,6 +765,31 @@ const download = (data, name) => saved.push(name);
   console.log(JSON.stringify({ html, sent, saved, alerts }));
 })();
 """
+
+
+@unittest.skipUnless(NODE, "沒有安裝 node")
+class DeleteAllTest(unittest.TestCase):
+    """對局紀錄頁的「全部刪除」：先問過才刪，講清楚幾場、不能復原。"""
+
+    def click(self, total, yes):
+        page = PAGE.read_text(encoding="utf-8")
+        code = page[page.index("async function deleteAllGames()"):page.index("// 看 AI 對打：雙方都是 AI")]
+        out = subprocess.run([NODE, "-e", f"""
+let busy = false, STATE = {{}}; const TOTAL = {total}, asked = [], sent = [];
+const confirm = (t) => {{ asked.push(t); return {json.dumps(yes)}; }}, alert = () => {{}}, askHistory = async () => sent.push("history"), ask = async (path) => {{ sent.push(path); return {{}}; }};
+{code}
+deleteAllGames().then(() => console.log(JSON.stringify({{ asked, sent }})));"""], capture_output=True, encoding="utf-8", timeout=30)
+        self.assertEqual(out.returncode, 0, out.stderr)
+        return json.loads(out.stdout)
+
+    def test_asks_before_deleting(self):
+        got = self.click(15, False)
+        self.assertEqual((len(got["asked"]), got["sent"]), (1, []))
+        for words in ("全部 15 場", "模擬賽", "不能復原", "匯出全部"):
+            self.assertIn(words, got["asked"][0])
+        self.assertEqual(self.click(15, True)["sent"], ["/api/delete-all", "history"])
+        self.assertEqual(self.click(0, True), {"asked": [], "sent": []})
+        self.assertIn('if (act === "delete-all") deleteAllGames();', PAGE.read_text(encoding="utf-8"))
 
 
 @unittest.skipUnless(NODE, "沒有安裝 node")

@@ -108,7 +108,7 @@ async def answer(path: str, body: dict):
     if path == "/api/state":
         return server.state()
     if path == "/api/history":
-        return {"games": app.history(), "matches": app.matches()}
+        return {"games": app.history(), "matches": app.matches(), "total": app.finished_count()}
     if path.startswith("/replays/"):
         return {"html": replay(path[len("/replays/"):])}
     if path == "/api/hint":

@@ -406,6 +406,9 @@ class WorkerTest(unittest.TestCase):
         row = self.ask("/api/history")["games"][0]
         self.assertEqual((row["record"], row["replay"]), (g["record"], g["replay"]))
         self.assertIn("<html", self.ask("/replays/" + row["replay"])["html"])
+        self.assertEqual(self.ask("/api/history")["total"], 1)
+        self.ask("/api/delete-all")
+        self.assertEqual((self.ask("/api/history")["total"], list(self.dir.glob("human_*.json"))), (0, []))
 
     def finished(self):
         """一場打完的對局：只留最後幾步是自己的選擇要分析，測試才快。"""

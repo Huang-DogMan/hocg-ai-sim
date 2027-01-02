@@ -462,9 +462,9 @@ function setHint(mode) {
 function showLobby(on) {
   if (!busy && !PLAY) INSPECT = "inspect";
   if (busy || PLAY) return; LOBBY = on; PICK = null; if (on && STATE.game) PAGE = STATE.game.match ? "match" : "play"; render(); if (on) askHistory(); }
-let HISTORY = [], MATCHES = null;
+let HISTORY = [], MATCHES = null, TOTAL = 0;  // TOTAL：打完的共幾場（清單只列最近的）
 async function askHistory() {
-  try { const r = await (await fetch("/api/history")).json(); HISTORY = r.games || []; MATCHES = r.matches || null; } catch { return; }
+  try { const r = await (await fetch("/api/history")).json(); HISTORY = r.games || []; TOTAL = r.total || 0; MATCHES = r.matches || null; } catch { return; }
   if (LOBBY) drawLobby();
 }
 const oshiOf = (key, i) => { const deck = deckOf(key); return deck.oshi[i] || deck.oshi[0]; };
@@ -573,7 +573,7 @@ function gamesPage() {
     const side = (x) => `<span class="gs">${cardFace(x.n)}<span><b>${escapeHtml(x.name)}</b>${x.ai ? `<small>${escapeHtml(x.ai)}</small>` : ""}</span></span>`;
     return `<span class="gp">${side(list[0])}<i>VS</i>${side(list[1])}${record.match ? `<em>模擬賽</em>` : ""}</span>`;
   };
-  const tools = `<span class="spacer"></span><button class="btn" data-do="export" title="把所有打完的對局和覆盤存成一個檔案">匯出全部</button><button class="btn" data-do="import" title="讀進之前匯出的檔案。已經有的對局不會被蓋掉">匯入紀錄</button>`;
+  const tools = `<span class="spacer"></span><button class="btn" data-do="export" title="把所有打完的對局和覆盤存成一個檔案">匯出全部</button><button class="btn" data-do="import" title="讀進之前匯出的檔案。已經有的對局不會被蓋掉">匯入紀錄</button><button class="btn" data-do="delete-all" ${!TOTAL ? "disabled" : STATE.analysis.status === "running" ? `disabled title="分析完才能刪除"` : `title="刪掉所有打完的對局、重播和覆盤"`}>全部刪除</button>`;
   return `<div class="gamehead"><h2>最近的對局</h2>${tools}</div><div class="games">${HISTORY.map((record) => `<div class="gamerow ${record.won ? "won" : record.won === false ? "lost" : ""}"><span class="r ${record.won ? "w" : record.won === false ? "l" : ""}">${record.won === null ? "平手" : record.won ? "勝" : "敗"}</span>${pair(record)}<small>${when(record.time)}</small><span>${gameLinks(record)} <button class="btn" data-do="export-one" data-rec="${escapeHtml(record.record)}" title="只把這一場存成檔案，分析過的連覆盤一起。別人用「匯入紀錄」就能看">匯出</button> <button class="btn" data-do="delete" data-rec="${escapeHtml(record.record)}" ${STATE.analysis.status === "running" && STATE.analysis.record === record.record ? `disabled title="分析完才能刪除"` : ""}>刪除</button></span></div>`).join("") || `<div class="sub">還沒有打完的對局。</div>`}</div>`;
 }
 function drawLobby() {
@@ -698,6 +698,7 @@ $("lobby").addEventListener("click", (event) => {
     if (act === "abandon") abandonGame();
     if (act === "analyze") analyze(d.dataset.rec);
     if (act === "delete") deleteGame(d.dataset.rec);
+    if (act === "delete-all") deleteAllGames();
     if (act === "start") startGame();
     if (act === "match") startGame(true);
     if (act === "watch") watchGame();
@@ -729,6 +730,10 @@ async function abandonGame() {
 async function deleteGame(record) {
   if (busy || !confirm("要刪除這場對局嗎？重播和覆盤會一起刪掉，不能復原。")) return;
   try { STATE = await ask("/api/delete", { record }); await askHistory(); } catch (error) { alert(error.message); }
+}
+async function deleteAllGames() {
+  if (busy || !TOTAL || !confirm(`要刪除全部 ${TOTAL} 場打完的對局嗎？\n重播、覆盤和模擬賽的戰績會一起刪掉，不能復原。\n想留著的話，先按「取消」，再用「匯出全部」存檔。`)) return;
+  try { STATE = await ask("/api/delete-all"); await askHistory(); } catch (error) { alert(error.message); }
 }
 
 // 看 AI 對打：雙方都是 AI，用選好的兩副牌，在新分頁自動播放

@@ -66,7 +66,7 @@ class Handler(BaseHTTPRequestHandler):
             with SERVER.lock:
                 self._json(SERVER.state())
         elif self.path == "/api/history":
-            self._json({"games": app.history(), "matches": app.matches()})
+            self._json({"games": app.history(), "matches": app.matches(), "total": app.finished_count()})
         elif self.path.startswith("/art/"):  # 某個版本的卡圖：只給索引裡有的，用到才抓
             src = card_art.files().get(unquote(self.path[len("/art/"):]))
             if src:

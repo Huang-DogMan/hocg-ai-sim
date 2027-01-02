@@ -61,6 +61,37 @@ class AnalyzeLaterTest(unittest.TestCase):
         self.assertEqual((s.game, s.analysis["record"]), (None, None))
         self.assertRaises(ValueError, s.delete, NAME)
 
+    def test_delete_all_keeps_the_unfinished_game_and_other_files(self):
+        """全部刪除：打完的連重播、覆盤都刪，清單沒列出來的也算；沒打完的那場和不是對局的檔案留著。"""
+        unfinished = "human_20261226_000000_seed9.json"
+        for i in range(15):
+            self.save(f"human_20261225_0000{i:02}_seed{i}.json")
+        (self.dir / "human_20261225_000003_seed3.analysis.json").write_text("{}", encoding="utf-8")
+        (self.dir / "human_20261225_000003_seed3.analysis.html").write_text("x", encoding="utf-8")
+        (self.dir / "human_20261225_000050_seed50.json").write_text(json.dumps({"result": ["win", 0]}), encoding="utf-8")  # 太舊、清單列不出來的
+        self.save(unfinished, None)
+        for other in ("note.json", "watch.html", "human_20261225_000051_seed51.json"):  # 最後一個讀不懂
+            (self.dir / other).write_text("{", encoding="utf-8")
+        s = app.Server()
+        s.game = game = mock.Mock(path=self.dir / unfinished)
+        self.assertEqual((len(app.history()), app.finished_count()), (12, 16))
+        s.analysis = {"status": "running", "file": None, "progress": "", "record": "human_20261225_000003_seed3.json"}
+        self.assertRaises(ValueError, s.delete_all)  # 正在分析
+        self.assertEqual(app.finished_count(), 16)
+        s.analysis["status"] = "done"
+        s.delete_all()
+        self.assertEqual({f.name for f in self.dir.iterdir()}, {unfinished, unfinished.replace(".json", ".html"), "note.json", "watch.html", "human_20261225_000051_seed51.json"})
+        self.assertIs(s.game, game)
+        self.assertEqual((s.analysis["record"], app.history(), app.finished_count()), (None, [], 0))
+
+    def test_delete_all_closes_the_finished_game_on_the_table(self):
+        self.save()
+        s = app.Server()
+        s.game = mock.Mock(path=self.dir / NAME)
+        s.delete_all()
+        self.assertIsNone(s.game)
+        s.delete_all()  # 沒有紀錄也不會出錯
+
     def test_only_finished_games_can_be_deleted(self):
         self.save("human_20261225_000001_seed2.json", None)
         (self.dir / "note.json").write_text("{}", encoding="utf-8")
